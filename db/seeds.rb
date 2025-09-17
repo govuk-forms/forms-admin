@@ -243,6 +243,12 @@ if (HostingEnvironment.local_development? || HostingEnvironment.review?) && User
         },
       ),
       Page.create(
+        question_text: "Company or organisation’s name",
+        answer_type: "organisation_name",
+        is_optional: false,
+        is_repeatable: true,
+      ),
+      Page.create(
         question_text: "Email address",
         answer_type: "email",
       ),
@@ -280,6 +286,12 @@ if (HostingEnvironment.local_development? || HostingEnvironment.review?) && User
         answer_settings: {
           input_type: "long_text",
         },
+        is_optional: true,
+      ),
+      Page.create(
+        question_text: "File upload",
+        guidance_markdown: "This is an example of a file upload question, and an example of a question with guidance text.\r\n\r\n## Guidance text\r\n\r\nGuidance text allows limited text formatting including:\r\n\r\n* Ordered lists\r\n* Unordered lists\r\n* [Links](#)\r\n\r\n### Markdown formatting\r\n\r\nGuidance text is formatted using Markdown syntax, however not all Markdown styles are allowed; for instance trying to use bold or italic text will result in a validation error.",
+        answer_type: "file",
         is_optional: true,
       ),
     ],
