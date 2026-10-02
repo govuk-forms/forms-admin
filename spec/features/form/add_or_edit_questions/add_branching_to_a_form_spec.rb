@@ -1,6 +1,6 @@
 require "rails_helper"
 
-feature "Adding branching to a form", type: :feature do
+feature "Adding branching to a form", feature_multiple_branches: false, type: :feature do
   let(:form) { create :form, :ready_for_routing }
   let(:pages) { form.pages }
   let(:group) { create(:group, organisation: standard_user.organisation) }

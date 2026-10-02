@@ -100,7 +100,6 @@ class PageListComponent::PageListComponentPreview < ViewComponent::Preview
     pages.define_singleton_method(:ids) { map(&:id) }
 
     form = build(:form, id: 1, pages:)
-    form.group.multiple_branches_enabled = true
 
     (routing_conditions_1 + routing_conditions_2).each do |condition|
       condition.routing_page = pages.select { |page| page.id == condition.routing_page_id }.first

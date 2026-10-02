@@ -483,7 +483,7 @@ RSpec.describe Pages::QuestionInput, type: :model do
       let!(:keep_condition) { create(:condition, answer_value: "Option 1", routing_page_id: page.id) }
       let!(:remove_condition) { create(:condition, answer_value: "Option 2", routing_page_id: page.id) }
 
-      context "when the form has multiple branches enabled", :feature_multiple_branches do
+      context "when multiple branches feature is enabled", :feature_multiple_branches do
         it "removes the conditions" do
           expect { question_input.update_page(page) }.to change { page.routing_conditions.count }.from(2).to(1)
           expect(Condition.exists?(keep_condition.id)).to be true
@@ -491,9 +491,7 @@ RSpec.describe Pages::QuestionInput, type: :model do
         end
       end
 
-      context "when the form has multiple branches disabled" do
-        let(:form) { create :form, group: create(:group, multiple_branches_enabled: false) }
-
+      context "when the multiple branches feature is disabled", feature_multiple_branches: false do
         it "does not remove the conditions" do
           expect { question_input.update_page(page) }.not_to change { page.routing_conditions.count }.from(2)
         end
