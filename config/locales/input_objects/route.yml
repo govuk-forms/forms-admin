@@ -1,0 +1,9 @@
+---
+en:
+  helpers:
+    label:
+      forms_route_input:
+        answer_value: If the option selected is
+        default_answer_value: Select an option
+        default_goto: Select a question or page
+        goto: go to

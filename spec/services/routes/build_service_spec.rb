@@ -397,4 +397,28 @@ RSpec.describe Routes::BuildService do
       end
     end
   end
+
+  describe "#build_new_route" do
+    let(:pages) { create_list(:page, 3, :with_selection_settings) }
+
+    it "returns a RouteInput with goto_options" do
+      route_input = service.build_new_route(pages.first)
+
+      expect(route_input).to be_a(Forms::RouteInput)
+      expect(route_input.page_id).to eq(pages.first.id)
+      expect(route_input.page).to eq(pages.first)
+      expect(route_input.goto_options).to be_present
+    end
+
+    it "includes exit pages in goto_options" do
+      exit_page = create(:exit_page, question_page: pages.first, heading: "Cannot continue", markdown: "You cannot continue")
+
+      route_input = service.build_new_route(pages.first.reload)
+
+      exit_page_option = route_input.goto_options.find { |_, v| v.is_a?(GotoValue::ExitPage) }
+      expect(exit_page_option).to be_present
+      expect(exit_page_option.first).to eq("Exit page 1: Cannot continue")
+      expect(exit_page_option.second).to eq(GotoValue::ExitPage.new(exit_page.id))
+    end
+  end
 end

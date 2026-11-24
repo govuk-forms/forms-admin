@@ -24,6 +24,17 @@ describe Pages::RoutesController, type: :request do
     login_as user
   end
 
+  describe "#new" do
+    before do
+      get new_route_path(form_id: form.id, page_id: page.id)
+    end
+
+    it "renders the new route template" do
+      expect(response).to have_http_status(:ok)
+      expect(response).to render_template("pages/routes/new")
+    end
+  end
+
   describe "#show" do
     before do
       get show_routes_path(form_id: form.id, page_id: page.id)

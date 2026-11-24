@@ -48,6 +48,17 @@ class Forms::RouteInput < BaseInput
     "After question #{page.position}, go to:"
   end
 
+  def answer_options
+    existing_answer_values = page.routing_conditions.map(&:answer_value)
+    options = page.answer_settings.selection_options
+                 .reject { |option| existing_answer_values.include?(option[:name]) }
+                 .map { |option| OpenStruct.new(value: option[:name], label: option[:name]) }
+    if page.is_optional && existing_answer_values.exclude?(Condition::NONE_OF_THE_ABOVE)
+      options << OpenStruct.new(value: Condition::NONE_OF_THE_ABOVE, label: I18n.t("page_conditions.none_of_the_above"))
+    end
+    options
+  end
+
 private
 
   def generic_route?

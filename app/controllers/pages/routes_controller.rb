@@ -5,6 +5,13 @@ class Pages::RoutesController < PagesController
     render locals: { current_form:, page:, route_summary_card_data_presenter: }
   end
 
+  def new
+    authorize current_form, :can_edit_form?
+    build_service = Routes::BuildService.new(form: current_form)
+    route_input = build_service.build_new_route(page)
+    render locals: { current_form:, page:, route_input: }
+  end
+
   def delete
     @delete_confirmation_input = Pages::Routes::DeleteConfirmationInput.new
     render locals: { current_form:, page:, delete_confirmation_input: @delete_confirmation_input }

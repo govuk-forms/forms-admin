@@ -279,6 +279,7 @@ en:
     forms: Back to your forms
     group: Back to %{group_name}
     groups: Back to your groups
+    routes: Back to edit question routes
   banner:
     default:
       title: Important
@@ -1891,6 +1892,7 @@ en:
     name_settings: Ask for a person’s name
     new_group: Give your group a name
     new_page: Edit question
+    new_route: Add a route from an option
     new_secondary_skip: 'Route for any other answer: set questions to skip'
     no_matching_organisation: Sorry, we couldn’t match your email address to an organisation
     non_crown_agreement_confirmation: You’ve agreed to the GOV.UK Forms agreement

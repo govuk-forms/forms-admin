@@ -209,4 +209,62 @@ RSpec.describe Forms::RouteInput, type: :model do
       end
     end
   end
+
+  describe "#answer_options" do
+    let(:page) do
+      create(
+        :page,
+        :with_selection_settings,
+        position: 1,
+        selection_options: [{ name: "Option 1", value: "Option 1" }, { name: "Option 2", value: "Option 2" }],
+      )
+    end
+
+    it "returns all selection options when there are no existing routes" do
+      options = route_input.answer_options
+
+      expect(options.map(&:value)).to eq(["Option 1", "Option 2"])
+    end
+
+    context "when there are already options with routing" do
+      before do
+        create(:condition, routing_page: page, check_page: page, answer_value: "Option 1", goto_page_id: goto_page.id)
+        page.reload
+      end
+
+      it "excludes options that already have routing" do
+        options = route_input.answer_options
+
+        expect(options.map(&:value)).to eq(["Option 2"])
+      end
+    end
+
+    context "when the page is optional" do
+      let(:page) do
+        create(
+          :page,
+          :with_selection_settings,
+          position: 1,
+          selection_options: [{ name: "Option 1", value: "Option 1" }, { name: "Option 2", value: "Option 2" }],
+          is_optional: true,
+        )
+      end
+
+      it "includes 'None of the above'" do
+        options = route_input.answer_options
+
+        expect(options.last.value).to eq(Condition::NONE_OF_THE_ABOVE)
+        expect(options.last.label).to eq(I18n.t("page_conditions.none_of_the_above"))
+      end
+
+      it "excludes 'None of the above' when it already has a route" do
+        create(:condition, routing_page: page, check_page: page, answer_value: Condition::NONE_OF_THE_ABOVE, goto_page_id: goto_page.id)
+        page.reload
+
+        options = route_input.answer_options
+
+        expect(options.map(&:value)).not_to include(Condition::NONE_OF_THE_ABOVE)
+      end
+    end
+  end
 end
