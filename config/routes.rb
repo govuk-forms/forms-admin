@@ -164,6 +164,7 @@ Rails.application.routes.draw do
         scope "/routes" do
           get "/" => "pages/routes#show", as: :show_routes
           get "/new" => "pages/routes#new", as: :new_route
+          post "/new" => "pages/routes#create", as: :create_route
           get "/delete" => "pages/routes#delete", as: :delete_routes
           delete "/delete" => "pages/routes#destroy", as: :destroy_routes
           get "/any-other-answer/questions-to-skip/new" => "pages/secondary_skip_#new", as: :new_secondary_skip

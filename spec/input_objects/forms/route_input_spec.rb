@@ -267,4 +267,64 @@ RSpec.describe Forms::RouteInput, type: :model do
       end
     end
   end
+
+  describe "validations" do
+    context "when validate_presence is true" do
+      before do
+        route_input.validate_presence = true
+      end
+
+      context "when answer_value is blank" do
+        it "is invalid" do
+          route_input.answer_value = nil
+          expect(route_input).to be_invalid
+          expect(route_input.errors[:answer_value]).to include(I18n.t("activemodel.errors.models.forms/route_input.attributes.answer_value.blank"))
+        end
+      end
+
+      context "when goto is blank" do
+        it "is invalid" do
+          route_input.goto = nil
+          expect(route_input).to be_invalid
+          expect(route_input.errors[:goto]).to include(I18n.t("activemodel.errors.models.forms/route_input.attributes.goto.blank"))
+        end
+      end
+
+      context "when answer_value and goto are present" do
+        it "is valid" do
+          route_input.answer_value = "Some value"
+          route_input.goto = "page_#{goto_page.id}"
+          expect(route_input).to be_valid
+        end
+      end
+    end
+
+    context "when validate_presence is false" do
+      before do
+        route_input.validate_presence = false
+      end
+
+      context "when answer_value is blank" do
+        it "is valid" do
+          route_input.answer_value = nil
+          expect(route_input).to be_valid
+        end
+      end
+
+      context "when goto_page is blank" do
+        it "is valid" do
+          route_input.goto = nil
+          expect(route_input).to be_valid
+        end
+      end
+
+      context "when answer_value and goto_page are present" do
+        it "is valid" do
+          route_input.answer_value = "Some value"
+          route_input.goto = "page_#{goto_page.id}"
+          expect(route_input).to be_valid
+        end
+      end
+    end
+  end
 end

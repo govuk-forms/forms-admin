@@ -39,4 +39,24 @@ describe "pages/routes/new.html.erb" do
   it "has a submit button" do
     expect(rendered).to have_css("button[type='submit']", text: "Save and continue")
   end
+
+  context "when the route_input has validation errors" do
+    let(:route_input) do
+      input = Routes::BuildService.new(form:).build_new_route(page)
+      input.errors.add(:answer_value, :blank)
+      input
+    end
+
+    it "displays the error summary" do
+      expect(rendered).to have_selector(".govuk-error-summary")
+    end
+
+    it "displays an inline error message" do
+      expect(rendered).to have_content(I18n.t("activemodel.errors.models.forms/route_input.attributes.answer_value.blank"))
+    end
+
+    it "sets the page title with error prefix" do
+      expect(view.content_for(:title)).to eq(title_with_error_prefix(t("page_titles.new_route"), true))
+    end
+  end
 end

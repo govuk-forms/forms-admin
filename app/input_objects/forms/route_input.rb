@@ -6,8 +6,9 @@ class Forms::RouteInput < BaseInput
   attribute :goto, GotoValueType.new
   attribute :answer_value
 
-  attr_accessor :page, :goto_page, :goto_options
+  attr_accessor :page, :goto_page, :goto_options, :validate_presence
 
+  validates :answer_value, :goto, presence: true, if: :validate_presence
   validate :route_is_not_backwards
 
   def goes_to_default_next_page?

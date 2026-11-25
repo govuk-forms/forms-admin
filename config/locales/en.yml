@@ -319,6 +319,8 @@ en:
         welsh_translation_saved_and_completed: The Welsh version of your form has been saved and marked as complete
         welsh_translation_uploaded: Your CSV has been uploaded
         what_happens_next_saved: Your information about what happens next has been saved
+      page:
+        route_saved: Question %{question_number}’s route has been saved
       page_routes_deleted: Question %{question_number}’s routes have been deleted
       route_created: Route %{route_number} has been added
       route_deleted: Question %{question_number}’s route has been deleted

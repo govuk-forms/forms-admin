@@ -1,9 +1,12 @@
-<% set_page_title(t("page_titles.new_route")) %>
+<% set_page_title(title_with_error_prefix(t("page_titles.new_route"), route_input.errors&.any?)) %>
 <% content_for :back_link, govuk_back_link_to(routes_path(form_id: current_form.id), t("back_link.routes")) %>
 
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-two-thirds">
-    <%= form_with(model: route_input, url: "#") do |f| %>
+    <%= form_with(model: route_input, url: create_route_path(current_form.id, page.id)) do |f| %>
+      <% if route_input&.errors.any? %>
+        <%= f.govuk_error_summary %>
+      <% end %>
 
       <h1 class="govuk-heading-l">
         <span class="govuk-caption-l"><%= t("page_titles.routing_page_caption", question_number: page.position) %></span>

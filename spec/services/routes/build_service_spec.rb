@@ -401,13 +401,14 @@ RSpec.describe Routes::BuildService do
   describe "#build_new_route" do
     let(:pages) { create_list(:page, 3, :with_selection_settings) }
 
-    it "returns a RouteInput with goto_options" do
+    it "returns a RouteInput with goto_options and answer_options" do
       route_input = service.build_new_route(pages.first)
 
       expect(route_input).to be_a(Forms::RouteInput)
       expect(route_input.page_id).to eq(pages.first.id)
       expect(route_input.page).to eq(pages.first)
       expect(route_input.goto_options).to be_present
+      expect(route_input.answer_options).to be_present
     end
 
     it "includes exit pages in goto_options" do
@@ -419,6 +420,59 @@ RSpec.describe Routes::BuildService do
       expect(exit_page_option).to be_present
       expect(exit_page_option.first).to eq("Exit page 1: Cannot continue")
       expect(exit_page_option.second).to eq(GotoValue::ExitPage.new(exit_page.id))
+    end
+  end
+
+  describe "#create_route_from_params" do
+    let(:pages) { create_list(:page, 3, :with_selection_settings) }
+
+    context "with valid params" do
+      context "with goto set to a page" do
+        it "creates a condition and returns a valid route_input" do
+          route_input = service.create_route_from_params(pages.first, { answer_value: "Option 1", goto: "page_#{pages.last.id}" })
+
+          expect(route_input).to be_valid
+          condition = Condition.last
+          expect(condition.routing_page_id).to eq(pages.first.id)
+          expect(condition.answer_value).to eq("Option 1")
+          expect(condition.goto_page_id).to eq(pages.last.id)
+          expect(condition.skip_to_end).to be false
+        end
+      end
+
+      context "with goto set to the end of the form" do
+        it "creates a condition with skip_to_end" do
+          route_input = service.create_route_from_params(pages.first, { answer_value: "Option 1", goto: "end_of_form" })
+
+          expect(route_input).to be_valid
+          condition = Condition.last
+          expect(condition.skip_to_end).to be true
+          expect(condition.goto_page_id).to be_nil
+        end
+      end
+
+      context "with goto set to an exit page" do
+        let!(:exit_page) { create(:exit_page, question_page: pages.first) }
+
+        it "creates a condition with exit_page_id" do
+          route_input = service.create_route_from_params(pages.first, { answer_value: "Option 1", goto: "exit_page_#{exit_page.id}" })
+
+          expect(route_input).to be_valid
+          condition = Condition.last
+          expect(condition.exit_page_id).to eq(exit_page.id)
+          expect(condition.goto_page_id).to be_nil
+          expect(condition.skip_to_end).to be false
+        end
+      end
+    end
+
+    context "with invalid params" do
+      it "returns an invalid route_input and does not create a condition" do
+        expect {
+          route_input = service.create_route_from_params(pages.first, { answer_value: "", goto: "" })
+          expect(route_input).not_to be_valid
+        }.not_to(change(Condition, :count))
+      end
     end
   end
 end
