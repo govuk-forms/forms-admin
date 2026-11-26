@@ -137,6 +137,12 @@ private
   def redirect_if_account_not_completed
     return if current_user.blank?
 
+    # TODO: we can remove this once we've deleted existing users that don't have an organisation/name set
+    if current_user.organisation.blank? || current_user.name.blank?
+      warden.logout
+      return redirect_to sign_in_path
+    end
+
     redirect_to next_account_path if next_account_path.present?
   end
 

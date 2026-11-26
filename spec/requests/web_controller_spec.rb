@@ -147,6 +147,33 @@ RSpec.describe WebController, type: :request do
     end
   end
 
+  shared_examples "signs out users who have not set up their account" do
+    before do
+      login_as user
+      get root_path
+    end
+
+    it "signs the user out" do
+      expect(request.env["warden"].authenticated?).to be false
+    end
+
+    it "redirects to the sign in page" do
+      expect(response).to redirect_to(sign_in_path)
+    end
+  end
+
+  context "when a user is logged in who does not have an organisation set" do
+    let(:user) { create :user, :with_no_org }
+
+    it_behaves_like "signs out users who have not set up their account"
+  end
+
+  context "when a user is logged in who does not have a name set" do
+    let(:user) { create :user, name: nil }
+
+    it_behaves_like "signs out users who have not set up their account"
+  end
+
   describe "act as user" do
     context "when a super admin is acting as another user" do
       let(:actual_user) { super_admin_user }
