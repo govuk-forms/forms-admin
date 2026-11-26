@@ -424,21 +424,9 @@ describe "routes/show.html.erb" do
           end
         end
 
-        it "has content explaining that routes cannot be added" do
+        it "has a button for adding routes" do
           render_page
-
-          expected_content = <<~TEXT
-            You cannot add routes from answers if the question has more than 10 options. \
-            We hope to add this ability soon.
-          TEXT
-
-          expect(rendered).to have_selector("ol.app-routes-list") do |ol|
-            li = ol.find_all("> li")
-
-            expect(li[0]).to have_text(expected_content)
-            expect(li[1]).not_to have_text(expected_content)
-            expect(li[2]).not_to have_text(expected_content)
-          end
+          expect(rendered).to have_button("Add a route from an option from question 1", name: "new_route", value: pages.first.id)
         end
       end
     end

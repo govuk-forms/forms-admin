@@ -82,6 +82,19 @@ RSpec.describe RoutesController, type: :request do
         end
       end
 
+      context "when new_route is passed in the params" do
+        let(:valid_params) do
+          super().merge(
+            new_route: pages.first.id,
+          )
+        end
+
+        it "redirects to the new route path" do
+          post routes_path(form.id), params: valid_params
+          expect(response).to redirect_to(new_route_path(form, pages.first.id))
+        end
+      end
+
       context "when form question section is marked as complete" do
         it "marks the question section as incomplete" do
           form.update!(question_section_completed: true)

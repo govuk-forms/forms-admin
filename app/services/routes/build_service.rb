@@ -98,14 +98,8 @@ class Routes::BuildService
     route_input.goto_options = options_for_goto_page(page)
 
     if route_input.valid?
-      attrs = route_input.condition_attributes
-      if attrs
-        Condition.create_and_update_form!(
-          routing_page_id: page.id,
-          answer_value: route_input.answer_value,
-          **attrs,
-        )
-      end
+      changes_saved = Routes::SyncService.new(form:, routes: [route_input]).sync_conditions_from_routes
+      form.save_question_changes! if changes_saved
     end
 
     route_input
