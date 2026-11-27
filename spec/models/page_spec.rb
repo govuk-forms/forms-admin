@@ -1021,4 +1021,44 @@ RSpec.describe Page, type: :model do
       expect(page.page_position_id).to eq "page-#{page.position}"
     end
   end
+
+  describe "#selection_question_with_one_option?" do
+    context "when the page is a selection question which allows multiple options" do
+      before do
+        page.update!(
+          answer_type: "selection",
+          answer_settings: { only_one_option: "false" },
+        )
+      end
+
+      it "returns false" do
+        expect(page.selection_question_with_one_option?).to be false
+      end
+    end
+
+    context "when the page is not a selection question" do
+      before do
+        page.update!(
+          answer_type: "email",
+        )
+      end
+
+      it "returns false" do
+        expect(page.selection_question_with_one_option?).to be false
+      end
+    end
+
+    context "when the page is a selection question with only one option" do
+      before do
+        page.update!(
+          answer_type: "selection",
+          answer_settings: { only_one_option: "true" },
+        )
+      end
+
+      it "returns true" do
+        expect(page.selection_question_with_one_option?).to be true
+      end
+    end
+  end
 end

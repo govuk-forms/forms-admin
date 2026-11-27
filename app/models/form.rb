@@ -180,8 +180,7 @@ class Form < ApplicationRecord
     condition_counts = conditions.group_by(&:check_page_id).transform_values(&:length)
 
     pages.filter do |page|
-      page.answer_type == "selection" &&
-        page.answer_settings.only_one_option == "true" &&
+      page.selection_question_with_one_option? &&
         page.position != pages.length &&
         condition_counts.fetch(page.id, 0) < max_routes_per_page &&
         page.routing_conditions.none?(&:secondary_skip?)

@@ -6,7 +6,7 @@ class Forms::RoutesInput < BaseInput
   validate :routes_are_valid
 
   def self.routes_type(page)
-    if page.answer_type == "selection" && page.answer_settings.only_one_option == "true"
+    if page.selection_question_with_one_option?
       if too_many_selection_options?(page)
         if existing_selection_options_routes?(page)
           :existing_selection_options_routes

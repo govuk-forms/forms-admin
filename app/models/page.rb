@@ -145,6 +145,10 @@ class Page < ApplicationRecord
     "page-#{position}"
   end
 
+  def selection_question_with_one_option?
+    answer_type == "selection" && answer_settings.only_one_option == "true"
+  end
+
 private
 
   def guidance_fields_presence

@@ -30,6 +30,6 @@ class Pages::Selection::TypeInput < BaseInput
 
     return false if draft_question.page.nil?
 
-    draft_question.page.answer_type == "selection" && draft_question.page.answer_settings.only_one_option == "true"
+    draft_question.page.selection_question_with_one_option?
   end
 end

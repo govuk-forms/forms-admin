@@ -41,9 +41,7 @@
                   </ul>
                 <% end %>
                 <div class="govuk-button-group">
-                  <% if page.answer_type == "selection" &&
-                          page.answer_settings.only_one_option == "true" &&
-                            @routes_input.class.too_many_selection_options?(page) %>
+                  <% if page.selection_question_with_one_option? && @routes_input.class.too_many_selection_options?(page) %>
                     <%= f.govuk_submit t(".add_route_from_option_html", question_number: page.position), secondary: true, name: 'new_route', value: page.id %>
                   <% end %>
                   <% if Forms::RoutesInput::can_have_exit_pages?(page) %>
@@ -54,15 +52,14 @@
                   <h3 class="govuk-heading-s">
                     <%= t(".exit_pages_list", question_number: page.position) %>
                   </h3>
-                    <%= govuk_list(
-                      page.exit_pages.order(:created_at).map do |exit_page|
-                        link_to(t(".exit_page_list_entry", exit_page_number: exit_page.position, heading: exit_page.heading), edit_exit_page_path(form_id: @current_form.id, page_id: page.id, id: exit_page.id))
-                      end,
-                      type: ""
-                    ) %>
-                  </ul>
+                  <%= govuk_list(
+                    page.exit_pages.order(:created_at).map do |exit_page|
+                      link_to(t(".exit_page_list_entry", exit_page_number: exit_page.position, heading: exit_page.heading), edit_exit_page_path(form_id: @current_form.id, page_id: page.id, id: exit_page.id))
+                    end,
+                    type: ""
+                  ) %>
                 <% end %>
-              <% else%>
+              <% else %>
                 <p class="govuk-body">
                   <%= t(".cannot_add_route_to_last_question_in_form") %>
                 </p>
@@ -75,7 +72,7 @@
           <% end %>
         </ol>
 
-      <%= f.govuk_submit t("save_and_continue") %>
+        <%= f.govuk_submit t("save_and_continue") %>
 
       <% end %>
     <% end %>
