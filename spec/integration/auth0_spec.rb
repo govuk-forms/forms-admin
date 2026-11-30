@@ -63,16 +63,19 @@ RSpec.describe "usage of omniauth-auth0 gem" do
       end
 
       it "stores the user's details in the session" do
-        get "/auth/auth0/callback"
+        freeze_time do
+          get "/auth/auth0/callback"
 
-        expect(session[PendingUser::SESSION_KEY]).to eq(
-          "provider" => "auth0",
-          "uid" => "123456",
-          "email" => "test@example.com",
-          "name" => nil,
-          "organisation_id" => nil,
-          "auth0_connection_strategy" => "email",
-        )
+          expect(session[PendingUser::SESSION_KEY]).to eq(
+            "provider" => "auth0",
+            "uid" => "123456",
+            "email" => "test@example.com",
+            "name" => nil,
+            "organisation_id" => nil,
+            "auth0_connection_strategy" => "email",
+            "authenticated_at" => Time.zone.now.utc.iso8601,
+          )
+        end
       end
 
       it "redirects to the page to choose their organisation" do
@@ -135,6 +138,45 @@ RSpec.describe "usage of omniauth-auth0 gem" do
 
       it "redirects to the page to enter their name" do
         expect(response).to redirect_to(edit_account_name_path)
+      end
+    end
+
+    context "when the user signed in earlier and has not finished setting up their account" do
+      let!(:user) { create :user, provider: "auth0", uid: "123456", email: "test@example.com", name: nil }
+      let(:signed_in_at) { Time.zone.local(2026, 1, 1, 9) }
+
+      before do
+        OmniAuth.config.mock_auth[:auth0] = omniauth_hash
+
+        travel_to signed_in_at
+        post "/auth/auth0"
+        get "/auth/auth0/callback"
+
+        travel 1.hour
+      end
+
+      it "redirects to sign in once the original sign in expires, before the account is set up" do
+        travel_to signed_in_at + Settings.auth_valid_for.seconds + 1.second
+
+        get edit_account_name_path
+        expect(response).to redirect_to(root_path)
+
+        get root_path
+        expect(response).to redirect_to(sign_in_path)
+        expect(session).not_to have_key(PendingUser::SESSION_KEY)
+      end
+
+      it "signs the user in until the original sign in expires, once the account is set up" do
+        put account_name_path, params: { account_name_input: { name: "John Doe" } }
+        expect(request.env["warden"].user).to eq user
+
+        travel_to signed_in_at + Settings.auth_valid_for.seconds - 1.second
+        get root_path
+        expect(response).not_to redirect_to(sign_in_path)
+
+        travel 2.seconds
+        get root_path
+        expect(response).to redirect_to(sign_in_path)
       end
     end
   end
