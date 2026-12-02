@@ -74,7 +74,12 @@ describe Account::OrganisationInput do
   end
 
   describe "#assign_form_values" do
-    let(:pending_user) { PendingUser.start(session, provider: "auth0", uid: "123456", email: "user@example.gov.uk", organisation_id: organisation.id) }
+    let(:pending_user) do
+      PendingUser.start(session, provider: "auth0", uid: "123456", email: "user@example.gov.uk").tap do |pending_user|
+        pending_user.organisation_id = organisation.id
+        pending_user.save!
+      end
+    end
 
     it "assigns the pending user's organisation_id to the form" do
       expect { organisation_input.assign_form_values }.to change(organisation_input, :organisation_id).to(organisation.id)

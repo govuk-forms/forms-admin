@@ -30,12 +30,6 @@ describe PendingUser do
         )
       end
     end
-
-    it "can be given a name and organisation" do
-      described_class.start(session, provider: "auth0", uid: "123456", email: "user@example.gov.uk", name: "Name", organisation_id: organisation.id)
-
-      expect(described_class.from_session(session)).to have_attributes(name: "Name", organisation_id: organisation.id)
-    end
   end
 
   describe ".from_session" do
@@ -165,8 +159,8 @@ describe PendingUser do
       end
     end
 
-    context "when the user already exists" do
-      let!(:user) { create(:user, :with_no_org, provider: "auth0", uid: "123456", email: "new.user@example.gov.uk", name: nil) }
+    context "when the user has been created since they started setting up their account" do
+      let!(:user) { create(:user, provider: "auth0", uid: "123456", email: "new.user@example.gov.uk", name: "Old Name") }
 
       it "updates the user's name and organisation" do
         expect { pending_user.complete! }.not_to change(User, :count)

@@ -106,51 +106,17 @@ RSpec.describe "usage of omniauth-auth0 gem" do
       end
     end
 
-    context "when the user exists but does not have an organisation or a name" do
-      before do
-        create :user, :with_no_org, provider: "auth0", uid: "123456", email: "test@example.com", name: nil
-        OmniAuth.config.mock_auth[:auth0] = omniauth_hash
-        post "/auth/auth0"
-        get "/auth/auth0/callback"
-      end
-
-      it "does not authenticate the user with Warden" do
-        expect(request.env["warden"].authenticated?).to be false
-      end
-
-      it "redirects to the page to choose their organisation" do
-        expect(response).to redirect_to(edit_account_organisation_path)
-      end
-    end
-
-    context "when the user exists and has an organisation but not a name" do
-      let!(:user) { create :user, provider: "auth0", uid: "123456", email: "test@example.com", name: nil }
-
-      before do
-        OmniAuth.config.mock_auth[:auth0] = omniauth_hash
-        post "/auth/auth0"
-        get "/auth/auth0/callback"
-      end
-
-      it "stores the user's organisation in the session" do
-        expect(session[PendingUser::SESSION_KEY]).to include("organisation_id" => user.organisation_id)
-      end
-
-      it "redirects to the page to enter their name" do
-        expect(response).to redirect_to(edit_account_name_path)
-      end
-    end
-
     context "when the user signed in earlier and has not finished setting up their account" do
-      let!(:user) { create :user, provider: "auth0", uid: "123456", email: "test@example.com", name: nil }
       let(:signed_in_at) { Time.zone.local(2026, 1, 1, 9) }
 
       before do
+        create(:organisation, organisation_domains: [create(:organisation_domain, domain: "example.com")])
         OmniAuth.config.mock_auth[:auth0] = omniauth_hash
 
         travel_to signed_in_at
         post "/auth/auth0"
         get "/auth/auth0/callback"
+        post confirm_account_organisation_path, params: { account_confirm_organisation_input: { confirm: "yes" } }
 
         travel 1.hour
       end
@@ -168,7 +134,7 @@ RSpec.describe "usage of omniauth-auth0 gem" do
 
       it "signs the user in until the original sign in expires, once the account is set up" do
         put account_name_path, params: { account_name_input: { name: "John Doe" } }
-        expect(request.env["warden"].user).to eq user
+        expect(request.env["warden"].user).to eq User.find_by(email: "test@example.com")
 
         travel_to signed_in_at + Settings.auth_valid_for.seconds - 1.second
         get root_path

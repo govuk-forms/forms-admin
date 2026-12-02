@@ -2,7 +2,6 @@ require "rails_helper"
 
 describe Account::NamesController do
   let(:email) { "user@example.gov.uk" }
-  let(:organisation) { create(:organisation) }
 
   before do
     allow(Settings).to receive(:auth_provider).and_return("auth0")
@@ -95,34 +94,6 @@ describe Account::NamesController do
           expect(response).to render_template(:edit)
         end
       end
-    end
-  end
-
-  context "when the user exists but does not have a name" do
-    let!(:user) { create(:user, email:, uid: "auth0-uid", provider: "auth0", name: nil, organisation:) }
-
-    before do
-      sign_in_with_auth0(email:)
-
-      # rubocop:disable RSpec/AnyInstance
-      allow_any_instance_of(AfterSignInPathHelper).to receive(:after_sign_in_next_path).and_return("/next-path")
-      # rubocop:enable RSpec/AnyInstance
-    end
-
-    it "redirects to the name page when signing in" do
-      expect(response).to redirect_to(edit_account_name_path)
-    end
-
-    it "updates the user's name and signs them in" do
-      put account_name_path, params: { account_name_input: { name: "John Doe" } }
-
-      expect(user.reload.name).to eq("John Doe")
-      expect(request.env["warden"].user).to eq user
-    end
-
-    it "redirects to the next path" do
-      put account_name_path, params: { account_name_input: { name: "John Doe" } }
-      expect(response).to redirect_to("/next-path")
     end
   end
 end
