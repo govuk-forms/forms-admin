@@ -28,11 +28,11 @@ describe "group_members/index", type: :view do
     end
 
     it "displays the group name" do
-      expect(rendered).to have_selector("h1", text: group.name)
+      expect(rendered).to have_css("h1", text: group.name)
     end
 
     it "displays the page title" do
-      expect(rendered).to have_selector("h1", text: t("group_members.index.title"))
+      expect(rendered).to have_css("h1", text: t("group_members.index.title"))
     end
 
     it "has a back link to the group page" do
@@ -41,10 +41,10 @@ describe "group_members/index", type: :view do
 
     it "displays a table of group memberships" do
       group.memberships.each do |membership|
-        expect(rendered).to have_selector("table td", text: membership.user.name)
-        expect(rendered).to have_selector("table td", text: membership.user.email)
-        expect(rendered).to have_selector("table td", text: t("group_members.index.roles.#{membership.role}.name"))
-        expect(rendered).to have_selector("table th", text: t("group_members.index.table_headings.actions"))
+        expect(rendered).to have_css("table td", text: membership.user.name)
+        expect(rendered).to have_css("table td", text: membership.user.email)
+        expect(rendered).to have_css("table td", text: t("group_members.index.roles.#{membership.role}.name"))
+        expect(rendered).to have_css("table th", text: t("group_members.index.table_headings.actions"))
         expect(rendered).to have_button(t("group_members.index.remove_member"), count: 2)
         expect(rendered).to have_button(t("group_members.index.make_editor"), count: 1)
         expect(rendered).to have_button(t("group_members.index.make_group_admin"), count: 1)
@@ -68,10 +68,10 @@ describe "group_members/index", type: :view do
       let(:show_actions) { false }
 
       it "does not display actions if show_actions is false" do
-        expect(rendered).not_to have_selector("table th", text: t("group_members.index.table_headings.actions"))
-        expect(rendered).not_to have_button(t("group_members.index.remove_member"))
-        expect(rendered).not_to have_button(t("group_members.index.make_editor"))
-        expect(rendered).not_to have_button(t("group_members.index.make_group_admin"))
+        expect(rendered).to have_no_css("table th", text: t("group_members.index.table_headings.actions"))
+        expect(rendered).to have_no_button(t("group_members.index.remove_member"))
+        expect(rendered).to have_no_button(t("group_members.index.make_editor"))
+        expect(rendered).to have_no_button(t("group_members.index.make_group_admin"))
       end
     end
 
@@ -87,7 +87,7 @@ describe "group_members/index", type: :view do
       let(:can_add_editor) { false }
 
       it "does not display the add member link" do
-        expect(rendered).not_to have_link(href: new_group_member_path(group))
+        expect(rendered).to have_no_link(href: new_group_member_path(group))
       end
     end
 

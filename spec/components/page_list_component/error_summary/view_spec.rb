@@ -10,7 +10,7 @@ RSpec.describe PageListComponent::ErrorSummary::View, type: :component do
       it "is blank" do
         render_inline(error_summary_component)
 
-        expect(page).not_to have_selector("*")
+        expect(page).to have_no_css("*")
       end
     end
 
@@ -25,7 +25,7 @@ RSpec.describe PageListComponent::ErrorSummary::View, type: :component do
       it "is blank" do
         render_inline(error_summary_component)
 
-        expect(page).not_to have_selector("*")
+        expect(page).to have_no_css("*")
       end
     end
 

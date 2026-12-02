@@ -9,7 +9,7 @@ describe "pages/routes/delete.html.erb" do
   end
 
   it "has the correct title" do
-    expect(view.content_for(:title)).to have_content(I18n.t("pages.routes.delete.title", question_number: 1))
+    expect(view.content_for(:title)).to have_text(I18n.t("pages.routes.delete.title", question_number: 1))
   end
 
   it "has the correct back link" do
@@ -17,7 +17,7 @@ describe "pages/routes/delete.html.erb" do
   end
 
   it "has the correct heading" do
-    expect(rendered).to have_selector("h1", text: I18n.t("pages.routes.delete.title", question_number: 1))
+    expect(rendered).to have_css("h1", text: I18n.t("pages.routes.delete.title", question_number: 1))
   end
 
   it "posts the confirm value to the destroy action" do

@@ -62,7 +62,7 @@ private
     expect(page.find("h1")).to have_text "Edit question"
     expect(find_field("pages_question_input[question_text]").value).to eq "What is your favourite number?"
     expect(find_field("pages_question_input[hint_text]").value).to eq "Please provide a number between 1 and 100."
-    expect(page).to have_content "A page heading"
-    expect(page).to have_content "Some helpful guidance text."
+    expect(page).to have_text "A page heading"
+    expect(page).to have_text "Some helpful guidance text."
   end
 end

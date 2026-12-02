@@ -28,8 +28,8 @@ feature "View groups", type: :feature do
 
   def then_i_should_see_the_groups_for_my_organisation
     expect(page).to have_css("h2", text: "You’re viewing #{super_admin_user.organisation.name} groups")
-    expect(page).to have_content(org_group.name)
-    expect(page).not_to have_content(other_org_group.name)
+    expect(page).to have_text(org_group.name)
+    expect(page).to have_no_text(other_org_group.name)
   end
 
   def when_i_change_the_organisation
@@ -40,7 +40,7 @@ feature "View groups", type: :feature do
 
   def then_i_should_see_the_groups_for_that_organisation
     expect(page).to have_css("h2", text: "You’re viewing #{other_org.name} groups")
-    expect(page).to have_content(other_org_group.name)
-    expect(page).not_to have_content(org_group.name)
+    expect(page).to have_text(other_org_group.name)
+    expect(page).to have_no_text(org_group.name)
   end
 end

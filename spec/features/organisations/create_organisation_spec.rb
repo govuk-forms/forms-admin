@@ -26,8 +26,8 @@ private
   end
 
   def then_i_see_errors_for_both_fields
-    expect(page).to have_content("Enter an organisation name")
-    expect(page).to have_content("Enter a domain name")
+    expect(page).to have_text("Enter an organisation name")
+    expect(page).to have_text("Enter a domain name")
   end
 
   def when_i_fill_in_the_form
@@ -38,6 +38,6 @@ private
 
   def then_i_am_redirected_to_the_show_page_with_a_success_message
     expect(page).to have_current_path(organisation_path(Organisation.last))
-    expect(page).to have_content("Test Organisation has been added")
+    expect(page).to have_text("Test Organisation has been added")
   end
 end

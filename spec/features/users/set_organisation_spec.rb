@@ -45,6 +45,6 @@ private
   def then_the_users_organisation_name_is_updated
     user_table_row = page.find(".govuk-table tr", text: @user.name)
     expect(user_table_row).to have_text @new_organisation_name
-    expect(user_table_row).not_to have_text @old_organisation_name
+    expect(user_table_row).to have_no_text @old_organisation_name
   end
 end

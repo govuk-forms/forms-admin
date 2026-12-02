@@ -43,7 +43,7 @@ private
   end
 
   def then_i_should_be_redirected_to_the_account_organisation_page
-    expect(page).to have_content("Select your organisation")
+    expect(page).to have_text("Select your organisation")
   end
 
   def and_i_try_to_visit_the_homepage
@@ -56,11 +56,11 @@ private
   end
 
   def then_i_should_be_redirected_to_the_account_name_page
-    expect(page).to have_content("Enter your full name")
+    expect(page).to have_text("Enter your full name")
   end
 
   def then_i_should_be_redirected_to_the_account_terms_of_use_page
-    expect(page).to have_content("Do you agree to these terms?")
+    expect(page).to have_text("Do you agree to these terms?")
   end
 
   def and_i_agree_to_the_terms_of_use

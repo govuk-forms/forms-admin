@@ -41,13 +41,13 @@ RSpec.describe "pages/delete", feature_multiple_branches: false do
     end
 
     it "does not have a hint" do
-      expect(rendered).not_to have_css ".govuk-hint"
+      expect(rendered).to have_no_css ".govuk-hint"
     end
   end
 
   context "when page to delete is not associated with any routes" do
     it "does not render a notification banner" do
-      expect(rendered).not_to have_css ".govuk-notification-banner"
+      expect(rendered).to have_no_css ".govuk-notification-banner"
     end
   end
 
@@ -80,7 +80,7 @@ RSpec.describe "pages/delete", feature_multiple_branches: false do
       end
 
       it "does not render the notification banner" do
-        expect(rendered).not_to have_css ".govuk-notification-banner"
+        expect(rendered).to have_no_css ".govuk-notification-banner"
       end
     end
   end
@@ -117,7 +117,7 @@ RSpec.describe "pages/delete", feature_multiple_branches: false do
       end
 
       it "does not render the notification banner" do
-        expect(rendered).not_to have_css ".govuk-notification-banner"
+        expect(rendered).to have_no_css ".govuk-notification-banner"
       end
     end
   end
@@ -154,7 +154,7 @@ RSpec.describe "pages/delete", feature_multiple_branches: false do
       end
 
       it "does not render the notification banner" do
-        expect(rendered).not_to have_css ".govuk-notification-banner"
+        expect(rendered).to have_no_css ".govuk-notification-banner"
       end
     end
   end
@@ -191,7 +191,7 @@ RSpec.describe "pages/delete", feature_multiple_branches: false do
       end
 
       it "does not render the notification banner" do
-        expect(rendered).not_to have_css ".govuk-notification-banner"
+        expect(rendered).to have_no_css ".govuk-notification-banner"
       end
     end
   end
@@ -203,7 +203,7 @@ RSpec.describe "pages/delete", feature_multiple_branches: false do
       end
 
       it "does not render a notification banner" do
-        expect(rendered).not_to have_css ".govuk-notification-banner"
+        expect(rendered).to have_no_css ".govuk-notification-banner"
       end
     end
 

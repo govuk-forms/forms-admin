@@ -21,7 +21,7 @@ describe "pages/question_text.html.erb" do
   end
 
   it "has the correct title" do
-    expect(view.content_for(:title)).to have_content(I18n.t("page_titles.question_text"))
+    expect(view.content_for(:title)).to have_text(I18n.t("page_titles.question_text"))
   end
 
   it "has a back link to the type of answer page" do
@@ -29,7 +29,7 @@ describe "pages/question_text.html.erb" do
   end
 
   it "has the correct heading" do
-    expect(rendered).to have_selector("h1", text: I18n.t("helpers.label.pages_question_text_input.question_text"))
+    expect(rendered).to have_css("h1", text: I18n.t("helpers.label.pages_question_text_input.question_text"))
   end
 
   it "includes a form field for entering your question text" do

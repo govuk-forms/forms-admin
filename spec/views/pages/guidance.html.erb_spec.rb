@@ -30,7 +30,7 @@ describe "pages/guidance.html.erb", type: :view do
   end
 
   it "has the correct title" do
-    expect(view.content_for(:title)).to have_content(I18n.t("page_titles.add_guidance"))
+    expect(view.content_for(:title)).to have_text(I18n.t("page_titles.add_guidance"))
   end
 
   it "has a back link to the live form page" do
@@ -38,15 +38,15 @@ describe "pages/guidance.html.erb", type: :view do
   end
 
   it "contains the question number" do
-    expect(rendered).to have_content("Question #{question_number}")
+    expect(rendered).to have_text("Question #{question_number}")
   end
 
   it "has the correct heading and caption" do
-    expect(rendered).to have_selector("h1", text: "Question #{question_number}")
-    expect(rendered).to have_selector("h1", text: I18n.t("guidance.add_guidance"))
+    expect(rendered).to have_css("h1", text: "Question #{question_number}")
+    expect(rendered).to have_css("h1", text: I18n.t("guidance.add_guidance"))
   end
 
   it "contains a form which submits to @guidance_input_path" do
-    expect(rendered).to have_selector("form[action=\"#{guidance_input_path}\"]")
+    expect(rendered).to have_css("form[action=\"#{guidance_input_path}\"]")
   end
 end

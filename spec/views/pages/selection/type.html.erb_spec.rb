@@ -70,7 +70,7 @@ describe "pages/selection/type.html.erb", type: :view do
       context "when creating a new question" do
         it "does not display a warning about routes being deleted if only one option changes" do
           render(template: "pages/selection/type")
-          expect(rendered).not_to have_selector(".govuk-notification-banner")
+          expect(rendered).to have_no_css(".govuk-notification-banner")
         end
       end
 
@@ -80,7 +80,7 @@ describe "pages/selection/type.html.erb", type: :view do
         context "when no routing conditions set" do
           it "does not display a warning about routes being deleted" do
             render(template: "pages/selection/type")
-            expect(rendered).not_to have_selector(".govuk-notification-banner__content")
+            expect(rendered).to have_no_css(".govuk-notification-banner__content")
           end
         end
 
@@ -96,14 +96,14 @@ describe "pages/selection/type.html.erb", type: :view do
 
             context "when show_routing_warning returns true" do
               it "displays a warning about routes being deleted" do
-                expect(rendered).to have_selector(".govuk-notification-banner__content", text: I18n.t("selection_type.routing_warning", routes_and_exit_pages: "route"))
+                expect(rendered).to have_css(".govuk-notification-banner__content", text: I18n.t("selection_type.routing_warning", routes_and_exit_pages: "route"))
               end
 
               context "with more than one route from options" do
                 let(:routing_conditions) { build_list(:condition, 3) }
 
                 it "displays a warning about routes being deleted" do
-                  expect(rendered).to have_selector(".govuk-notification-banner__content", text: I18n.t("selection_type.routing_warning", routes_and_exit_pages: "routes"))
+                  expect(rendered).to have_css(".govuk-notification-banner__content", text: I18n.t("selection_type.routing_warning", routes_and_exit_pages: "routes"))
                 end
               end
 
@@ -111,7 +111,7 @@ describe "pages/selection/type.html.erb", type: :view do
                 let(:exit_pages) { build_list(:exit_page, 3) }
 
                 it "displays a warning about routes and exit pages being deleted" do
-                  expect(rendered).to have_selector(".govuk-notification-banner__content", text: I18n.t("selection_type.routing_warning", routes_and_exit_pages: "route and exit pages"))
+                  expect(rendered).to have_css(".govuk-notification-banner__content", text: I18n.t("selection_type.routing_warning", routes_and_exit_pages: "route and exit pages"))
                 end
               end
             end
@@ -120,7 +120,7 @@ describe "pages/selection/type.html.erb", type: :view do
               let(:show_routing_warning) { false }
 
               it "does not display a warning about routes being deleted" do
-                expect(rendered).not_to have_selector(".govuk-notification-banner__content")
+                expect(rendered).to have_no_css(".govuk-notification-banner__content")
               end
             end
           end
@@ -132,14 +132,14 @@ describe "pages/selection/type.html.erb", type: :view do
             end
 
             it "displays a combined warning about routes being deleted and needing to reduce the options" do
-              expect(rendered).to have_selector(".govuk-notification-banner__content", text: I18n.t("selection_type.routing_and_reduce_your_options_combined_warning.heading", routes_and_exit_pages: "route"))
+              expect(rendered).to have_css(".govuk-notification-banner__content", text: I18n.t("selection_type.routing_and_reduce_your_options_combined_warning.heading", routes_and_exit_pages: "route"))
             end
 
             context "with one or more exit pages" do
               let(:exit_pages) { build_list(:exit_page, 3) }
 
               it "displays a combined warning about routes and exit pages being deleted and needing to reduce the options" do
-                expect(rendered).to have_selector(".govuk-notification-banner__content", text: I18n.t("selection_type.routing_and_reduce_your_options_combined_warning.heading", routes_and_exit_pages: "route and exit pages"))
+                expect(rendered).to have_css(".govuk-notification-banner__content", text: I18n.t("selection_type.routing_and_reduce_your_options_combined_warning.heading", routes_and_exit_pages: "route and exit pages"))
               end
             end
 
@@ -147,14 +147,14 @@ describe "pages/selection/type.html.erb", type: :view do
               let(:routing_conditions) { build_list(:condition, 3) }
 
               it "displays a combined warning about routes being deleted and needing to reduce the options" do
-                expect(rendered).to have_selector(".govuk-notification-banner__content", text: I18n.t("selection_type.routing_and_reduce_your_options_combined_warning.heading", routes_and_exit_pages: "routes"))
+                expect(rendered).to have_css(".govuk-notification-banner__content", text: I18n.t("selection_type.routing_and_reduce_your_options_combined_warning.heading", routes_and_exit_pages: "routes"))
               end
 
               context "with one or more exit pages" do
                 let(:exit_pages) { build_list(:exit_page, 3) }
 
                 it "displays a combined warning about routes and exit pages being deleted and needing to reduce the options" do
-                  expect(rendered).to have_selector(".govuk-notification-banner__content", text: I18n.t("selection_type.routing_and_reduce_your_options_combined_warning.heading", routes_and_exit_pages: "routes and exit pages"))
+                  expect(rendered).to have_css(".govuk-notification-banner__content", text: I18n.t("selection_type.routing_and_reduce_your_options_combined_warning.heading", routes_and_exit_pages: "routes and exit pages"))
                 end
               end
             end
@@ -168,7 +168,7 @@ describe "pages/selection/type.html.erb", type: :view do
         context "and has no exit pages" do
           it "does not display a warning about exit pages being deleted" do
             render(template: "pages/selection/type")
-            expect(rendered).not_to have_selector(".govuk-notification-banner")
+            expect(rendered).to have_no_css(".govuk-notification-banner")
           end
         end
 
@@ -177,7 +177,7 @@ describe "pages/selection/type.html.erb", type: :view do
 
           it "displays a warning about exit page being deleted" do
             render(template: "pages/selection/type")
-            expect(rendered).to have_selector(
+            expect(rendered).to have_css(
               ".govuk-notification-banner__content",
               text: I18n.t("selection_type.exit_pages_warning", exit_pages: "exit page"),
             )
@@ -189,7 +189,7 @@ describe "pages/selection/type.html.erb", type: :view do
 
           it "displays a warning about exit pages being deleted" do
             render(template: "pages/selection/type")
-            expect(rendered).to have_selector(
+            expect(rendered).to have_css(
               ".govuk-notification-banner__content",
               text: I18n.t("selection_type.exit_pages_warning", exit_pages: "exit pages"),
             )
@@ -206,7 +206,7 @@ describe "pages/selection/type.html.erb", type: :view do
         end
 
         it "does not display a warning about reducing the number of options" do
-          expect(rendered).not_to have_selector(".govuk-notification-banner")
+          expect(rendered).to have_no_css(".govuk-notification-banner")
         end
       end
 
@@ -217,14 +217,14 @@ describe "pages/selection/type.html.erb", type: :view do
         end
 
         it "displays a warning about reducing the number of options" do
-          expect(rendered).to have_selector(".govuk-notification-banner__content", text: I18n.t("selection_type.reduce_your_options_warning.heading"))
+          expect(rendered).to have_css(".govuk-notification-banner__content", text: I18n.t("selection_type.reduce_your_options_warning.heading"))
         end
 
         context "and the question has one or more exit pages" do
           let(:exit_pages) { build_list(:exit_page, 3) }
 
           it "displays a combined warning about exit pages being deleted and needing to reduce the options" do
-            expect(rendered).to have_selector(
+            expect(rendered).to have_css(
               ".govuk-notification-banner__content",
               text: I18n.t("selection_type.exit_pages_and_reduce_your_options_combined_warning.heading", exit_pages: "exit pages"),
             )

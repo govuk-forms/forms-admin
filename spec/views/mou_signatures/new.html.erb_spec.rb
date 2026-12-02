@@ -13,7 +13,7 @@ describe "mou_signatures/new.html.erb" do
     let(:create_path) { mou_signature_path }
 
     it "has the correct page title" do
-      expect(view.content_for(:title)).to have_content(I18n.t("page_titles.mou_signature_new"))
+      expect(view.content_for(:title)).to have_text(I18n.t("page_titles.mou_signature_new"))
     end
 
     it "has the correct page heading" do
@@ -34,7 +34,7 @@ describe "mou_signatures/new.html.erb" do
     let(:create_path) { non_crown_agreement_signature_path }
 
     it "has the correct page title" do
-      expect(view.content_for(:title)).to have_content(I18n.t("page_titles.non_crown_agreement_new"))
+      expect(view.content_for(:title)).to have_text(I18n.t("page_titles.non_crown_agreement_new"))
     end
 
     it "has the correct page heading" do
