@@ -241,19 +241,6 @@ namespace :forms do
     end
   end
 
-  desc "Copy each form's group from groups_form_ids onto forms.group_id"
-  task backfill_group_ids: :environment do
-    updated_count = ActiveRecord::Base.connection.exec_update(<<~SQL)
-      UPDATE forms
-      SET group_id = groups_form_ids.group_id
-      FROM groups_form_ids
-      WHERE groups_form_ids.form_id = forms.id
-        AND forms.group_id IS DISTINCT FROM groups_form_ids.group_id
-    SQL
-
-    Rails.logger.info "forms:backfill_group_ids: updated the group of #{updated_count} forms"
-  end
-
   desc "Add exit page objects for all existing exit pages"
   task sync_all_exit_pages: :environment do
     Rails.logger.info "Starting with #{ExitPage.count} exit page objects"

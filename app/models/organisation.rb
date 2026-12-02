@@ -4,7 +4,6 @@ class Organisation < ApplicationRecord
   has_paper_trail
 
   has_many :groups
-  has_many :group_forms, through: :groups
   has_many :forms, through: :groups
   has_many :users
 
