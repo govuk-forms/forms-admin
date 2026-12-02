@@ -19,11 +19,11 @@ module Account
       end
     end
 
+  private
+
     def account_name_input_params
       params.require(:account_name_input).permit(:name).merge(pending_user:)
     end
-
-  private
 
     def redirect_if_name_exists
       redirect_to root_path if pending_user.name.present?
