@@ -4,4 +4,7 @@ class GroupForm < ApplicationRecord
 
   belongs_to :group
   belongs_to :form
+
+  # Keep forms.group_id in step while code still writes to groups_form_ids
+  after_save { Form.where(id: form_id).update_all(group_id:) }
 end
