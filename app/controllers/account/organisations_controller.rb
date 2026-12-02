@@ -63,7 +63,7 @@ module Account
     end
 
     def redirect_if_organisation_exists
-      redirect_to root_path if pending_user.organisation_id.present?
+      redirect_to pending_user.next_account_path if pending_user.organisation_id.present?
     end
 
     def render_if_no_matches

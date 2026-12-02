@@ -26,6 +26,17 @@ describe Account::NamesController do
         expect(response).to render_template(:edit)
         expect(assigns(:name_input)).to be_a(Account::NameInput)
       end
+
+      context "when the name has already been entered" do
+        before do
+          put account_name_path, params: { account_name_input: { name: "John Doe" } }
+        end
+
+        it "redirects to the organisation page" do
+          get edit_account_name_path
+          expect(response).to redirect_to(edit_account_organisation_path)
+        end
+      end
     end
 
     describe "PUT #update" do
@@ -112,18 +123,6 @@ describe Account::NamesController do
     it "redirects to the next path" do
       put account_name_path, params: { account_name_input: { name: "John Doe" } }
       expect(response).to redirect_to("/next-path")
-    end
-  end
-
-  context "when the user exists and has a name but does not have an organisation" do
-    before do
-      create(:user, :with_no_org, email:, uid: "auth0-uid", provider: "auth0", name: "John Smith")
-      sign_in_with_auth0(email:)
-    end
-
-    it "redirects to the root path" do
-      get edit_account_name_path
-      expect(response).to redirect_to(root_path)
     end
   end
 end

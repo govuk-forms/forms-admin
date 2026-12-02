@@ -26,7 +26,7 @@ module Account
     end
 
     def redirect_if_name_exists
-      redirect_to root_path if pending_user.name.present?
+      redirect_to pending_user.next_account_path if pending_user.name.present?
     end
   end
 end
