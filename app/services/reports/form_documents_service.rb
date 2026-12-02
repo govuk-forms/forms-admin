@@ -2,12 +2,11 @@ class Reports::FormDocumentsService
   class << self
     def form_documents(tag:)
       form_documents = if tag == "draft"
-                         FormDocument.joins(form: { group_form: { group: :organisation } })
+                         FormDocument.joins(form: { group: :organisation })
                                      .where(version: nil, language: "en")
                        else
                          FormDocument.joins("INNER JOIN forms ON forms.latest_form_document_id = form_documents.id")
-                                     .joins("INNER JOIN groups_form_ids ON groups_form_ids.form_id = forms.id")
-                                     .joins("INNER JOIN groups ON groups.id = groups_form_ids.group_id")
+                                     .joins("INNER JOIN groups ON groups.id = forms.group_id")
                                      .joins("INNER JOIN organisations ON organisations.id = groups.organisation_id")
                        end
 

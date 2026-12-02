@@ -11,7 +11,7 @@ describe FormPolicy do
 
   before do
     if group.present?
-      GroupForm.create!(form_id: form.id, group_id: group.id)
+      form.update!(group:)
     end
   end
 

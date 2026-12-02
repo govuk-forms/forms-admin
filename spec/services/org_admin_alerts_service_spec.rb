@@ -9,7 +9,7 @@ RSpec.describe OrgAdminAlertsService do
   let!(:organisation_admins) { create_list(:organisation_admin_user, 2, organisation:) }
 
   before do
-    GroupForm.create!(form: form, group:)
+    form.update!(group:)
     form.set_task_status_service(TaskStatusService.new(form:))
   end
 

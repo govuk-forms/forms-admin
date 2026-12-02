@@ -4,16 +4,14 @@ class GroupFormsController < WebController
 
   # GET /groups/:group_id/forms/new
   def new
-    @group_form = GroupForm.new(group: @group)
-    authorize @group_form
+    authorize Form.new(group: @group), policy_class: GroupFormPolicy
 
     @name_input = Forms::NameInput.new
   end
 
   # POST /groups/:group_id/forms
   def create
-    @group_form = GroupForm.new(group: @group)
-    authorize @group_form
+    authorize Form.new(group: @group), policy_class: GroupFormPolicy
 
     @name_input = Forms::NameInput.new(name_input_params)
 
@@ -28,17 +26,15 @@ class GroupFormsController < WebController
   end
 
   def edit
-    raise NotFoundError unless set_group_form
+    raise NotFoundError unless set_form
 
-    @form = Form.find(params[:id])
     @group_select = Forms::GroupSelect.new(group: @group, form: @form)
     @group_select_presenter = Forms::GroupSelectPresenter.call(group: @group, groups: @group_select.groups, form: @form)
   end
 
   def update
-    raise NotFoundError unless set_group_form
+    raise NotFoundError unless set_form
 
-    @form = Form.find(params[:id])
     @group_select = Forms::GroupSelect.new(group_select_params.merge(form: @form))
 
     if @group_select.valid?
@@ -81,9 +77,9 @@ private
     params.require(:forms_name_input).permit(:name)
   end
 
-  def set_group_form
-    @group_form = GroupForm.find_by(form_id: params[:id])
-    authorize @group_form
-    @group_form.group_id == @group.id
+  def set_form
+    @form = Form.find(params[:id])
+    authorize @form, policy_class: GroupFormPolicy
+    @form.group_id == @group.id
   end
 end

@@ -13,7 +13,7 @@ describe "forms/draft/show.html.erb" do
     end
 
     if group.present?
-      GroupForm.create!(form_id: form.id, group_id: group.id)
+      form.update!(group:)
     end
 
     render

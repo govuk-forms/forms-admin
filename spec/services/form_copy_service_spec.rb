@@ -9,7 +9,7 @@ RSpec.describe FormCopyService do
   let(:copied_form) { described_class.new(source_form, logged_in_user).copy(tag:) }
 
   before do
-    GroupForm.create!(form: source_form, group: group)
+    source_form.update!(group:)
   end
 
   # Condition#exit_page_heading and #exit_page_markdown prefer the ExitPage, so
