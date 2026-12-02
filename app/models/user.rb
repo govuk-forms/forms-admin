@@ -102,10 +102,6 @@ class User < ApplicationRecord
     user
   end
 
-  def given_organisation?
-    organisation_id.present? && organisation_id_previously_changed?(from: nil)
-  end
-
   def has_signed_current_organisation_mou?
     mou_signatures.where(organisation: organisation || nil).exists?
   end

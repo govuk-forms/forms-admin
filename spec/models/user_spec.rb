@@ -336,31 +336,6 @@ describe User, type: :model do
     expect(user.role).to eq("standard")
   end
 
-  describe "#given_organisation?" do
-    it "returns true when organisation_id is set" do
-      user = create(:user, :with_no_org)
-      user.update!(organisation: build(:organisation))
-      expect(user).to be_given_organisation
-    end
-
-    it "returns false when organisation_id is not set" do
-      user = create(:user, :with_no_org)
-      expect(user).not_to be_given_organisation
-    end
-
-    it "returns false when organisation_id is set to nil" do
-      user = create(:user, :with_no_org)
-      user.update!(organisation: nil)
-      expect(user).not_to be_given_organisation
-    end
-
-    it "returns false when user had an organisation" do
-      user = create(:user)
-      user.update!(organisation: create(:organisation))
-      expect(user).not_to be_given_organisation
-    end
-  end
-
   describe "#can_administer_org?" do
     context "when the user is a super admin" do
       it "returns true" do
