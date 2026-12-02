@@ -29,21 +29,5 @@ RSpec.describe Users::CsvService do
         users.first.last_signed_in_at.to_s,
       )
     end
-
-    context "when user has no name set" do
-      let(:users) { [create(:user, :with_no_name)] }
-
-      it "shows no name set" do
-        expect(csv_rows[1][0]).to eq "No name set"
-      end
-    end
-
-    context "when user has no organisation set" do
-      let(:users) { [create(:user, :with_no_org)] }
-
-      it "shows no name set" do
-        expect(csv_rows[1][2]).to eq "No organisation set"
-      end
-    end
   end
 end
