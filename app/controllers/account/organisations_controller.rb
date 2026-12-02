@@ -1,6 +1,5 @@
 module Account
   class OrganisationsController < WebController
-    include AfterSignInPathHelper
     include PendingUserAccountSetup
 
     before_action :redirect_if_organisation_exists

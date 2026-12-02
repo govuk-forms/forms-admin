@@ -1,6 +1,5 @@
 module Account
   class NamesController < WebController
-    include AfterSignInPathHelper
     include PendingUserAccountSetup
 
     before_action :redirect_if_name_exists
