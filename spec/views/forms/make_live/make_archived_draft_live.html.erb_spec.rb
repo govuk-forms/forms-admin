@@ -36,7 +36,7 @@ describe "forms/make_live/make_archived_draft_live.html.erb" do
     end
 
     it "renders a submit button" do
-      expect(rendered).to have_css("button", text: I18n.t("save_and_continue"))
+      expect(rendered).to have_button(I18n.t("save_and_continue"))
     end
   end
 

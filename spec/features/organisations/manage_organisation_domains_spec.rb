@@ -55,6 +55,7 @@ private
 
   def i_no_longer_see_the_domain_for_the_organisation
     visit organisation_path(organisation)
+    expect(page).to have_css "h1", text: organisation.name_with_abbreviation
     expect(page).to have_no_text "example.com"
   end
 end

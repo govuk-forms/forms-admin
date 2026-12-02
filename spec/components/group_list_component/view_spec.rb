@@ -19,7 +19,7 @@ RSpec.describe GroupListComponent::View, type: :component do
 
     it "renders a table with the groups inside a scrolling wrapper" do
       scrolling_wrapper_component = page.find(".app-scrolling-wrapper")
-      expect(scrolling_wrapper_component).to have_css("table")
+      expect(scrolling_wrapper_component).to have_table
       expect(scrolling_wrapper_component).to have_css("tr", count: 4)
     end
 

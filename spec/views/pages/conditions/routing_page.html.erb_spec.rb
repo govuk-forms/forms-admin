@@ -89,7 +89,7 @@ describe "pages/conditions/routing_page.html.erb" do
   end
 
   it "has a submit button" do
-    expect(rendered).to have_css("button[type='submit'].govuk-button", text: "Continue")
+    expect(rendered).to have_button("Continue", type: "submit", class: "govuk-button")
   end
 
   context "when form doesn't meet requirements for creating a route" do
