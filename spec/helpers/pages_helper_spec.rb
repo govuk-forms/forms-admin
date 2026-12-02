@@ -89,7 +89,7 @@ RSpec.describe PagesHelper, type: :helper do
   end
 
   describe "#selection_options_in_routes_banner" do
-    let(:form) { create :form, :with_group, :ready_for_routing, group: create(:group, multiple_branches_enabled:) }
+    let(:form) { create :form, :ready_for_routing, group: create(:group, multiple_branches_enabled:) }
     let(:multiple_branches_enabled) { true }
     let(:draft_question) { build :selection_draft_question, form_id: form.id, page_id: form.pages.first.id }
     let(:selection_options_with_value) { (1..3).to_a.map { |i| { name: i.to_s } } }

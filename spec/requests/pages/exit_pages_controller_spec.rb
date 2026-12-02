@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe Pages::ExitPagesController, :feature_multiple_branches, type: :request do
-  let(:form) { create(:form, :with_group, :with_pages, pages: [create(:page, :with_selection_settings)], group:) }
+  let(:form) { create(:form, :with_pages, pages: [create(:page, :with_selection_settings)], group:) }
   let(:page) { form.pages.first }
   let(:group) { create(:group, organisation: test_org, memberships: [create(:membership, user: standard_user)]) }
 

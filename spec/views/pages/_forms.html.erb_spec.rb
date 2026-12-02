@@ -23,7 +23,7 @@ describe "pages/_form.html.erb", type: :view do
   end
 
   before do
-    GroupForm.create!(group:, form_id: form.id)
+    form.update!(group:)
     render partial: "pages/form", locals:
   end
 

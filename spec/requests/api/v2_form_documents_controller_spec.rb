@@ -188,7 +188,7 @@ RSpec.describe Api::V2FormDocumentsController, type: :request do
         create(:membership, user: group_admin, group:, role: :group_admin)
         create(:membership, user: create(:user, organisation: test_org), group:, role: :editor)
 
-        group.group_forms.create!(form_id: form.id)
+        form.update!(group:)
       end
 
       it "returns the group" do

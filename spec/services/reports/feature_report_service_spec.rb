@@ -106,7 +106,7 @@ RSpec.describe Reports::FeatureReportService do
 
   before do
     forms.each do |form|
-      GroupForm.create!(form: form, group: group)
+      form.update!(group:)
     end
   end
 

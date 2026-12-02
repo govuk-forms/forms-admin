@@ -9,7 +9,7 @@ RSpec.describe Analytics::FormSnapshotService do
 
   it "returns a row for each form" do
     organisation = create(:organisation)
-    form = create(:form, :live, :with_group, group: create(:group, organisation:))
+    form = create(:form, :live, group: create(:group, organisation:))
 
     expect(row_for(form)).to include(
       snapshot_at: "2026-10-28T22:00:00.000Z",
@@ -20,13 +20,13 @@ RSpec.describe Analytics::FormSnapshotService do
   end
 
   it "includes forms with no group" do
-    form = create(:form)
+    form = create(:form, group: nil)
 
     expect(row_for(form)).to include(organisation_id: nil, state: "draft")
   end
 
   it "leaves out forms in internal organisations" do
-    form = create(:form, :live, :with_group, group: create(:group, organisation: create(:organisation, internal: true)))
+    form = create(:form, :live, group: create(:group, organisation: create(:organisation, internal: true)))
 
     expect(row_for(form)).to be_nil
   end

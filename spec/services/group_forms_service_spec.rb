@@ -15,7 +15,7 @@ RSpec.describe GroupFormsService do
     let(:delivery) { double }
 
     before do
-      GroupForm.create!(group: old_group, form_id: form.id)
+      form.update!(group: old_group)
     end
 
     it "moves the form to the new group" do

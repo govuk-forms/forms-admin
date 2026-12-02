@@ -50,7 +50,7 @@ RSpec.describe AllowedEmailDomainValidator do
   end
 
   context "with model with a form" do
-    let(:form) { create(:form, :with_group) }
+    let(:form) { create(:form) }
     let(:model) { AllowedEmailDomainModelWithForm.new(form:) }
 
     before do

@@ -9,7 +9,7 @@ RSpec.describe Forms::ArchiveWelshController, type: :request do
 
   before do
     membership
-    GroupForm.create!(form_id: form.id, group_id: group.id)
+    form.update!(group:)
     login_as_standard_user
   end
 

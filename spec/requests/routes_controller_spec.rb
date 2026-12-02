@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe RoutesController, type: :request do
-  let(:form) { create(:form, :with_group, group:) }
+  let(:form) { create(:form, group:) }
   let(:membership) { create :membership, group:, user: standard_user }
   let(:group) { create(:group, multiple_branches_enabled: true, organisation: standard_user.organisation) }
 

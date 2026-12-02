@@ -155,10 +155,7 @@ RSpec.describe "/groups", type: :request do
       end
 
       it "assigns a list of forms in the group to present" do
-        forms = create_list(:form, 3, created_at: "2024-10-08T07:31:15.762Z")
-
-        member_group.group_forms << forms.map { |form| GroupForm.create! form_id: form.id, group_id: member_group.id }
-        member_group.save!
+        forms = create_list(:form, 3, created_at: "2024-10-08T07:31:15.762Z", group: member_group)
 
         form_list_presenter = FormListPresenter.call(forms:, group: member_group)
 
@@ -639,8 +636,8 @@ RSpec.describe "/groups", type: :request do
 
         context "but group has forms in it" do
           before do
-            GroupForm.create! group:, form: create(:form)
-            GroupForm.create! group:, form: create(:form)
+            create(:form).update!(group:)
+            create(:form).update!(group:)
           end
 
           it "does not delete the group" do
@@ -727,8 +724,8 @@ RSpec.describe "/groups", type: :request do
 
         context "but group has forms in it" do
           before do
-            GroupForm.create! group:, form: create(:form)
-            GroupForm.create! group:, form: create(:form)
+            create(:form).update!(group:)
+            create(:form).update!(group:)
           end
 
           it "does not delete the group" do
