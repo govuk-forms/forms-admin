@@ -68,27 +68,27 @@ feature "Move a form", type: :feature do
   end
 
   def and_i_click_move_form
-    expect(page).to have_content("Change group")
+    expect(page).to have_text("Change group")
     click_link "Change group"
   end
 
   def but_i_do_not_see_the_move_link
-    expect(page).not_to have_link("Change group")
+    expect(page).to have_no_link("Change group")
   end
 
   def and_i_cannot_visit_the_move_form_page
     visit edit_group_form_path(group, id: form.id)
-    expect(page).to have_content("You do not have permission to view this page")
+    expect(page).to have_text("You do not have permission to view this page")
   end
 
   def then_i_see_the_move_form_page
-    expect(page.find("h1")).to have_content("#{form.name}\n-\nMove this form to a different group")
-    expect(page).to have_content(another_group.name)
+    expect(page.find("h1")).to have_text("#{form.name}\n-\nMove this form to a different group")
+    expect(page).to have_text(another_group.name)
   end
 
   def and_i_see_the_move_form_page
     visit edit_group_form_path(group, id: form.id)
-    expect(page.find("h1")).to have_content("#{form.name}\n-\nMove this form to a different group")
+    expect(page.find("h1")).to have_text("#{form.name}\n-\nMove this form to a different group")
   end
 
   def and_the_receiving_group_is_deleted
@@ -101,16 +101,16 @@ feature "Move a form", type: :feature do
   end
 
   def then_i_see_the_form_is_gone_from_my_group
-    expect(page).to have_content("‘#{form.name}’ has been moved to ‘#{another_group.name}’")
+    expect(page).to have_text("‘#{form.name}’ has been moved to ‘#{another_group.name}’")
     expect(page).to have_css("h1", text: group.name)
-    expect(page).not_to have_css(".govuk-table", text: form.name)
+    expect(page).to have_no_css(".govuk-table", text: form.name)
   end
 
   def and_the_other_group_has_the_form
     another_group.reload
     visit group_path(another_group)
 
-    expect(page).to have_content(form.name)
+    expect(page).to have_text(form.name)
   end
 
   def when_i_do_not_choose_a_group
@@ -118,12 +118,12 @@ feature "Move a form", type: :feature do
   end
 
   def then_i_see_an_error_message_to_select_a_group
-    expect(page).to have_content("There is a problem")
-    expect(page).to have_content("Select the group you want to move this form to")
+    expect(page).to have_text("There is a problem")
+    expect(page).to have_text("Select the group you want to move this form to")
   end
 
   def then_i_see_an_error_message_the_group_is_gone
-    expect(page).to have_content("There is a problem")
-    expect(page).to have_content("The group you selected no longer exists")
+    expect(page).to have_text("There is a problem")
+    expect(page).to have_text("The group you selected no longer exists")
   end
 end

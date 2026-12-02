@@ -13,7 +13,7 @@ describe "account/names/edit.html.erb" do
     end
 
     it "displays the form" do
-      expect(rendered).to have_selector('form[action="/account/name"][method="post"]')
+      expect(rendered).to have_css('form[action="/account/name"][method="post"]')
       expect(rendered).to have_field("_method", with: "patch", type: :hidden)
       expect(rendered).to have_field("account_name_input[name]", with: "John Smith")
       expect(rendered).to have_button(I18n.t("save_and_continue"))
@@ -31,7 +31,7 @@ describe "account/names/edit.html.erb" do
     end
 
     it "displays the error summary" do
-      expect(rendered).to have_selector(".govuk-error-summary")
+      expect(rendered).to have_css(".govuk-error-summary")
     end
 
     it "sets the page title with error prefix" do

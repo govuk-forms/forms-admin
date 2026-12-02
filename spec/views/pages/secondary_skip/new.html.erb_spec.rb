@@ -29,7 +29,7 @@ describe "pages/secondary_skip/new.html.erb" do
   end
 
   it "has the correct title" do
-    expect(view.content_for(:title)).to have_content(I18n.t("page_titles.new_secondary_skip", route_index: 2))
+    expect(view.content_for(:title)).to have_text(I18n.t("page_titles.new_secondary_skip", route_index: 2))
   end
 
   it "has the correct back link" do
@@ -37,8 +37,8 @@ describe "pages/secondary_skip/new.html.erb" do
   end
 
   it "has the correct heading and caption" do
-    expect(rendered).to have_selector("h1", text: "Question 1’s routes")
-    expect(rendered).to have_selector("h1", text: I18n.t("page_titles.new_secondary_skip", route_index: 2))
+    expect(rendered).to have_css("h1", text: "Question 1’s routes")
+    expect(rendered).to have_css("h1", text: I18n.t("page_titles.new_secondary_skip", route_index: 2))
   end
 
   context "when the condition is for a 'none of the above' answer" do
@@ -63,7 +63,7 @@ describe "pages/secondary_skip/new.html.erb" do
     end
 
     it "has the correct answer value text" do
-      expect(rendered).to have_selector(".govuk-summary-list__row") do |row|
+      expect(rendered).to have_css(".govuk-summary-list__row") do |row|
         row.has_css?(".govuk-summary-list__key", exact_text: "If the answer is") &&
           row.has_css?(".govuk-summary-list__value", exact_text: "None of the above")
       end

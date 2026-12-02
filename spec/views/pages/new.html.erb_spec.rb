@@ -53,15 +53,15 @@ RSpec.describe "pages/new" do
     end
 
     it "does not have a button to delete the question" do
-      expect(rendered).not_to have_button "Delete question"
+      expect(rendered).to have_no_button "Delete question"
     end
 
     it "does not have a link to edit the next question" do
-      expect(rendered).not_to have_link "Edit next question"
+      expect(rendered).to have_no_link "Edit next question"
     end
 
     it "does not have a link to add another question" do
-      expect(rendered).not_to have_link "Add a question"
+      expect(rendered).to have_no_link "Add a question"
     end
   end
 end

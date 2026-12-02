@@ -30,7 +30,7 @@ describe "forms/_made_live_form_pages.html.erb" do
   end
 
   it "form name is in the page title" do
-    expect(view.content_for(:title)).to have_content(form_document.name)
+    expect(view.content_for(:title)).to have_text(form_document.name)
   end
 
   it "has correct page heading" do
@@ -38,7 +38,7 @@ describe "forms/_made_live_form_pages.html.erb" do
   end
 
   it "does not render the exit pages section heading" do
-    expect(rendered).not_to have_css("h3", text: I18n.t("step_summary_card.exit_page.section_heading", question_number: 1, count: 1))
+    expect(rendered).to have_no_css("h3", text: I18n.t("step_summary_card.exit_page.section_heading", question_number: 1, count: 1))
   end
 
   context "when multiple_branches_enabled is true and a page has exit pages" do
@@ -54,8 +54,8 @@ describe "forms/_made_live_form_pages.html.erb" do
     end
 
     it "renders the exit page heading values" do
-      expect(rendered).to have_content("You are not eligible")
-      expect(rendered).to have_content("Because we say so")
+      expect(rendered).to have_text("You are not eligible")
+      expect(rendered).to have_text("Because we say so")
     end
   end
 end

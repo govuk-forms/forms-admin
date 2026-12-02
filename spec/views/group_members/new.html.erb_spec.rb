@@ -13,11 +13,11 @@ RSpec.describe "group_members/new", type: :view do
   end
 
   it "displays the group name" do
-    expect(rendered).to have_selector("h1", text: group.name)
+    expect(rendered).to have_css("h1", text: group.name)
   end
 
   it "displays the page title" do
-    expect(rendered).to have_selector("h1", text: t("group_members.new.title"))
+    expect(rendered).to have_css("h1", text: t("group_members.new.title"))
   end
 
   it "has a back link to group members page" do
@@ -34,7 +34,7 @@ RSpec.describe "group_members/new", type: :view do
     end
 
     it "displays the correct page title" do
-      expect(rendered).to have_selector("h1", text: t("group_members.new.title_show_role_options"))
+      expect(rendered).to have_css("h1", text: t("group_members.new.title_show_role_options"))
     end
   end
 end

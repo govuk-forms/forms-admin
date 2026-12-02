@@ -79,7 +79,7 @@ describe "forms/share_preview/new.html.erb" do
     end
 
     it "displays the error summary" do
-      expect(rendered).to have_selector(".govuk-error-summary")
+      expect(rendered).to have_css(".govuk-error-summary")
     end
 
     it "displays an inline error message" do

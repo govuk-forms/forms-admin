@@ -11,7 +11,7 @@ describe "mou_signatures/confirmation.html.erb" do
     let(:agreement_type) { :crown }
 
     it "has the correct page title" do
-      expect(view.content_for(:title)).to have_content(I18n.t("page_titles.mou_signature_confirmation"))
+      expect(view.content_for(:title)).to have_text(I18n.t("page_titles.mou_signature_confirmation"))
     end
 
     it "has the correct page heading" do
@@ -27,7 +27,7 @@ describe "mou_signatures/confirmation.html.erb" do
     let(:agreement_type) { :non_crown }
 
     it "has the correct page title" do
-      expect(view.content_for(:title)).to have_content(I18n.t("page_titles.non_crown_agreement_confirmation"))
+      expect(view.content_for(:title)).to have_text(I18n.t("page_titles.non_crown_agreement_confirmation"))
     end
 
     it "has the correct page heading" do

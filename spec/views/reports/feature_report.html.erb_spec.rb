@@ -281,7 +281,7 @@ describe "reports/feature_report" do
     let(:tag) { "live" }
 
     it "does not have a link to download a CSV" do
-      expect(rendered).not_to have_link(href: url_for(format: :csv))
+      expect(rendered).to have_no_link(href: url_for(format: :csv))
     end
 
     it "does not render a table" do

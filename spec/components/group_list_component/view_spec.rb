@@ -40,11 +40,11 @@ RSpec.describe GroupListComponent::View, type: :component do
         let(:show_empty) { false }
 
         it "does not show a message" do
-          expect(page).not_to have_css("p", text: empty_message)
+          expect(page).to have_no_css("p", text: empty_message)
         end
 
         it "does not show the title as a heading" do
-          expect(page).not_to have_css("h2", text: title)
+          expect(page).to have_no_css("h2", text: title)
         end
       end
     end

@@ -43,7 +43,7 @@ RSpec.describe WelshTranslation::SelectionOptionsComponent::View, type: :compone
     end
 
     it "does not render a long list notice" do
-      expect(page).not_to have_text(I18n.t("forms.welsh_translation.new.long_list_of_selection_options"))
+      expect(page).to have_no_text(I18n.t("forms.welsh_translation.new.long_list_of_selection_options"))
     end
   end
 
@@ -54,7 +54,7 @@ RSpec.describe WelshTranslation::SelectionOptionsComponent::View, type: :compone
       it "renders the long list notice instead of a table" do
         render_inline(described_class.new(page_form: form_builder_for_page(form_page), table_presenter:))
         expect(page).to have_text(I18n.t("forms.welsh_translation.new.long_list_of_selection_options"))
-        expect(page).not_to have_css("table")
+        expect(page).to have_no_css("table")
       end
 
       context "when the input has been marked as complete causing errors for blanks" do
@@ -65,7 +65,7 @@ RSpec.describe WelshTranslation::SelectionOptionsComponent::View, type: :compone
         end
 
         it "does not render the long list notice" do
-          expect(page).not_to have_text(I18n.t("forms.welsh_translation.new.long_list_of_selection_options"))
+          expect(page).to have_no_text(I18n.t("forms.welsh_translation.new.long_list_of_selection_options"))
         end
 
         it "renders visible input fields for the options with errors" do
@@ -116,7 +116,7 @@ RSpec.describe WelshTranslation::SelectionOptionsComponent::View, type: :compone
       end
 
       it "does not render any visible text input fields" do
-        expect(page).not_to have_field(type: "text")
+        expect(page).to have_no_field(type: "text")
       end
     end
 
@@ -168,7 +168,7 @@ RSpec.describe WelshTranslation::SelectionOptionsComponent::View, type: :compone
 
       it "does not render visible input fields for the valid translated options" do
         option_1_field_id = input.selection_options_cy.first.form_field_id(:name_cy)
-        expect(page).not_to have_field(id: option_1_field_id, type: "text")
+        expect(page).to have_no_field(id: option_1_field_id, type: "text")
       end
     end
 
@@ -188,8 +188,8 @@ RSpec.describe WelshTranslation::SelectionOptionsComponent::View, type: :compone
       end
 
       it "does not render the details components" do
-        expect(page).not_to have_css("details", text: /options in English/)
-        expect(page).not_to have_css("details", text: /options in Welsh/)
+        expect(page).to have_no_css("details", text: /options in English/)
+        expect(page).to have_no_css("details", text: /options in Welsh/)
       end
     end
   end

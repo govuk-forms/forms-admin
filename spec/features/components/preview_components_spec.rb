@@ -9,7 +9,7 @@ describe "Previewing components", type: :feature do
     visit "/preview/"
 
     expect(page).to have_text "Component"
-    expect(page).to have_selector "main li > a"
+    expect(page).to have_css "main li > a"
   end
 
   it "checks all component previews for axe errors" do

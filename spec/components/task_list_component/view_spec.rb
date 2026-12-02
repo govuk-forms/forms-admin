@@ -85,7 +85,7 @@ RSpec.describe TaskListComponent::View, type: :component do
     end
 
     it "does not render section without rows" do
-      expect(page).not_to have_text("section title")
+      expect(page).to have_no_text("section title")
     end
   end
 
@@ -107,7 +107,7 @@ RSpec.describe TaskListComponent::View, type: :component do
     end
 
     it "does not show the section number" do
-      expect(page).not_to have_text("1")
+      expect(page).to have_no_text("1")
     end
   end
 
@@ -131,7 +131,7 @@ RSpec.describe TaskListComponent::View, type: :component do
       end
 
       it "does not render the summary text at the top of the task list" do
-        expect(page).not_to have_selector(".app-task-list__summary")
+        expect(page).to have_no_css(".app-task-list__summary")
       end
     end
 
@@ -154,7 +154,7 @@ RSpec.describe TaskListComponent::View, type: :component do
       end
 
       it "does render the summary text at the top of the task list" do
-        expect(page).to have_selector(".app-task-list__summary", text: "You’ve completed 23 of 34 tasks.")
+        expect(page).to have_css(".app-task-list__summary", text: "You’ve completed 23 of 34 tasks.")
       end
 
       context "when all tasks completed then hide the summary text (i.e form is live)" do
@@ -176,7 +176,7 @@ RSpec.describe TaskListComponent::View, type: :component do
         end
 
         it "does render the summary text at the top of the task list" do
-          expect(page).to have_selector(".app-task-list__summary", text: "You’ve completed 34 of 34 tasks.")
+          expect(page).to have_css(".app-task-list__summary", text: "You’ve completed 34 of 34 tasks.")
         end
       end
     end

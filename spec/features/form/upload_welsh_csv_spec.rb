@@ -49,7 +49,7 @@ private
 
   def and_i_do_not_see_inputs_for_the_selection_options_for_a_long_list
     expect(page).to have_text(I18n.t("forms.welsh_translation.new.long_list_of_selection_options"))
-    expect(page).not_to have_text("Enter Welsh option")
+    expect(page).to have_no_text("Enter Welsh option")
   end
 
   def and_i_click_the_upload_csv_link

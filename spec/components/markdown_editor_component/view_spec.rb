@@ -65,7 +65,7 @@ RSpec.describe MarkdownEditorComponent::View, type: :component do
       end
 
       it "renders the label without an h2" do
-        expect(page).not_to have_css("label h2")
+        expect(page).to have_no_css("label h2")
       end
 
       it "renders the label with the govuk-label class" do

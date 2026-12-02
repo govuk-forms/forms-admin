@@ -53,7 +53,7 @@ describe "reports/questions_with_answer_type" do
     let(:questions) { [] }
 
     it "does not have a link to download a CSV" do
-      expect(rendered).not_to have_link(href: url_for(format: :csv))
+      expect(rendered).to have_no_link(href: url_for(format: :csv))
     end
 
     it "does not render a table" do

@@ -35,7 +35,7 @@ describe "forms/_made_live_form.html.erb" do
   end
 
   it "has the correct title" do
-    expect(view.content_for(:title)).to have_content(form_document.name.to_s)
+    expect(view.content_for(:title)).to have_text(form_document.name.to_s)
   end
 
   it "back link is set to group page" do
@@ -116,14 +116,14 @@ describe "forms/_made_live_form.html.erb" do
 
   it "contains declaration" do
     expect(rendered).to have_css("h3", text: "Declaration")
-    expect(rendered).to have_content(declaration_markdown)
+    expect(rendered).to have_text(declaration_markdown)
   end
 
   context "with no declaration set" do
     let(:declaration_markdown) { nil }
 
     it "does not include declaration" do
-      expect(rendered).not_to have_css("h3", text: "Declaration")
+      expect(rendered).to have_no_css("h3", text: "Declaration")
     end
   end
 
@@ -249,7 +249,7 @@ describe "forms/_made_live_form.html.erb" do
 
     it "shows the support email address" do
       expect(rendered).to have_xpath("//h3[text()='#{I18n.t('forms.made_live_form.contact_details')}']/following-sibling::h4", text: "Email")
-      expect(rendered).to have_content("support@example.gov.uk")
+      expect(rendered).to have_text("support@example.gov.uk")
     end
   end
 
@@ -258,7 +258,7 @@ describe "forms/_made_live_form.html.erb" do
 
     it "shows the support phone number" do
       expect(rendered).to have_css("h4", text: "Phone")
-      expect(rendered).to have_content("phone details")
+      expect(rendered).to have_text("phone details")
     end
   end
 
@@ -282,9 +282,9 @@ describe "forms/_made_live_form.html.erb" do
     end
 
     it "does not include support details if they are not set" do
-      expect(rendered).not_to have_xpath("//h3[text()='#{I18n.t('made_live_form.contact_details')}']/following-sibling::h4", text: "Email")
-      expect(rendered).not_to have_css("h4", text: "Phone")
-      expect(rendered).not_to have_css("h4", text: "Support contact online")
+      expect(rendered).to have_no_xpath("//h3[text()='#{I18n.t('made_live_form.contact_details')}']/following-sibling::h4", text: "Email")
+      expect(rendered).to have_no_css("h4", text: "Phone")
+      expect(rendered).to have_no_css("h4", text: "Support contact online")
     end
   end
 
@@ -311,7 +311,7 @@ describe "forms/_made_live_form.html.erb" do
       let(:status) { :archived }
 
       it "does not contain a link to archive the form" do
-        expect(rendered).not_to have_link("Archive this form")
+        expect(rendered).to have_no_link("Archive this form")
       end
     end
   end
@@ -378,7 +378,7 @@ describe "forms/_made_live_form.html.erb" do
 
   describe "the archive welsh button" do
     it "template does not contain a link to archive the welsh version of the form" do
-      expect(rendered).not_to have_link("Archive the Welsh version of this form", href: archive_welsh_path(form_document.id))
+      expect(rendered).to have_no_link("Archive the Welsh version of this form", href: archive_welsh_path(form_document.id))
     end
 
     context "when the form is live and the form has a welsh translation" do
@@ -429,7 +429,7 @@ describe "forms/_made_live_form.html.erb" do
     let(:send_copy_of_answers) { "disabled" }
 
     it "does not include the copy of answers section" do
-      expect(rendered).not_to have_css("h3", text: I18n.t("forms.made_live_form.copy_of_answers.title"))
+      expect(rendered).to have_no_css("h3", text: I18n.t("forms.made_live_form.copy_of_answers.title"))
     end
   end
 
@@ -447,7 +447,7 @@ describe "forms/_made_live_form.html.erb" do
     let(:save_and_return) { "disabled" }
 
     it "does not include the save and return section" do
-      expect(rendered).not_to have_css("h3", text: I18n.t("forms.made_live_form.save_and_return.title"))
+      expect(rendered).to have_no_css("h3", text: I18n.t("forms.made_live_form.save_and_return.title"))
     end
   end
 
@@ -456,7 +456,7 @@ describe "forms/_made_live_form.html.erb" do
     let(:send_copy_of_answers) { "disabled" }
 
     it "does not include the save and return section" do
-      expect(rendered).not_to have_css("h3", text: I18n.t("forms.made_live_form.what_people_can_do_with_one_login"))
+      expect(rendered).to have_no_css("h3", text: I18n.t("forms.made_live_form.what_people_can_do_with_one_login"))
     end
   end
 

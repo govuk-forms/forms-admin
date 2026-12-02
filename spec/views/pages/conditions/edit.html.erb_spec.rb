@@ -29,7 +29,7 @@ describe "pages/conditions/edit.html.erb" do
   end
 
   it "does not contain a change action for editing the question of the route" do
-    expect(rendered).not_to have_css(".govuk-summary-list__row .govuk-summary-list__actions")
+    expect(rendered).to have_no_css(".govuk-summary-list__row .govuk-summary-list__actions")
   end
 
   it "has a submit button" do

@@ -10,7 +10,7 @@ describe "pages/routes/new.html.erb" do
   end
 
   it "has the correct title" do
-    expect(view.content_for(:title)).to have_content(t("page_titles.new_route"))
+    expect(view.content_for(:title)).to have_text(t("page_titles.new_route"))
   end
 
   it "has the correct back link" do
@@ -48,11 +48,11 @@ describe "pages/routes/new.html.erb" do
     end
 
     it "displays the error summary" do
-      expect(rendered).to have_selector(".govuk-error-summary")
+      expect(rendered).to have_css(".govuk-error-summary")
     end
 
     it "displays an inline error message" do
-      expect(rendered).to have_content(I18n.t("activemodel.errors.models.forms/route_input.attributes.answer_value.blank"))
+      expect(rendered).to have_text(I18n.t("activemodel.errors.models.forms/route_input.attributes.answer_value.blank"))
     end
 
     it "sets the page title with error prefix" do

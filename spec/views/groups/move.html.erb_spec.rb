@@ -16,7 +16,7 @@ RSpec.describe "groups/move", type: :view do
     let(:current_user) { build :user }
 
     it "does not render the form" do
-      expect(rendered).not_to have_select("group[organisation_id]")
+      expect(rendered).to have_no_select("group[organisation_id]")
     end
   end
 

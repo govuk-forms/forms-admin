@@ -60,7 +60,7 @@ RSpec.describe "groups/show", type: :view do
     let(:edit?) { false }
 
     it "does not have a link to the change group name page" do
-      expect(rendered).not_to have_link "Change the name of this group", href: edit_group_path(group)
+      expect(rendered).to have_no_link "Change the name of this group", href: edit_group_path(group)
     end
 
     it "has a link to the review members page" do
@@ -88,13 +88,13 @@ RSpec.describe "groups/show", type: :view do
     let(:manage_feature_flags?) { false }
 
     it "does not have a link to manage feature flags" do
-      expect(rendered).not_to have_link("Manage feature flags for this group")
+      expect(rendered).to have_no_link("Manage feature flags for this group")
     end
   end
 
   context "when the user does not have permission to move the group" do
     it "does not have a link to the move group page" do
-      expect(rendered).not_to have_link("Move this group to another organisation")
+      expect(rendered).to have_no_link("Move this group to another organisation")
     end
   end
 
@@ -242,7 +242,7 @@ RSpec.describe "groups/show", type: :view do
           end
 
           it "does not show a link to request an upgrade" do
-            expect(rendered).not_to have_link("Find out how to upgrade this group so you can make forms live", href: request_upgrade_group_path(group))
+            expect(rendered).to have_no_link("Find out how to upgrade this group so you can make forms live", href: request_upgrade_group_path(group))
           end
 
           it "shows the MOU and org admin requirements" do
@@ -305,7 +305,7 @@ RSpec.describe "groups/show", type: :view do
         end
 
         it "does not show a link to request an upgrade" do
-          expect(rendered).not_to have_link("Find out how to upgrade this group so you can make forms live", href: request_upgrade_group_path(group))
+          expect(rendered).to have_no_link("Find out how to upgrade this group so you can make forms live", href: request_upgrade_group_path(group))
         end
 
         it "shows a link to contact the GOV.UK Forms team" do
@@ -332,7 +332,7 @@ RSpec.describe "groups/show", type: :view do
           end
 
           it "does not show a link to request an upgrade" do
-            expect(rendered).not_to have_link("Find out how to upgrade this group so you can make forms live", href: request_upgrade_group_path(group))
+            expect(rendered).to have_no_link("Find out how to upgrade this group so you can make forms live", href: request_upgrade_group_path(group))
           end
 
           it "shows a link to contact the GOV.UK Forms team" do
@@ -377,7 +377,7 @@ RSpec.describe "groups/show", type: :view do
     end
 
     it "does not show a notification banner" do
-      expect(rendered).not_to have_css ".govuk-notification-banner"
+      expect(rendered).to have_no_css ".govuk-notification-banner"
     end
   end
 
@@ -397,7 +397,7 @@ RSpec.describe "groups/show", type: :view do
 
     shared_examples "not deletable" do
       it "does not have a button to delete the group" do
-        expect(rendered).not_to have_link href: delete_group_path(group)
+        expect(rendered).to have_no_link href: delete_group_path(group)
       end
     end
 
@@ -447,7 +447,7 @@ RSpec.describe "groups/show", type: :view do
       end
 
       it "does not render the details component" do
-        expect(rendered).not_to have_css("details.govuk-details")
+        expect(rendered).to have_no_css("details.govuk-details")
       end
     end
 
@@ -459,7 +459,7 @@ RSpec.describe "groups/show", type: :view do
       end
 
       it "does not render the details component" do
-        expect(rendered).not_to have_css("details.govuk-details")
+        expect(rendered).to have_no_css("details.govuk-details")
       end
     end
 
@@ -528,7 +528,7 @@ RSpec.describe "groups/show", type: :view do
         let(:current_user) { create :super_admin_user, organisation: }
 
         it "does not render the details component" do
-          expect(rendered).not_to have_css("details.govuk-details")
+          expect(rendered).to have_no_css("details.govuk-details")
         end
       end
     end

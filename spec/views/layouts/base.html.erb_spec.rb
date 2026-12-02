@@ -45,7 +45,7 @@ describe "layouts/base.html.erb" do
 
     it "does not render the analytics script tag" do
       render
-      expect(rendered).not_to have_selector("script[data-analytics-events]")
+      expect(rendered).to have_no_css("script[data-analytics-events]")
     end
   end
 
@@ -57,7 +57,7 @@ describe "layouts/base.html.erb" do
 
     it "does not render the analytics script tag" do
       render
-      expect(rendered).not_to have_selector("script[data-analytics-events]")
+      expect(rendered).to have_no_css("script[data-analytics-events]")
     end
   end
 
@@ -72,7 +72,7 @@ describe "layouts/base.html.erb" do
 
     it "does not render the analytics script tag" do
       render
-      expect(rendered).not_to have_selector("script[data-analytics-events]")
+      expect(rendered).to have_no_css("script[data-analytics-events]")
     end
   end
 end

@@ -20,7 +20,7 @@ RSpec.describe PreviewLinkComponent::View, type: :component do
   context "when the form has no pages" do
     it "does not render the link" do
       render_inline(described_class.new([], preview_url))
-      expect(page).not_to have_link("Preview this form", href: preview_url)
+      expect(page).to have_no_link("Preview this form", href: preview_url)
     end
   end
 end
