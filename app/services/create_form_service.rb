@@ -35,7 +35,6 @@ class CreateFormService
       form = Form.find(event.form_id)
     else
       form = Form.create!(creator_id: creator.id, group:, name:, brand_id: default_brand_id(group))
-      GroupForm.create!(group:, form_id: form.id)
       event.update!(form_id: form.id)
     end
 

@@ -12,64 +12,48 @@ RSpec.describe "forms.rake", type: :task do
 
     context "with valid arguments" do
       context "with a single form not in a group" do
+        let(:forms) { create_list(:form, 1, group: nil) }
         let(:form_id) { form_ids.first }
         let(:valid_args) { [form_id, group.external_id] }
 
         it "adds the form to the group" do
-          expect {
-            task.invoke(*valid_args)
-          }.to change(GroupForm, :count).by(1)
+          task.invoke(*valid_args)
 
-          expect(GroupForm.last).to eq(GroupForm.new(form_id:, group:))
+          expect(Form.find(form_id).group).to eq(group)
         end
       end
 
       context "with a single form already in a group" do
         let(:form_id) { form_ids.first }
-        let(:old_group) { create :group }
         let(:valid_args) { [form_id, group.external_id] }
 
-        before do
-          GroupForm.create! form_id:, group: old_group
-        end
+        it "moves the form to the group" do
+          task.invoke(*valid_args)
 
-        it "adds the form to the group" do
-          expect {
-            task.invoke(*valid_args)
-          }.not_to change(GroupForm, :count)
-
-          expect(GroupForm.find_by(form_id:))
-            .to eq(GroupForm.new(form_id:, group:))
+          expect(Form.find(form_id).group).to eq(group)
         end
       end
 
       context "with a single form already in the target group" do
+        let(:forms) { create_list(:form, 1, group:) }
         let(:form_id) { form_ids.first }
         let(:valid_args) { [form_id, group.external_id] }
 
-        before do
-          GroupForm.create! form_id:, group:
-        end
-
         it "keeps the form in the group" do
-          expect {
-            task.invoke(*valid_args)
-          }.not_to change(GroupForm, :count)
+          task.invoke(*valid_args)
 
-          expect(GroupForm.find_by(form_id:))
-            .to eq(GroupForm.new(form_id:, group:))
+          expect(Form.find(form_id).group).to eq(group)
         end
       end
 
       context "with a multiple forms" do
         let(:valid_args) { [*form_ids, group.external_id] }
 
-        it "adds each form to the group" do
+        it "moves each form to the group" do
           task.invoke(*valid_args)
 
           form_ids.each do |form_id|
-            expect(GroupForm.find_by(form_id:))
-              .to eq(GroupForm.new(form_id:, group:))
+            expect(Form.find(form_id).group).to eq(group)
           end
         end
       end

@@ -22,7 +22,6 @@ RSpec.describe GroupFormsService do
       group_forms_service.move_form_to(group)
 
       expect(form.reload.group).to eq(group)
-      expect(GroupForm.find_by(form_id: form.id).group).to eq(group)
     end
 
     describe "sending emails" do
