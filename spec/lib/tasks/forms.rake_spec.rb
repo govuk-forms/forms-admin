@@ -768,6 +768,25 @@ RSpec.describe "forms.rake", type: :task do
     end
   end
 
+  describe "forms:list_forms_without_group" do
+    subject(:task) do
+      Rake::Task["forms:list_forms_without_group"]
+    end
+
+    it "logs the forms that are not in a group" do
+      form_without_group = create :form, name: "Lost form"
+      form_in_group = create :form
+      GroupForm.create!(form: form_in_group, group: create(:group))
+      allow(Rails.logger).to receive(:info)
+
+      task.invoke
+
+      expect(Rails.logger).to have_received(:info).with("Found 1 forms without a group")
+      expect(Rails.logger).to have_received(:info).with(/Form #{form_without_group.id} \("Lost form"\)/)
+      expect(Rails.logger).not_to have_received(:info).with(/Form #{form_in_group.id} /)
+    end
+  end
+
   describe "forms:backfill_group_ids" do
     subject(:task) do
       Rake::Task["forms:backfill_group_ids"]

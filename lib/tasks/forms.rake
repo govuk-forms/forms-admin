@@ -232,7 +232,7 @@ namespace :forms do
 
   desc "List all forms that are not in a group"
   task list_forms_without_group: :environment do
-    forms = Form.where.missing(:group_form)
+    forms = Form.where(group_id: nil)
 
     Rails.logger.info "Found #{forms.count} forms without a group"
     forms.find_each do |form|

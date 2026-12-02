@@ -5,6 +5,7 @@ class Organisation < ApplicationRecord
 
   has_many :groups
   has_many :group_forms, through: :groups
+  has_many :forms, through: :groups
   has_many :users
 
   has_many :mou_signatures
@@ -57,12 +58,12 @@ class Organisation < ApplicationRecord
   }
 
   scope :order_by_live_form_count, lambda {
-    order(Arel.sql("(SELECT COUNT(*) FROM groups_form_ids INNER JOIN groups ON groups.id = groups_form_ids.group_id INNER JOIN forms ON forms.id = groups_form_ids.form_id WHERE groups.organisation_id = organisations.id AND forms.state IN ('live', 'live_with_draft')) DESC"))
+    order(Arel.sql("(SELECT COUNT(*) FROM forms INNER JOIN groups ON groups.id = forms.group_id WHERE groups.organisation_id = organisations.id AND forms.state IN ('live', 'live_with_draft')) DESC"))
       .order(:name)
   }
 
   scope :order_by_draft_form_count, lambda {
-    order(Arel.sql("(SELECT COUNT(*) FROM groups_form_ids INNER JOIN groups ON groups.id = groups_form_ids.group_id INNER JOIN forms ON forms.id = groups_form_ids.form_id WHERE groups.organisation_id = organisations.id AND forms.state = 'draft') DESC"))
+    order(Arel.sql("(SELECT COUNT(*) FROM forms INNER JOIN groups ON groups.id = forms.group_id WHERE groups.organisation_id = organisations.id AND forms.state = 'draft') DESC"))
       .order(:name)
   }
 

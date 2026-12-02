@@ -58,8 +58,6 @@ private
   def question_row(step)
     form = step["form"]
     form_id = form["form_id"]
-    GroupForm.find_by_form_id(form_id)&.group
-
     [
       form_id,
       form["tag"],

@@ -5,7 +5,7 @@ describe "forms/_made_live_form.html.erb" do
   let(:past_week_metrics_data) { { weekly_submissions: 125, weekly_starts: 256 } }
   let(:what_happens_next_markdown) { "If you have not received a response within 5 working days, [contact our user support team](https://example.com)." }
   let(:form_metadata) do
-    create(:form, :live, declaration_markdown:, what_happens_next_markdown:, send_copy_of_answers:, save_and_return:)
+    create(:form, :live, declaration_markdown:, what_happens_next_markdown:, send_copy_of_answers:, save_and_return:, group:)
   end
   let(:form_document) do
     form_document_content = FormDocument::Content.from_form_document(form_metadata.latest_form_document)
@@ -23,10 +23,6 @@ describe "forms/_made_live_form.html.erb" do
 
   before do
     allow(CloudWatchService).to receive(:new).and_return(cloudwatch_service)
-
-    if group.present?
-      GroupForm.create!(form_id: form_document.id, group_id: group.id)
-    end
 
     render(partial: "forms/made_live_form", locals: {
       form_metadata:,
