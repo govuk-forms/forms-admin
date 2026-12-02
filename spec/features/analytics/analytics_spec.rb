@@ -14,6 +14,7 @@ feature "Google analytics", type: :feature do
 
     it "does not load in Google Analytics" do
       visit root_path
+      expect(page).to have_current_path(root_path)
       expect(page).to have_no_css('script[src*="googletagmanager"]', visible: :hidden)
     end
   end
@@ -28,6 +29,7 @@ feature "Google analytics", type: :feature do
 
       it "does not load in Google Analytics" do
         visit root_path
+        expect(page).to have_current_path(root_path)
         expect(page).to have_no_css('script[src*="googletagmanager"]', visible: :hidden)
       end
     end

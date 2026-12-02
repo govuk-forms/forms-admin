@@ -33,7 +33,7 @@ RSpec.describe WelshTranslation::SelectionOptionsComponent::View, type: :compone
     before { render_inline(described_class.new(page_form: form_builder_for_page(form_page), table_presenter:)) }
 
     it "renders the selection options table" do
-      expect(page).to have_css("table")
+      expect(page).to have_table
     end
 
     it "renders a text input for each option" do
@@ -54,7 +54,7 @@ RSpec.describe WelshTranslation::SelectionOptionsComponent::View, type: :compone
       it "renders the long list notice instead of a table" do
         render_inline(described_class.new(page_form: form_builder_for_page(form_page), table_presenter:))
         expect(page).to have_text(I18n.t("forms.welsh_translation.new.long_list_of_selection_options"))
-        expect(page).to have_no_css("table")
+        expect(page).to have_no_table
       end
 
       context "when the input has been marked as complete causing errors for blanks" do
@@ -69,7 +69,7 @@ RSpec.describe WelshTranslation::SelectionOptionsComponent::View, type: :compone
         end
 
         it "renders visible input fields for the options with errors" do
-          expect(page).to have_css("table")
+          expect(page).to have_table
           expect(page).to have_field("Enter Welsh option 1", type: "text")
         end
       end

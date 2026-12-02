@@ -45,7 +45,7 @@ describe "account/organisations/edit.html.erb" do
       end
 
       it "renders the organisation radio buttons" do
-        expect(rendered).to have_css('input[type="radio"][name="account_organisation_input[organisation_id]"]', count: organisations.size + 1)
+        expect(rendered).to have_field(type: "radio", name: "account_organisation_input[organisation_id]", count: organisations.size + 1)
         organisations.each do |organisation|
           expect(rendered).to have_css("label[for='account-organisation-input-organisation-id-#{organisation.id}-field']", text: organisation.name_with_abbreviation)
         end
@@ -73,7 +73,7 @@ describe "account/organisations/edit.html.erb" do
       end
 
       it "renders the organisation select field for autocomplete" do
-        expect(rendered).to have_css('select[name="account_organisation_input[organisation_id]"]', visible: :all)
+        expect(rendered).to have_select(name: "account_organisation_input[organisation_id]", visible: :all)
         organisations.each do |organisation|
           expect(rendered).to have_css("option[value='#{organisation.id}']", text: organisation.name)
         end

@@ -37,7 +37,7 @@ describe "pages/routes/new.html.erb" do
   end
 
   it "has a submit button" do
-    expect(rendered).to have_css("button[type='submit']", text: "Save and continue")
+    expect(rendered).to have_button(text: "Save and continue", type: "submit", class: "govuk-button")
   end
 
   context "when the route_input has validation errors" do

@@ -111,7 +111,7 @@ describe "organisations/index.html.erb" do
     let(:organisations) { [] }
 
     it "does not show the table" do
-      expect(rendered).to have_no_css("table")
+      expect(rendered).to have_no_table
     end
 
     it "shows a message that no organisations were found" do

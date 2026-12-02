@@ -58,7 +58,7 @@ private
 
   def then_i_see_the_upload_page
     expect(page.find("h1")).to have_text "Upload new Welsh content as a CSV"
-    expect(page).to have_css("input[type=file]", visible: :hidden)
+    expect(page).to have_field(type: "file", visible: :hidden)
     expect(page).to have_css("[data-module='govuk-file-upload']")
     # False positive on the button GOV.UK Frontend adds to the file upload. Its accessible name
     # includes all of its visible text, but axe joins the text of its child elements without a
