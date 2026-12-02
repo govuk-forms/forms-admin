@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_14_110000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -221,7 +221,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_14_110000) do
     t.datetime "updated_at", null: false
     t.boolean "welsh_completed", default: false
     t.text "what_happens_next_markdown"
+    t.bigint "group_id"
     t.index ["external_id"], name: "index_forms_on_external_id", unique: true
+    t.index ["group_id"], name: "index_forms_on_group_id"
     t.index ["latest_form_document_id"], name: "index_forms_on_latest_form_document_id"
   end
 
@@ -394,6 +396,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_14_110000) do
   add_foreign_key "form_documents", "forms"
   add_foreign_key "form_translations", "forms"
   add_foreign_key "forms", "form_documents", column: "latest_form_document_id", on_delete: :nullify
+  add_foreign_key "forms", "groups"
   add_foreign_key "groups", "users", column: "creator_id"
   add_foreign_key "groups", "users", column: "upgrade_requester_id"
   add_foreign_key "memberships", "groups"
