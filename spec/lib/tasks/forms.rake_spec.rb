@@ -768,6 +768,27 @@ RSpec.describe "forms.rake", type: :task do
     end
   end
 
+  describe "forms:backfill_group_ids" do
+    subject(:task) do
+      Rake::Task["forms:backfill_group_ids"]
+    end
+
+    it "copies each form's group from groups_form_ids onto the form" do
+      group = create :group
+      form_without_group_id = create :form
+      form_with_stale_group_id = create :form
+      GroupForm.create!(form: form_without_group_id, group:)
+      GroupForm.create!(form: form_with_stale_group_id, group:)
+      form_without_group_id.update_column(:group_id, nil)
+      form_with_stale_group_id.update_column(:group_id, create(:group).id)
+
+      task.invoke
+
+      expect(form_without_group_id.reload.group_id).to eq group.id
+      expect(form_with_stale_group_id.reload.group_id).to eq group.id
+    end
+  end
+
   describe "forms:sync_all_exit_pages" do
     subject(:task) do
       Rake::Task["forms:sync_all_exit_pages"]
