@@ -41,7 +41,6 @@ RSpec.describe "Create a form", type: :feature do
     it "creates only one form" do
       expect(page).to have_title form.name
       expect(Form).to have_received(:create!).once
-      expect(GroupForm.count).to eq 1
     end
 
     context "when javascript is disabled" do
@@ -50,7 +49,6 @@ RSpec.describe "Create a form", type: :feature do
       it "creates only one form" do
         expect(page).to have_title form.name
         expect(Form).to have_received(:create!).once
-        expect(GroupForm.count).to eq 1
       end
     end
   end

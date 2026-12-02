@@ -296,18 +296,17 @@ def move_forms(form_ids, group_id)
 
   form_ids.each do |form_id|
     form = Form.find(form_id)
-    group_form = GroupForm.find_or_initialize_by(form_id:)
 
-    if group_form.group == group
+    if form.group == group
       Rails.logger.info "forms:move: keeping #{fmt_form(form)} in #{fmt_group(group)}"
       next
-    elsif group_form.persisted?
-      Rails.logger.info "forms:move: moving #{fmt_form(form)} from #{fmt_group(group_form.group)} to #{fmt_group(group)}"
+    elsif form.group.present?
+      Rails.logger.info "forms:move: moving #{fmt_form(form)} from #{fmt_group(form.group)} to #{fmt_group(group)}"
     else
       Rails.logger.info "forms:move: adding #{fmt_form(form)} to #{fmt_group(group)}"
     end
 
-    group_form.update!(group:)
+    form.update!(group:)
   end
 end
 
