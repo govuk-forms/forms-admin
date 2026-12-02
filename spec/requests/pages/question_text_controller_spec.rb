@@ -25,7 +25,7 @@ RSpec.describe Pages::QuestionTextController, type: :request do
     allow(Lograge).to receive(:logger).and_return(logger)
 
     Membership.create!(group_id: group.id, user:, added_by: user)
-    GroupForm.create!(form_id: form.id, group_id: group.id)
+    form.update!(group:)
     draft_question
     login_as user
   end

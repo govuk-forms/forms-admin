@@ -23,7 +23,7 @@ RSpec.describe PagesController, type: :request do
 
     context "with a form in a group that the user is a member of" do
       before do
-        group.group_forms.create!(form_id: form.id)
+        form.update!(group:)
         get form_pages_path(form.id)
       end
 
@@ -41,7 +41,7 @@ RSpec.describe PagesController, type: :request do
       let(:other_group) { create(:group) }
 
       before do
-        other_group.group_forms.create!(form_id: form.id)
+        form.update!(group: other_group)
         get form_pages_path(form.id)
       end
 
@@ -62,7 +62,7 @@ RSpec.describe PagesController, type: :request do
 
         allow(standard_user).to receive(:collect_analytics?).and_return(collect_analytics)
 
-        group.group_forms.create!(form_id: form.id)
+        form.update!(group:)
         get form_pages_path(form.id)
       end
 
@@ -90,7 +90,7 @@ RSpec.describe PagesController, type: :request do
     let(:original_draft_question) { create :draft_question, form_id: form.id, user: standard_user }
 
     before do
-      GroupForm.create!(form_id: form.id, group_id: group.id)
+      form.update!(group:)
     end
 
     it "clears draft questions data for current user and form" do
@@ -128,7 +128,7 @@ RSpec.describe PagesController, type: :request do
       let(:pages) { [page] }
 
       before do
-        GroupForm.create!(form_id: form.id, group_id: group.id)
+        form.update!(group:)
       end
 
       it "renders the delete page template" do
@@ -514,7 +514,7 @@ RSpec.describe PagesController, type: :request do
 
     context "with a valid page" do
       before do
-        GroupForm.create!(form_id: form.id, group_id: group.id)
+        form.update!(group:)
       end
 
       context "when the user has confirmed they want to delete the form" do
@@ -588,7 +588,7 @@ RSpec.describe PagesController, type: :request do
     let(:page) { pages.second }
 
     before do
-      GroupForm.create!(form_id: form.id, group_id: group.id)
+      form.update!(group:)
     end
 
     context "when moving the page up", :capture_logging do
@@ -654,7 +654,7 @@ RSpec.describe PagesController, type: :request do
     let(:form) { create(:form, :with_pages, question_section_completed: "false") }
 
     before do
-      group.group_forms.create!(form: form)
+      form.update!(group:)
 
       post form_pages_path(form.id), params: { forms_mark_pages_section_complete_input: { mark_complete: "true" } }
     end

@@ -6,7 +6,6 @@ RSpec.describe WelshCsvImportService do
   let(:form) do
     create :form,
            :with_pages,
-           :with_group,
            name: "A form",
            what_happens_next_markdown: "English what happens next",
            privacy_policy_url: "https://www.gov.uk/privacy",
@@ -97,7 +96,7 @@ RSpec.describe WelshCsvImportService do
     end
 
     describe "selection option questions validation" do
-      let(:form) { create :form, :new_form, :with_group, :with_pages, name: "A form", pages: [page] }
+      let(:form) { create :form, :new_form, :with_pages, name: "A form", pages: [page] }
       let(:page) { create :page, :selection_with_checkboxes, question_text: "Pick an option" }
 
       context "when a selection question has fewer options in the CSV than in the form" do

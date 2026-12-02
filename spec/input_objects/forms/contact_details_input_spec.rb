@@ -25,7 +25,7 @@ RSpec.describe Forms::ContactDetailsInput, type: :model do
         end
 
         context "when the email is a non-government email address" do
-          let(:form) { create :form, :with_group }
+          let(:form) { create :form }
           let(:contact_details_input) { build :contact_details_input, email: "something@non-departmental.example", form: form }
 
           it "is invalid" do

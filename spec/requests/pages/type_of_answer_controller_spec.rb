@@ -10,7 +10,7 @@ RSpec.describe Pages::TypeOfAnswerController, type: :request do
 
   before do
     Membership.create!(group_id: group.id, user: standard_user, added_by: standard_user)
-    GroupForm.create!(form_id: form.id, group_id: group.id)
+    form.update!(group:)
     login_as_standard_user
   end
 

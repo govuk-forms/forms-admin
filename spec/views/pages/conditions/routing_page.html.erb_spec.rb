@@ -8,7 +8,7 @@ describe "pages/conditions/routing_page.html.erb" do
   let(:all_routes_created) { false }
   let(:group) do
     create :group.tap do |group|
-      group.group_forms.create!(form_id: form.id)
+      form.update!(group:)
       form.reload
     end
   end

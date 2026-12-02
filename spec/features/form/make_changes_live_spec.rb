@@ -9,7 +9,7 @@ feature "Make changes live", type: :feature do
   let(:updated_name) { "Another form of juggling" }
 
   before do
-    GroupForm.create!(form_id: form.id, group_id: group.id)
+    form.update!(group:)
     Membership.create!(user:, group:, added_by: user, role: :group_admin)
 
     login_as user

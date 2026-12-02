@@ -29,7 +29,7 @@ RSpec.describe "groups.rake", type: :task do
     it "with group that has forms raises an error" do
       group = create(:group)
       form = create(:form)
-      group.group_forms.create!(form:)
+      form.update!(group:)
       expect {
         task.invoke(group.external_id)
       }.to raise_error(SystemExit)

@@ -7,9 +7,9 @@ class GroupFormsService
   end
 
   def move_form_to(new_group)
-    GroupForm.transaction do
-      group_form = GroupForm.find_by(group: @old_group, form_id: @form.id)
-      group_form.update!(group: new_group)
+    Form.transaction do
+      @form.update!(group: new_group)
+      GroupForm.find_or_initialize_by(form_id: @form.id).update!(group: new_group)
       send_move_emails
     end
   end

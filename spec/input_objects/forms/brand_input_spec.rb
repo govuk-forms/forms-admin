@@ -4,7 +4,7 @@ RSpec.describe Forms::BrandInput, type: :model do
   let(:organisation) { create(:organisation) }
   let(:group) { create(:group, organisation:) }
   let(:form) do
-    create(:form, :live, :with_group, group:)
+    create(:form, :live, group:)
   end
 
   let(:cheshire_east) { create(:brand, slug: "cheshire-east", name: "Cheshire East Council") }

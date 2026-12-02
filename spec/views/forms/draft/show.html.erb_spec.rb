@@ -2,18 +2,14 @@ require "rails_helper"
 
 describe "forms/draft/show.html.erb" do
   let(:user) { build :user }
-  let(:form) { create :form, :with_pages, name: "Form 1", form_slug: "form-1" }
   let(:group) { create :group, name: "Group 1" }
+  let(:form) { create :form, :with_pages, name: "Form 1", form_slug: "form-1", group: }
 
   before do
     assign(:current_user, user)
     assign(:task_status_counts, { completed: 12, total: 20 })
     without_partial_double_verification do
       allow(view).to receive(:current_form).and_return(form)
-    end
-
-    if group.present?
-      form.update!(group:)
     end
 
     render

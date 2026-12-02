@@ -18,7 +18,7 @@ RSpec.describe Forms::MakeLiveController, type: :request do
   describe "#new" do
     before do
       Membership.create!(group_id: group.id, user:, added_by: user, role: group_role)
-      GroupForm.create!(form_id: form.id, group_id: group.id)
+      form.update!(group:)
 
       login_as user
     end
@@ -107,7 +107,7 @@ RSpec.describe Forms::MakeLiveController, type: :request do
   describe "#create" do
     before do
       Membership.create!(group_id: group.id, user:, added_by: user, role: group_role)
-      GroupForm.create!(form_id: form.id, group_id: group.id)
+      form.update!(group:)
       create(:organisation_admin_user, organisation:)
 
       login_as user

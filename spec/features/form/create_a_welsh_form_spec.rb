@@ -4,7 +4,7 @@ feature "Create a form with a welsh version", type: :feature do
   let(:group) { create(:group, name: "Welsh enabled", organisation: standard_user.organisation, status: "active") }
 
   before do
-    GroupForm.create!(group:, form_id: form.id)
+    form.update!(group:)
     create(:membership, group:, user: standard_user, added_by: standard_user)
 
     login_as standard_user

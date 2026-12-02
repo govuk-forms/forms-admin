@@ -8,7 +8,7 @@ RSpec.describe Forms::SaveAndReturnController, :feature_save_and_return, type: :
 
   before do
     Membership.create!(group_id: group.id, user: standard_user, added_by: standard_user)
-    GroupForm.create!(form_id: form.id, group_id: group.id)
+    form.update!(group:)
 
     login_as current_user
   end

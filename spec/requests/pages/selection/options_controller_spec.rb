@@ -23,7 +23,7 @@ describe Pages::Selection::OptionsController, type: :request do
 
   before do
     Membership.create!(group_id: group.id, user:, added_by: user)
-    GroupForm.create!(form_id: form.id, group_id: group.id)
+    form.update!(group:)
     draft_question
     login_as user
   end

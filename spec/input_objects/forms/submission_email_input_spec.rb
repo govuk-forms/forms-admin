@@ -29,7 +29,7 @@ RSpec.describe Forms::SubmissionEmailInput, type: :model do
       end
 
       context "and the organisation has an associated domain matching the email" do
-        let(:form) { create :form, :with_group }
+        let(:form) { create :form }
 
         before do
           create :organisation_domain, organisation: form.group.organisation, domain: "alb.example"

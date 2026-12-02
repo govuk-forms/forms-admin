@@ -12,7 +12,7 @@ feature "Move a form", type: :feature do
       create(:membership, user: organisation_admin_user, group:, role: :group_admin)
       create(:membership, user: standard_user, group:, role: :editor)
 
-      group.group_forms.create!(form_id: form.id)
+      form.update!(group:)
       group.save!
     end
 
