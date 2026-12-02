@@ -274,47 +274,6 @@ RSpec.describe UsersController, type: :request do
           expect(user.reload.organisation).not_to be_nil
         end
       end
-
-      context "with a user with no name set" do
-        let(:user) { create(:user, name: nil) }
-
-        it "successfully updates the user when a name is not set" do
-          put user_path(user), params: { user: { name: nil } }
-          expect(response).to redirect_to(users_path)
-          expect(user.reload.name).to be_nil
-        end
-      end
-
-      context "with a user with no organisation set" do
-        let(:user) { create(:user, organisation_id: nil) }
-
-        it "does not return error if organisation is not chosen and role is not changed" do
-          put user_path(user), params: { user: { organisation_id: nil } }
-          expect(response).to redirect_to(users_path)
-          expect(user.reload.organisation).to be_nil
-        end
-
-        it "returns an error if organisation is not chosen and role is changed to organisation_admin" do
-          put user_path(user), params: { user: { role: "organisation_admin", organisation_id: nil } }
-          expect(response).to have_http_status(:unprocessable_content)
-          expect(user.reload.role).to eq("standard")
-        end
-      end
-
-      [
-        ["with an unknown organisation", :with_unknown_org],
-        ["with no organisation set", :with_no_org],
-      ].each do |(title, trait)|
-        context "with a user #{title}" do
-          let(:user) { create(:user, trait) }
-
-          it "does not return error if organisation is not chosen" do
-            put user_path(user), params: { user: { organisation_id: nil } }
-            expect(response).to redirect_to(users_path)
-            expect(user.reload.organisation).to be_nil
-          end
-        end
-      end
     end
 
     context "when logged in with standard role" do

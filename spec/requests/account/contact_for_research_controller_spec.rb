@@ -1,7 +1,7 @@
 require "rails_helper"
 
 describe Account::ContactForResearchController do
-  let(:user) { create(:user, name: nil, research_contact_status: "to_be_asked") }
+  let(:user) { create(:user, research_contact_status: "to_be_asked") }
 
   before do
     login_as user

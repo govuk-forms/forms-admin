@@ -39,21 +39,5 @@ FactoryBot.define do
         user.organisation_content_id = nil
       end
     end
-
-    trait :with_unknown_org do
-      organisation { nil }
-      organisation_slug { "unknown-org" }
-      organisation_content_id { Faker::Internet.uuid }
-    end
-
-    trait :with_no_org do
-      organisation { nil }
-      organisation_slug { nil }
-      organisation_content_id { nil }
-    end
-
-    trait :with_no_name do
-      name { nil }
-    end
   end
 end
