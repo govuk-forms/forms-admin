@@ -7,6 +7,8 @@ class Pages::RoutesController < PagesController
 
   def new
     authorize current_form, :can_edit_form?
+    return redirect_to routes_path(form_id: current_form.id) unless page.selection_question_with_one_option?
+
     build_service = Routes::BuildService.new(form: current_form)
     route_input = build_service.build_new_route(page)
     render locals: { current_form:, page:, route_input: }
@@ -14,6 +16,8 @@ class Pages::RoutesController < PagesController
 
   def create
     authorize current_form, :can_edit_form?
+    return redirect_to routes_path(form_id: current_form.id) unless page.selection_question_with_one_option?
+
     build_service = Routes::BuildService.new(form: current_form)
     route_input = build_service.create_route_from_params(page, route_input_params)
 

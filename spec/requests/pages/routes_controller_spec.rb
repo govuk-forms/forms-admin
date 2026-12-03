@@ -39,6 +39,18 @@ describe Pages::RoutesController, type: :request do
       expect(response.body).to include('name="forms_route_input[answer_value]"')
       expect(response.body).to include('name="forms_route_input[goto]"')
     end
+
+    context "when the question is not a selection question with one option" do
+      before do
+        page.answer_settings.only_one_option = false
+        page.save!
+        get new_route_path(form_id: form.id, page_id: page.id)
+      end
+
+      it "redirects to the routes page" do
+        expect(response).to redirect_to(routes_path(form_id: form.id))
+      end
+    end
   end
 
   describe "#create" do
@@ -67,6 +79,19 @@ describe Pages::RoutesController, type: :request do
         expect(condition.check_page_id).to eq(page.id)
         expect(condition.answer_value).to eq("Option 1")
         expect(condition.goto_page_id).to eq(pages.last.id)
+      end
+
+      context "when the question is not a selection question with one option" do
+        before do
+          page.answer_settings.only_one_option = false
+          page.save!
+          post create_route_path(form_id: form.id, page_id: page.id),
+               params: { forms_route_input: { answer_value: "Option 1", goto: "page_#{pages.last.id}" } }
+        end
+
+        it "redirects to the routes page" do
+          expect(response).to redirect_to(routes_path(form_id: form.id))
+        end
       end
     end
 
