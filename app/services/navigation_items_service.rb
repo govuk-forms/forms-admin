@@ -78,8 +78,6 @@ private
   end
 
   def profile_navigation_item
-    return nil if user.name.blank?
-
     NavigationItem.new(text: user.name, href: nil, active: false, classes: ["app-service-navigation__item--featured"])
   end
 

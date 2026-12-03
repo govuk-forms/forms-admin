@@ -73,9 +73,11 @@ class User < ApplicationRecord
     end
   }
 
-  validates :name, presence: true, if: :requires_name?
+  validates :name, presence: true
   validates :role, presence: true
-  validates :organisation_id, presence: true, if: :requires_organisation?
+  # Assigning an unsaved organisation leaves organisation_id nil until the
+  # user is saved, so only check organisation_id when there's no organisation
+  validates :organisation_id, presence: true, if: -> { organisation.blank? }
   validates :has_access, inclusion: [true, false]
   validates :role, exclusion: %w[organisation_admin], unless: :current_org_has_mou?
   validates :email, uniqueness: { case_sensitive: false }
@@ -100,10 +102,6 @@ class User < ApplicationRecord
 
     user.save!
     user
-  end
-
-  def given_organisation?
-    organisation_id.present? && organisation_id_previously_changed?(from: nil)
   end
 
   def has_signed_current_organisation_mou?
@@ -151,15 +149,5 @@ class User < ApplicationRecord
 
   def email_domain
     email.split("@").last.downcase.strip
-  end
-
-private
-
-  def requires_name?
-    name_was.present?
-  end
-
-  def requires_organisation?
-    organisation.blank? && (organisation_id_was.present? || role_changed?(to: :organisation_admin))
   end
 end

@@ -39,34 +39,5 @@ FactoryBot.define do
         user.organisation_content_id = nil
       end
     end
-
-    trait :with_unknown_org do
-      organisation { nil }
-      organisation_slug { "unknown-org" }
-      organisation_content_id { Faker::Internet.uuid }
-    end
-
-    trait :with_no_org do
-      organisation { nil }
-      organisation_slug { nil }
-      organisation_content_id { nil }
-    end
-
-    trait :with_no_name do
-      name { nil }
-    end
-
-    trait :with_unique_email do
-      email { Faker::Internet.unique.email(domain: "example.gov.uk") }
-    end
-
-    trait :old do
-      created_at { Faker::Time.between(from: Time.zone.local(2022, 3, 8), to: Time.zone.local(2022, 4, 11)) }
-      last_signed_in_at { nil }
-    end
-
-    trait :new do
-      created_at { Faker::Time.between(from: 18.hours.ago, to: Time.zone.now) }
-    end
   end
 end

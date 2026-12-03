@@ -4,13 +4,13 @@ class PendingUser
   attr_reader :provider, :uid, :email, :auth0_connection_strategy, :authenticated_at
   attr_accessor :name, :organisation_id
 
-  def self.start(session, provider:, uid:, email:, name: nil, organisation_id: nil, auth0_connection_strategy: nil)
+  def self.start(session, provider:, uid:, email:, auth0_connection_strategy: nil)
     session[SESSION_KEY] = {
       "provider" => provider.to_s,
       "uid" => uid.to_s,
       "email" => email.to_s,
-      "name" => name,
-      "organisation_id" => organisation_id,
+      "name" => nil,
+      "organisation_id" => nil,
       "auth0_connection_strategy" => auth0_connection_strategy&.to_s,
       "authenticated_at" => Time.zone.now.utc.iso8601,
     }

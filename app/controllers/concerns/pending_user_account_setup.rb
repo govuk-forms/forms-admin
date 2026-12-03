@@ -3,7 +3,6 @@ module PendingUserAccountSetup
 
   included do
     skip_before_action :authenticate_and_check_access
-    skip_before_action :redirect_if_account_not_completed
     before_action :redirect_unless_pending_user
   end
 

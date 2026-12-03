@@ -68,6 +68,18 @@ describe Account::OrganisationsController do
           expect(response).to redirect_to(show_confirm_account_organisation_path)
         end
       end
+
+      context "when the organisation has already been chosen" do
+        before do
+          create(:organisation, organisation_domains: [create(:organisation_domain, domain: domain)])
+          post confirm_account_organisation_path, params: { account_confirm_organisation_input: { confirm: "yes" } }
+        end
+
+        it "redirects to the name page" do
+          get edit_account_organisation_path
+          expect(response).to redirect_to(edit_account_name_path)
+        end
+      end
     end
 
     describe "PUT #update" do
@@ -267,47 +279,6 @@ describe Account::OrganisationsController do
           expect(response).to redirect_to edit_account_organisation_path
         end
       end
-    end
-  end
-
-  context "when the user exists but does not have an organisation" do
-    let!(:user) { create(:user, :with_no_org, email:, uid: "auth0-uid", provider: "auth0") }
-    let!(:organisation) { create(:organisation, organisation_domains: [create(:organisation_domain, domain: domain)]) }
-
-    before do
-      sign_in_with_auth0(email:)
-
-      # rubocop:disable RSpec/AnyInstance
-      allow_any_instance_of(AfterSignInPathHelper).to receive(:after_sign_in_next_path).and_return("/next-path")
-      # rubocop:enable RSpec/AnyInstance
-    end
-
-    it "redirects to the organisation page when signing in" do
-      expect(response).to redirect_to(edit_account_organisation_path)
-    end
-
-    it "updates the user's organisation and signs them in" do
-      post confirm_account_organisation_path, params: { account_confirm_organisation_input: { confirm: "yes" } }
-
-      expect(user.reload.organisation).to eq(organisation)
-      expect(request.env["warden"].user).to eq user
-    end
-
-    it "redirects to the next path" do
-      post confirm_account_organisation_path, params: { account_confirm_organisation_input: { confirm: "yes" } }
-      expect(response).to redirect_to("/next-path")
-    end
-  end
-
-  context "when the user exists and has an organisation but does not have a name" do
-    before do
-      create(:user, email:, uid: "auth0-uid", provider: "auth0", name: nil)
-      sign_in_with_auth0(email:)
-    end
-
-    it "redirects to the root path" do
-      get edit_account_organisation_path
-      expect(response).to redirect_to(root_path)
     end
   end
 end

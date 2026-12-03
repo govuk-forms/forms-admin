@@ -26,48 +26,10 @@ describe UserUpdateService do
         allow(user).to receive(:update).and_return(false)
       end
 
-      it "does not run add_mou_signature_organisation if user is not updated" do
-        allow(MouSignature).to receive(:add_mou_signature_organisation)
-        user_update_service.update_user
-        expect(MouSignature).not_to have_received(:add_mou_signature_organisation)
-      end
-
       it "does not call remove_membership if user is not updated" do
         allow(Membership).to receive(:destroy_invalid_organisation_memberships)
         user_update_service.update_user
         expect(Membership).not_to have_received(:destroy_invalid_organisation_memberships).with(user)
-      end
-    end
-
-    context "when the user is a given an organisation" do
-      let(:user) { build :user, organisation: nil }
-
-      let(:params) { { organisation: build(:organisation) } }
-
-      before do
-        allow(MouSignature).to receive(:add_mou_signature_organisation)
-
-        user_update_service.update_user
-      end
-
-      it "calls add_mou_signature_organisation on MouSignature" do
-        expect(MouSignature).to have_received(:add_mou_signature_organisation).with(user)
-      end
-    end
-
-    context "when a user is not given an organisation" do
-      let(:user) { build :user, organisation: nil }
-
-      let(:params) { { name: "blank_name" } }
-
-      before do
-        allow(MouSignature).to receive(:add_mou_signature_organisation)
-
-        user_update_service.update_user
-      end
-
-      it "does not call add_mou_signature_organisation on MouSignature" do
-        expect(MouSignature).not_to have_received(:add_mou_signature_organisation).with(user)
       end
     end
   end

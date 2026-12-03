@@ -1,8 +1,8 @@
 require "rails_helper"
 
-feature "Add account organisation to user without organisation", :feature_show_relevant_organisations, type: :feature do
+feature "Set up a new user account", :feature_show_relevant_organisations, type: :feature do
   let(:domain) { "example.gov.uk" }
-  let(:user) { create :user, :with_no_org, email: Faker::Internet.email(domain: domain), name: nil, terms_agreed_at: nil }
+  let(:user) { build :user, email: Faker::Internet.email(domain: domain) }
   let!(:organisation) { create :organisation, organisation_domains: [create(:organisation_domain, domain: domain)] }
 
   before do
@@ -23,38 +23,21 @@ feature "Add account organisation to user without organisation", :feature_show_r
     OmniAuth.config.test_mode = false
   end
 
-  scenario "when the user does not have an organisation or name, and hasn't agreed to the terms of use", type: :feature do
+  scenario "the user is only created once they have chosen their organisation and entered their name" do
     when_i_visit_a_page_which_requires_sign_in
     then_i_should_be_redirected_to_the_account_organisation_page
     and_i_try_to_visit_the_homepage
     then_i_should_be_redirected_to_the_account_organisation_page
     and_i_select_an_organisation
     then_i_should_be_redirected_to_the_account_name_page
+    and_my_user_account_should_not_have_been_created
     and_i_fill_in_my_name
     then_i_should_be_redirected_to_the_account_terms_of_use_page
+    and_my_user_account_should_have_been_created
     and_i_agree_to_the_terms_of_use
+    then_i_should_be_asked_whether_i_want_to_take_part_in_research
+    and_i_decline_to_take_part_in_research
     then_i_should_be_redirected_to_my_original_destination
-  end
-
-  context "when the user does not exist yet" do
-    let(:user) { build :user, :with_no_org, email: Faker::Internet.email(domain: domain), name: nil, terms_agreed_at: nil }
-
-    scenario "the user is only created once they have chosen their organisation and entered their name", type: :feature do
-      when_i_visit_a_page_which_requires_sign_in
-      then_i_should_be_redirected_to_the_account_organisation_page
-      and_i_try_to_visit_the_homepage
-      then_i_should_be_redirected_to_the_account_organisation_page
-      and_i_select_an_organisation
-      then_i_should_be_redirected_to_the_account_name_page
-      and_my_user_account_should_not_have_been_created
-      and_i_fill_in_my_name
-      then_i_should_be_redirected_to_the_account_terms_of_use_page
-      and_my_user_account_should_have_been_created
-      and_i_agree_to_the_terms_of_use
-      then_i_should_be_asked_whether_i_want_to_take_part_in_research
-      and_i_decline_to_take_part_in_research
-      then_i_should_be_redirected_to_my_original_destination
-    end
   end
 
 private

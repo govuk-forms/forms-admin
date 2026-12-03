@@ -17,11 +17,11 @@ module ActAsUserBannerComponent
     end
 
     def acting_as_content
-      "You are acting as #{@acting_as_user.name || "user #{@acting_as_user.id}"}"
+      "You are acting as #{@acting_as_user.name}"
     end
 
     def acting_user_details_content
-      organisation_text = @acting_as_user.organisation.present? ? "from #{@acting_as_user.organisation.name}" : "with no organisation set"
+      organisation_text = "from #{@acting_as_user.organisation.name}"
 
       user_text = if @acting_as_user.organisation_admin?
                     "an organisation admin"
@@ -35,7 +35,7 @@ module ActAsUserBannerComponent
     end
 
     def stop_acting_as_link_content
-      "Stop acting as #{@acting_as_user.name || "user #{@acting_as_user.id}"}"
+      "Stop acting as #{@acting_as_user.name}"
     end
   end
 end

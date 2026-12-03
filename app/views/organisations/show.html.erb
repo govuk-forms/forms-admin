@@ -80,7 +80,7 @@
             @organisation.mou_signatures.each do |mou_signature|
               body.with_row do |row|
                 row.with_cell(text: t("mou_signatures.agreement_type.#{mou_signature.agreement_type}"))
-                row.with_cell(text: mou_signature.user.name.presence || t("users.index.name_blank"))
+                row.with_cell(text: mou_signature.user.name)
                 row.with_cell do
                   govuk_link_to(mou_signature.user.email, edit_user_path(mou_signature.user))
                 end

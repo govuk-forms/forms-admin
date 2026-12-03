@@ -12,23 +12,21 @@ module Warden::Strategies
       auth_hash = request.env["omniauth.auth"]
       user = prep_user(auth_hash)
 
-      if user.present? && user.organisation.present? && user.name.present?
+      if user.present?
         success!(user)
       else
-        start_pending_user(auth_hash, user)
+        start_pending_user(auth_hash)
       end
     end
 
   private
 
-    def start_pending_user(auth_hash, user)
+    def start_pending_user(auth_hash)
       pending_user = PendingUser.start(
         session,
         provider: auth_hash[:provider],
         uid: auth_hash[:uid],
         email: auth_hash[:info][:email],
-        name: user&.name,
-        organisation_id: user&.organisation_id,
         auth0_connection_strategy: auth_hash.dig(:extra, :raw_info, :auth0_connection_strategy),
       )
 

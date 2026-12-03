@@ -4,7 +4,12 @@ describe Account::NameInput do
   subject(:name_input) { described_class.new(pending_user:) }
 
   let(:session) { {} }
-  let(:pending_user) { PendingUser.start(session, provider: "auth0", uid: "123456", email: "user@example.gov.uk", name: "Existing Name") }
+  let(:pending_user) do
+    PendingUser.start(session, provider: "auth0", uid: "123456", email: "user@example.gov.uk").tap do |pending_user|
+      pending_user.name = "Existing Name"
+      pending_user.save!
+    end
+  end
 
   describe "validations" do
     it "is valid with a name" do

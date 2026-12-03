@@ -1,6 +1,5 @@
 module Account
   class NamesController < WebController
-    include AfterSignInPathHelper
     include PendingUserAccountSetup
 
     before_action :redirect_if_name_exists
@@ -20,14 +19,14 @@ module Account
       end
     end
 
+  private
+
     def account_name_input_params
       params.require(:account_name_input).permit(:name).merge(pending_user:)
     end
 
-  private
-
     def redirect_if_name_exists
-      redirect_to root_path if pending_user.name.present?
+      redirect_to pending_user.next_account_path if pending_user.name.present?
     end
   end
 end

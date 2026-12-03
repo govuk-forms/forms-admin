@@ -65,30 +65,6 @@ describe "users/index.html.erb" do
     expect(rendered).to have_text("Permitted")
   end
 
-  context "with a user with no name set" do
-    let(:users) { [build(:user, :with_no_name, id: 1)] }
-
-    it "shows no name set" do
-      expect(rendered).to have_text("No name set")
-    end
-  end
-
-  context "with a user with an unknown organisation" do
-    let(:users) { [build(:user, :with_unknown_org, id: 1)] }
-
-    it "shows no organisation set" do
-      expect(rendered).to have_text("No organisation set")
-    end
-  end
-
-  context "with a user with no organisation set" do
-    let(:users) { [build(:user, :with_no_org, id: 1)] }
-
-    it "shows no organisation set" do
-      expect(rendered).to have_text("No organisation set")
-    end
-  end
-
   context "when the act_as_user functionality is enabled" do
     let(:act_as_user_enabled) { true }
 
@@ -98,22 +74,6 @@ describe "users/index.html.erb" do
 
     it "contains an 'Act as this user' button" do
       expect(rendered).to have_button("Act as this user")
-    end
-
-    context "when the user does not have an organisation" do
-      let(:users) { [build(:user, :with_no_org, id: 1)] }
-
-      it "does not contain an 'Act as this user' button" do
-        expect(rendered).not_to have_button("Act as this user")
-      end
-    end
-
-    context "when the user does not have a name" do
-      let(:users) { [build(:user, name: nil, id: 1)] }
-
-      it "does not contain an 'Act as this user' button" do
-        expect(rendered).not_to have_button("Act as this user")
-      end
     end
   end
 
