@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_14_110000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_125029) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -50,9 +50,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_14_110000) do
     t.string "logo_alt_text"
     t.string "logo_link"
     t.string "name", null: false
-    t.boolean "open_government_licence", default: false, null: false
     t.string "slug", null: false
     t.datetime "updated_at", null: false
+    t.boolean "open_government_licence", default: false, null: false
     t.index ["slug"], name: "index_brands_on_slug", unique: true
   end
 
@@ -209,7 +209,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_14_110000) do
     t.string "s3_bucket_aws_account_id"
     t.string "s3_bucket_name"
     t.string "s3_bucket_region"
-    t.string "save_and_return", default: "disabled", null: false
     t.string "send_copy_of_answers", default: "disabled", null: false
     t.boolean "share_preview_completed", default: false, null: false
     t.string "state"
@@ -221,6 +220,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_14_110000) do
     t.datetime "updated_at", null: false
     t.boolean "welsh_completed", default: false
     t.text "what_happens_next_markdown"
+    t.string "save_and_return", default: "disabled", null: false
     t.index ["external_id"], name: "index_forms_on_external_id", unique: true
     t.index ["latest_form_document_id"], name: "index_forms_on_latest_form_document_id"
   end
@@ -297,13 +297,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_14_110000) do
     t.string "abbreviation"
     t.boolean "closed", default: false
     t.datetime "created_at", null: false
-    t.boolean "custom_branding_enabled", default: false
     t.bigint "default_brand_id"
     t.string "govuk_content_id"
     t.boolean "internal", default: false
     t.string "name", null: false
     t.string "slug", null: false
     t.datetime "updated_at", null: false
+    t.boolean "custom_branding_enabled", default: false
     t.index ["default_brand_id"], name: "index_organisations_on_default_brand_id"
     t.index ["govuk_content_id"], name: "index_organisations_on_govuk_content_id", unique: true
     t.index ["slug"], name: "index_organisations_on_slug", unique: true
@@ -352,9 +352,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_14_110000) do
     t.string "email"
     t.boolean "has_access", default: true
     t.datetime "last_signed_in_at"
-    t.string "name"
+    t.string "name", null: false
     t.string "organisation_content_id"
-    t.bigint "organisation_id"
+    t.bigint "organisation_id", null: false
     t.string "organisation_slug"
     t.text "permissions"
     t.string "provider"
