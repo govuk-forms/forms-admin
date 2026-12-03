@@ -8,6 +8,10 @@ on:
       - '.github/workflows/*.yaml'
       - '.github/workflows/actions.lock'
 
+permissions: {}
+
 jobs:
   lint-workflows:
+    permissions:
+      contents: read
     uses: govuk-forms/forms-deploy/.github/workflows/reusable-lint-workflows.yml@main

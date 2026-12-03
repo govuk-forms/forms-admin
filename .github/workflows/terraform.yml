@@ -6,9 +6,14 @@ on:
       - ".review_apps/**"
   merge_group:
     types: [checks_requested]
+
+permissions: {}
+
 jobs:
   terraform:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     timeout-minutes: 15
     steps:
       - name: Checkout code
