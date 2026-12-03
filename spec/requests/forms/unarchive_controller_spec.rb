@@ -11,7 +11,7 @@ RSpec.describe Forms::UnarchiveController, type: :request do
   describe "#new" do
     before do
       Membership.create!(group_id: group.id, user: standard_user, added_by: standard_user, role: :group_admin)
-      GroupForm.create!(form_id: form.id, group_id: group.id)
+      form.update!(group:)
 
       login_as user
 
@@ -38,7 +38,7 @@ RSpec.describe Forms::UnarchiveController, type: :request do
   describe "#create" do
     before do
       Membership.create!(group_id: group.id, user: standard_user, added_by: standard_user, role: :group_admin)
-      GroupForm.create!(form_id: form.id, group_id: group.id)
+      form.update!(group:)
       create(:organisation_admin_user, organisation: standard_user.organisation)
 
       login_as user

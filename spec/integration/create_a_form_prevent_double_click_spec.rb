@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe "Create a form", type: :feature do
-  let(:form) { create :form, name: "Test form", created_at: Faker::Time.backward }
+  let(:form) { create :form, name: "Test form", created_at: Faker::Time.backward, group: }
   let(:unwanted_form) { create :form, name: "Test form", created_at: form.created_at + 0.1 }
 
   let(:group) do
@@ -41,7 +41,6 @@ RSpec.describe "Create a form", type: :feature do
     it "creates only one form" do
       expect(page).to have_title form.name
       expect(Form).to have_received(:create!).once
-      expect(GroupForm.count).to eq 1
     end
 
     context "when javascript is disabled" do
@@ -50,7 +49,6 @@ RSpec.describe "Create a form", type: :feature do
       it "creates only one form" do
         expect(page).to have_title form.name
         expect(Form).to have_received(:create!).once
-        expect(GroupForm.count).to eq 1
       end
     end
   end

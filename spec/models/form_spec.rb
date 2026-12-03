@@ -52,7 +52,7 @@ RSpec.describe Form, type: :model do
       end
 
       describe "ready for live trait" do
-        let(:form) { build :form, :ready_for_live, :with_group }
+        let(:form) { build :form, :ready_for_live }
 
         it "creates a form that is ready to be made live" do
           expect(form.all_ready_for_live?).to be true
@@ -922,27 +922,6 @@ RSpec.describe Form, type: :model do
     end
   end
 
-  describe "#destroy" do
-    let(:form) { create :form }
-
-    context "when form is in a group" do
-      let(:form) { create :form }
-
-      before do
-        group = create :group
-        GroupForm.create!(group:, form:)
-      end
-
-      it "destroys the GroupForm" do
-        expect {
-          form.destroy
-        }.to change(GroupForm, :count).by(-1)
-
-        expect(GroupForm.find_by(form_id: form.id)).to be_nil
-      end
-    end
-  end
-
   describe "#all_ready_for_live?" do
     before do
       task_status_service = instance_double(TaskStatusService)
@@ -971,7 +950,7 @@ RSpec.describe Form, type: :model do
 
   describe "#all_task_statuses" do
     let(:group) { create :group }
-    let(:form) { build :form, :live, :with_group, group: }
+    let(:form) { build :form, :live, group: }
 
     before do
       form.set_task_status_service(TaskStatusService.new(form:))
@@ -1170,7 +1149,7 @@ RSpec.describe Form, type: :model do
   end
 
   describe "#group" do
-    let(:form) { create :form }
+    let(:form) { create :form, group: nil }
 
     it "returns nil if form is not in a group" do
       expect(form.group).to be_nil
@@ -1178,7 +1157,7 @@ RSpec.describe Form, type: :model do
 
     it "returns the group if form is in a group" do
       group = create :group
-      GroupForm.create!(form_id: form.id, group_id: group.id)
+      form.update!(group:)
       expect(form.group).to eq group
     end
   end
@@ -1306,7 +1285,7 @@ RSpec.describe Form, type: :model do
     let(:group) { create :group }
 
     before do
-      GroupForm.create!(group:, form:)
+      form.update!(group:)
     end
 
     context "when the available_languages array does not include Welsh" do

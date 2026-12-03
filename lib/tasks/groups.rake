@@ -110,8 +110,8 @@ def remove_group(task_name, group_id)
 
   Rails.logger.info "#{task_name}: trying to remove #{fmt_group(group)}"
 
-  if group.group_forms.any?
-    Rails.logger.info "#{task_name}: #{fmt_group(group)} contains #{group.group_forms.count} forms. Please remove the forms first."
+  if group.forms.any?
+    Rails.logger.info "#{task_name}: #{fmt_group(group)} contains #{group.forms.count} forms. Please remove the forms first."
     raise SystemExit
   end
 

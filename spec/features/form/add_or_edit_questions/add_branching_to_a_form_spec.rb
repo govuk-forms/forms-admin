@@ -7,7 +7,7 @@ feature "Adding branching to a form", type: :feature do
   let(:first_answer_value) { form.pages.first.answer_settings.selection_options.first[:name] }
 
   before do
-    GroupForm.create! group:, form_id: form.id
+    form.update!(group:)
     create(:membership, group:, user: standard_user, added_by: standard_user)
 
     login_as standard_user

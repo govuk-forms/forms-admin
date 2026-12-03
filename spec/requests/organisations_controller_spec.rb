@@ -28,9 +28,9 @@ RSpec.describe OrganisationsController, type: :request do
 
     context "when the user is a super admin" do
       before do
-        create(:form, :live, :with_group, group:)
-        create_list(:form, 2, :with_group, group:)
-        create(:form, :archived, :with_group, group:)
+        create(:form, :live, group:)
+        create_list(:form, 2, group:)
+        create(:form, :archived, group:)
 
         login_as_super_admin_user
 
@@ -128,7 +128,7 @@ RSpec.describe OrganisationsController, type: :request do
         create :user, organisation: organisation_a
 
         group = create :group, organisation: organisation_n
-        create :form, :with_group, group:
+        create :form, group:
       end
 
       it "sorts by name ascending by default" do
@@ -145,7 +145,7 @@ RSpec.describe OrganisationsController, type: :request do
 
       it "sorts by live form count descending" do
         group = create :group, organisation: organisation_z
-        create(:form, :live, :with_group, group:)
+        create(:form, :live, group:)
 
         get path, params: { filter: { sort: "live_forms" } }
 

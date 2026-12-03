@@ -137,6 +137,7 @@ if (HostingEnvironment.local_development? || HostingEnvironment.review?) && User
   submission_email = ENV["EMAIL"].presence || `git config --get user.email`.strip.presence || "example@example.com"
 
   smoke_test_form = Form.create!(
+    group: smoke_test_group,
     name: "Scheduled smoke test",
     creator_id: nil,
     pages: [
@@ -184,6 +185,7 @@ if (HostingEnvironment.local_development? || HostingEnvironment.review?) && User
   smoke_test_form.make_live!
 
   e2e_s3_forms = Form.create!(
+    group: smoke_test_group,
     name: "S3 submission test form",
     pages: [
       Page.create(
@@ -218,6 +220,7 @@ if (HostingEnvironment.local_development? || HostingEnvironment.review?) && User
   e2e_s3_forms.make_live!
 
   all_question_types_form = Form.create!(
+    group: test_group,
     name: "All question types form",
     creator_id: craig.id,
     pages: [
@@ -304,6 +307,7 @@ if (HostingEnvironment.local_development? || HostingEnvironment.review?) && User
   all_question_types_form.make_live!
 
   branch_route_form = Form.create!(
+    group: test_group,
     name: "Branch route form",
     pages: [
       Page.create(
@@ -406,6 +410,7 @@ if (HostingEnvironment.local_development? || HostingEnvironment.review?) && User
   branch_route_form.reload.make_live!
 
   none_of_the_above_form = Form.create!(
+    group: test_group,
     name: "None of the above form",
     pages: [
       Page.create(
@@ -461,6 +466,7 @@ if (HostingEnvironment.local_development? || HostingEnvironment.review?) && User
   none_of_the_above_form.make_live!
 
   welsh_form = Form.create!(
+    group: test_group,
     name: "A Welsh form",
     name_cy: "Ffurflen Gymraeg",
     pages: [
@@ -530,6 +536,7 @@ if (HostingEnvironment.local_development? || HostingEnvironment.review?) && User
   welsh_form.make_live!
 
   multiple_branch_form = Form.create!(
+    group: multiple_branches_test_group,
     name: "Multiple branch form",
     pages: [
       Page.create(
@@ -646,6 +653,7 @@ if (HostingEnvironment.local_development? || HostingEnvironment.review?) && User
   multiple_branch_form.make_live!
 
   multiple_exit_pages_form = Form.create!(
+    group: multiple_branches_test_group,
     name: "Multiple exit pages form",
     pages: [
       Page.build(
@@ -709,6 +717,7 @@ if (HostingEnvironment.local_development? || HostingEnvironment.review?) && User
   multiple_exit_pages_form.reload.make_live!
 
   copy_of_answers_form = Form.create!(
+    group: test_group,
     name: "Copy of answers form",
     pages: [
       Page.create(
@@ -742,6 +751,7 @@ if (HostingEnvironment.local_development? || HostingEnvironment.review?) && User
   copy_of_answers_form.make_live!
 
   save_and_return_form = Form.create!(
+    group: test_group,
     name: "Saved form for returning to",
     pages: [
       Page.create(
@@ -779,16 +789,4 @@ if (HostingEnvironment.local_development? || HostingEnvironment.review?) && User
 
   save_and_return_form.set_task_status_service(TaskStatusService.new(form: multiple_branch_form))
   save_and_return_form.make_live!
-
-  # add forms to groups
-  GroupForm.create! group: smoke_test_group, form_id: smoke_test_form.id
-  GroupForm.create! group: smoke_test_group, form_id: e2e_s3_forms.id
-  GroupForm.create! group: test_group, form_id: all_question_types_form.id
-  GroupForm.create! group: test_group, form_id: branch_route_form.id
-  GroupForm.create! group: test_group, form_id: none_of_the_above_form.id
-  GroupForm.create! group: test_group, form_id: welsh_form.id
-  GroupForm.create! group: multiple_branches_test_group, form_id: multiple_branch_form.id
-  GroupForm.create! group: multiple_branches_test_group, form_id: multiple_exit_pages_form.id
-  GroupForm.create! group: test_group, form_id: copy_of_answers_form.id
-  GroupForm.create! group: test_group, form_id: save_and_return_form.id
 end

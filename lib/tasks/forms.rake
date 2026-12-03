@@ -232,26 +232,13 @@ namespace :forms do
 
   desc "List all forms that are not in a group"
   task list_forms_without_group: :environment do
-    forms = Form.where.missing(:group_form)
+    forms = Form.where(group_id: nil)
 
     Rails.logger.info "Found #{forms.count} forms without a group"
     forms.find_each do |form|
       creator = User.find(form.creator_id) if form.creator_id.present?
       Rails.logger.info "Form #{form.id} (\"#{form.name}\") created by #{creator&.name || 'No creator'} with organisation #{creator&.organisation&.name || 'N/A'}"
     end
-  end
-
-  desc "Copy each form's group from groups_form_ids onto forms.group_id"
-  task backfill_group_ids: :environment do
-    updated_count = ActiveRecord::Base.connection.exec_update(<<~SQL)
-      UPDATE forms
-      SET group_id = groups_form_ids.group_id
-      FROM groups_form_ids
-      WHERE groups_form_ids.form_id = forms.id
-        AND forms.group_id IS DISTINCT FROM groups_form_ids.group_id
-    SQL
-
-    Rails.logger.info "forms:backfill_group_ids: updated the group of #{updated_count} forms"
   end
 
   desc "Add exit page objects for all existing exit pages"
@@ -296,18 +283,17 @@ def move_forms(form_ids, group_id)
 
   form_ids.each do |form_id|
     form = Form.find(form_id)
-    group_form = GroupForm.find_or_initialize_by(form_id:)
 
-    if group_form.group == group
+    if form.group == group
       Rails.logger.info "forms:move: keeping #{fmt_form(form)} in #{fmt_group(group)}"
       next
-    elsif group_form.persisted?
-      Rails.logger.info "forms:move: moving #{fmt_form(form)} from #{fmt_group(group_form.group)} to #{fmt_group(group)}"
+    elsif form.group.present?
+      Rails.logger.info "forms:move: moving #{fmt_form(form)} from #{fmt_group(form.group)} to #{fmt_group(group)}"
     else
       Rails.logger.info "forms:move: adding #{fmt_form(form)} to #{fmt_group(group)}"
     end
 
-    group_form.update!(group:)
+    form.update!(group:)
   end
 end
 

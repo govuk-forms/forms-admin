@@ -16,7 +16,7 @@ class Analytics::FormSnapshotService
 private
 
   def internal_organisation_form_ids
-    GroupForm.joins(group: :organisation).where(organisations: { internal: true }).select(:form_id)
+    Form.joins(group: :organisation).where(organisations: { internal: true }).select(:id)
   end
 
   def row(form)

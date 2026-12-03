@@ -50,13 +50,12 @@ RSpec.describe "/groups/:group_id/forms", type: :request do
   end
 
   context "when moving forms" do
-    let(:form) { build :form, id: 1 }
+    let(:form) { create :form, id: 1 }
 
     before do
-      create(:form, id: form.id)
       login_as_organisation_admin_user
 
-      group.group_forms.create!(form_id: form.id)
+      form.update!(group:)
       group.organisation = organisation_admin_user.organisation
       group.save!
     end
@@ -104,7 +103,7 @@ RSpec.describe "/groups/:group_id/forms", type: :request do
         it "does not move the form" do
           expect {
             patch group_form_url(group, id: form.id), params: { forms_group_select: { group: other_org_group.external_id } }
-          }.not_to(change { GroupForm.find_by(form_id: form.id).group })
+          }.not_to(change { form.reload.group })
         end
 
         it "renders a response with 422 status" do
@@ -119,13 +118,13 @@ RSpec.describe "/groups/:group_id/forms", type: :request do
         let(:trial_group) { create(:group, organisation: organisation_admin_user.organisation, status: :trial) }
 
         before do
-          group.group_forms.create!(form_id: live_form.id)
+          live_form.update!(group:)
         end
 
         it "does not move the form" do
           expect {
             patch group_form_url(group, id: live_form.id), params: { forms_group_select: { group: trial_group.external_id } }
-          }.not_to(change { GroupForm.find_by(form_id: live_form.id).group })
+          }.not_to(change { live_form.reload.group })
         end
 
         it "renders a response with 422 status" do
@@ -157,11 +156,9 @@ RSpec.describe "/groups/:group_id/forms", type: :request do
       end
 
       it "associates the new form with the group" do
-        expect {
-          post group_forms_url(group), params: { forms_name_input: valid_attributes }
-        }.to change(GroupForm, :count).by(1)
+        post group_forms_url(group), params: { forms_name_input: valid_attributes }
 
-        expect(GroupForm.last).to have_attributes(group_id: group.id, form_id: Form.last.id)
+        expect(Form.last).to have_attributes(group_id: group.id)
       end
 
       it "redirects to the created form" do
@@ -182,7 +179,7 @@ RSpec.describe "/groups/:group_id/forms", type: :request do
       it "does not create a new form" do
         expect {
           post group_forms_url(group), params: { forms_name_input: invalid_attributes }
-        }.not_to change(GroupForm, :count)
+        }.not_to change(Form, :count)
       end
 
       it "renders a response with 422 status" do

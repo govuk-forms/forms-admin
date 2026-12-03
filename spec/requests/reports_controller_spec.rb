@@ -2,11 +2,11 @@ require "rails_helper"
 
 RSpec.describe ReportsController, type: :request do
   let(:question_text) { "Question text" }
-  let(:forms) { create_list(:form, 4, :live, :with_email_delivery) }
+  let(:group) { create :group }
+  let(:forms) { create_list(:form, 4, :live, :with_email_delivery, group:) }
 
   before do
-    group = create :group
-    forms.each { |form| group.group_forms.create!(form:) }
+    forms
   end
 
   shared_examples "unauthorized user is forbidden" do

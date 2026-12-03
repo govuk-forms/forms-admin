@@ -1,7 +1,7 @@
 require "rails_helper"
 
 describe AdminAlerts::DraftCreatedMailer, type: :mailer do
-  let(:form) { create :form, :with_group }
+  let(:form) { create :form }
   let(:user) { create :user }
   let(:to_email) { "admin@example.gov.uk" }
 
@@ -58,7 +58,7 @@ describe AdminAlerts::DraftCreatedMailer, type: :mailer do
       described_class.new_archived_form_draft_created(form: archived_form, user:, to_email:)
     end
 
-    let(:archived_form) { create :form, :archived_with_draft, :with_group }
+    let(:archived_form) { create :form, :archived_with_draft }
     let(:new_draft_name) { "New Draft Form Name" }
 
     before do
@@ -90,7 +90,7 @@ describe AdminAlerts::DraftCreatedMailer, type: :mailer do
       described_class.new_live_form_draft_created(form: live_form, user:, to_email:)
     end
 
-    let(:live_form) { create :form, :live_with_draft, :with_group }
+    let(:live_form) { create :form, :live_with_draft }
     let(:new_draft_name) { "New Draft Form Name" }
 
     before do

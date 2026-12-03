@@ -13,9 +13,9 @@ describe "organisations/show.html.erb" do
 
     organisation_domains
     group = create(:group, organisation:)
-    create(:form, :live, :with_group, group:)
-    create_list(:form, 2, :with_group, group:)
-    create(:form, :archived, :with_group, group:)
+    create(:form, :live, group:)
+    create_list(:form, 2, group:)
+    create(:form, :archived, group:)
 
     assign(:organisation, organisation)
 

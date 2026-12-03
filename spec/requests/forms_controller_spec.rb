@@ -7,7 +7,7 @@ RSpec.describe FormsController, type: :request do
 
   before do
     Membership.create!(group_id: group.id, user:, added_by: user, role: :group_admin)
-    GroupForm.create!(form:, group_id: group.id)
+    form.update!(group:)
     create(:organisation_admin_user, organisation: user.organisation)
     login_as user
   end
@@ -105,7 +105,7 @@ RSpec.describe FormsController, type: :request do
 
       context "when the user cannot view the form" do
         before do
-          GroupForm.find_by(form_id: form.id).destroy!
+          form.update!(group: create(:group))
         end
 
         it "returns forbidden rather than revealing the form is too large" do

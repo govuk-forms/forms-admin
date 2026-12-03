@@ -7,7 +7,7 @@ describe "forms/what_happens_next/new.html.erb" do
   let(:preview_html) { "" }
 
   before do
-    GroupForm.create!(form_id: current_form.id, group_id: group.id)
+    current_form.update!(group:)
     assign(:what_happens_next_input, what_happens_next_input)
     assign(:preview_html, preview_html)
     render template: "forms/what_happens_next/new", locals: { current_form: }

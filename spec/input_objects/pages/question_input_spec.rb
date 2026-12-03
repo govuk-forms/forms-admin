@@ -492,7 +492,7 @@ RSpec.describe Pages::QuestionInput, type: :model do
       end
 
       context "when the form has multiple branches disabled" do
-        let(:form) { create :form, :with_group, group: create(:group, multiple_branches_enabled: false) }
+        let(:form) { create :form, group: create(:group, multiple_branches_enabled: false) }
 
         it "does not remove the conditions" do
           expect { question_input.update_page(page) }.not_to change { page.routing_conditions.count }.from(2)

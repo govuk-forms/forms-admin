@@ -12,64 +12,48 @@ RSpec.describe "forms.rake", type: :task do
 
     context "with valid arguments" do
       context "with a single form not in a group" do
+        let(:forms) { create_list(:form, 1, group: nil) }
         let(:form_id) { form_ids.first }
         let(:valid_args) { [form_id, group.external_id] }
 
         it "adds the form to the group" do
-          expect {
-            task.invoke(*valid_args)
-          }.to change(GroupForm, :count).by(1)
+          task.invoke(*valid_args)
 
-          expect(GroupForm.last).to eq(GroupForm.new(form_id:, group:))
+          expect(Form.find(form_id).group).to eq(group)
         end
       end
 
       context "with a single form already in a group" do
         let(:form_id) { form_ids.first }
-        let(:old_group) { create :group }
         let(:valid_args) { [form_id, group.external_id] }
 
-        before do
-          GroupForm.create! form_id:, group: old_group
-        end
+        it "moves the form to the group" do
+          task.invoke(*valid_args)
 
-        it "adds the form to the group" do
-          expect {
-            task.invoke(*valid_args)
-          }.not_to change(GroupForm, :count)
-
-          expect(GroupForm.find_by(form_id:))
-            .to eq(GroupForm.new(form_id:, group:))
+          expect(Form.find(form_id).group).to eq(group)
         end
       end
 
       context "with a single form already in the target group" do
+        let(:forms) { create_list(:form, 1, group:) }
         let(:form_id) { form_ids.first }
         let(:valid_args) { [form_id, group.external_id] }
 
-        before do
-          GroupForm.create! form_id:, group:
-        end
-
         it "keeps the form in the group" do
-          expect {
-            task.invoke(*valid_args)
-          }.not_to change(GroupForm, :count)
+          task.invoke(*valid_args)
 
-          expect(GroupForm.find_by(form_id:))
-            .to eq(GroupForm.new(form_id:, group:))
+          expect(Form.find(form_id).group).to eq(group)
         end
       end
 
       context "with a multiple forms" do
         let(:valid_args) { [*form_ids, group.external_id] }
 
-        it "adds each form to the group" do
+        it "moves each form to the group" do
           task.invoke(*valid_args)
 
           form_ids.each do |form_id|
-            expect(GroupForm.find_by(form_id:))
-              .to eq(GroupForm.new(form_id:, group:))
+            expect(Form.find(form_id).group).to eq(group)
           end
         end
       end
@@ -712,7 +696,7 @@ RSpec.describe "forms.rake", type: :task do
     let(:form) { create :form, name: "Test Form", creator_id: creator.id }
 
     before do
-      GroupForm.create!(form_id: form.id, group:)
+      form.update!(group:)
       create :membership, group:, user: group_admin, role: :group_admin
       org_admin
     end
@@ -740,7 +724,7 @@ RSpec.describe "forms.rake", type: :task do
       let(:other_form) { create :form, name: "Other Form" }
 
       before do
-        GroupForm.create!(form_id: other_form.id, group:)
+        other_form.update!(group:)
       end
 
       it "prints details for each form" do
@@ -768,24 +752,21 @@ RSpec.describe "forms.rake", type: :task do
     end
   end
 
-  describe "forms:backfill_group_ids" do
+  describe "forms:list_forms_without_group" do
     subject(:task) do
-      Rake::Task["forms:backfill_group_ids"]
+      Rake::Task["forms:list_forms_without_group"]
     end
 
-    it "copies each form's group from groups_form_ids onto the form" do
-      group = create :group
-      form_without_group_id = create :form
-      form_with_stale_group_id = create :form
-      GroupForm.create!(form: form_without_group_id, group:)
-      GroupForm.create!(form: form_with_stale_group_id, group:)
-      form_without_group_id.update_column(:group_id, nil)
-      form_with_stale_group_id.update_column(:group_id, create(:group).id)
+    it "logs the forms that are not in a group" do
+      form_without_group = create :form, name: "Lost form", group: nil
+      form_in_group = create :form
+      allow(Rails.logger).to receive(:info)
 
       task.invoke
 
-      expect(form_without_group_id.reload.group_id).to eq group.id
-      expect(form_with_stale_group_id.reload.group_id).to eq group.id
+      expect(Rails.logger).to have_received(:info).with("Found 1 forms without a group")
+      expect(Rails.logger).to have_received(:info).with(/Form #{form_without_group.id} \("Lost form"\)/)
+      expect(Rails.logger).not_to have_received(:info).with(/Form #{form_in_group.id} /)
     end
   end
 

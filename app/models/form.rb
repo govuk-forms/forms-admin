@@ -6,11 +6,11 @@ class Form < ApplicationRecord
 
   has_many :pages, -> { order(position: :asc) }, dependent: :destroy
   has_one :form_submission_email, dependent: :destroy
-  has_one :group_form, dependent: :destroy
   has_many :form_documents, dependent: :destroy
   has_one :draft_welsh_form_document, -> { where tag: "draft", language: :cy }, class_name: "FormDocument"
   has_one :draft_form_document, -> { where tag: "draft", language: :en }, class_name: "FormDocument"
 
+  belongs_to :group, optional: true
   belongs_to :latest_form_document, class_name: "FormDocument", optional: true
   has_one :latest_welsh_form_document,
           -> { where(language: "cy").where.not(version: nil).order(version: :desc) },
@@ -170,10 +170,6 @@ class Form < ApplicationRecord
 
   delegate :all_task_statuses, to: :task_status_service
 
-  def group
-    group_form&.group
-  end
-
   def qualifying_route_pages
     max_routes_per_page = 2
 
@@ -217,10 +213,6 @@ class Form < ApplicationRecord
 
   def file_upload_question_count
     pages.count { |p| p.answer_type.to_sym == :file }
-  end
-
-  after_destroy do
-    group_form&.destroy
   end
 
   def as_form_document(live_at: nil, language: :en)
@@ -318,10 +310,6 @@ private
 
   def has_routing_conditions
     pages.filter { |p| p.routing_conditions.any? }.any?
-  end
-
-  def group_form
-    GroupForm.find_by_form_id(id)
   end
 
   def steps

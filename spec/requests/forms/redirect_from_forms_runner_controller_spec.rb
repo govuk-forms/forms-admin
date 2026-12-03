@@ -17,7 +17,7 @@ RSpec.describe Forms::RedirectFromFormsRunnerController, type: :request do
       let(:other_group) { create(:group) }
 
       before do
-        other_group.group_forms.create!(form_id: form.id)
+        form.update!(group: other_group)
         get edit_question_by_external_id_path(form_id: form.id, page_external_id: form.pages.first.external_id)
       end
 
@@ -35,7 +35,7 @@ RSpec.describe Forms::RedirectFromFormsRunnerController, type: :request do
       let(:external_id) { page.external_id }
 
       before do
-        group.group_forms.create!(form_id: form.id)
+        form.update!(group:)
         get edit_question_by_external_id_path(form_id: form.id, page_external_id: external_id)
       end
 
@@ -72,7 +72,7 @@ RSpec.describe Forms::RedirectFromFormsRunnerController, type: :request do
     let(:external_id) { page.external_id }
 
     before do
-      group.group_forms.create!(form_id: form.id)
+      form.update!(group:)
       get show_routes_by_external_id_path(form_id: form.id, page_external_id: external_id)
     end
 
