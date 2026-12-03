@@ -1,7 +1,13 @@
 FactoryBot.define do
   factory :route_input, class: "Forms::RouteInput" do
     transient do
-      page { association :page }
+      page do
+        association :page, :with_selection_settings,
+                    selection_options: [
+                      { name: "Yes", value: "Yes" },
+                      { name: "No", value: "No" },
+                    ]
+      end
       goto_page { association :page }
     end
 

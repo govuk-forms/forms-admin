@@ -163,9 +163,149 @@ RSpec.describe Forms::RouteInput, type: :model do
     end
   end
 
+  describe "#answer_value_is_in_options" do
+    let(:page) do
+      create(
+        :page,
+        :with_selection_settings,
+        position: 1,
+        selection_options: [{ name: "Yes", value: "Yes" }, { name: "No", value: "No" }],
+      )
+    end
+
+    context "when answer_value is in answer_options" do
+      it "is valid" do
+        route_input.page = page
+        route_input.answer_value = "Yes"
+        expect(route_input).to be_valid
+      end
+    end
+
+    context "when answer_value is not in answer_options" do
+      it "adds an inclusion error" do
+        route_input.page = page
+        route_input.answer_value = "Maybe"
+        expect(route_input).to be_invalid
+        expect(route_input.errors[:answer_value]).to include(
+          I18n.t("activemodel.errors.models.forms/route_input.attributes.answer_value.inclusion"),
+        )
+      end
+    end
+
+    context "when answer_value is blank" do
+      it "does not add an inclusion error" do
+        route_input.page = page
+        route_input.answer_value = nil
+        route_input.valid?
+        expect(route_input.errors.where(:answer_value, :inclusion)).to be_empty
+      end
+    end
+
+    context "when page is nil" do
+      it "does not add an inclusion error" do
+        route_input.page = nil
+        route_input.goto_page = nil
+        route_input.answer_value = "Some value"
+        route_input.valid?
+        expect(route_input.errors.where(:answer_value, :inclusion)).to be_empty
+      end
+    end
+
+    context "when page is optional and answer_value is none_of_the_above" do
+      let(:page) do
+        create(
+          :page,
+          :with_selection_settings,
+          position: 1,
+          selection_options: [{ name: "Yes", value: "Yes" }, { name: "No", value: "No" }],
+          is_optional: true,
+        )
+      end
+
+      it "is valid" do
+        route_input.page = page
+        route_input.answer_value = Condition::NONE_OF_THE_ABOVE
+        expect(route_input).to be_valid
+      end
+    end
+
+    context "when the route has a persisted condition with unchanged answer_value" do
+      let(:test_page) do
+        create(
+          :page,
+          :with_selection_settings,
+          position: 1,
+          selection_options: [{ name: "Yes", value: "Yes" }, { name: "No", value: "No" }],
+        )
+      end
+
+      let(:test_goto_page) { create(:page, position: 2) }
+
+      let(:persisted_condition) do
+        create(:condition, routing_page: test_page, check_page: test_page, answer_value: "Yes", goto_page_id: test_goto_page.id)
+      end
+
+      let(:test_route_input) do
+        described_class.new(
+          id: persisted_condition.id,
+          page_id: test_page.id,
+          goto: "page_#{test_goto_page.id}",
+          answer_value: "Yes",
+          page: test_page,
+          goto_page: test_goto_page,
+        )
+      end
+
+      it "skips the inclusion validation and is valid" do
+        expect(test_route_input).to be_valid
+        expect(test_route_input.errors.where(:answer_value, :inclusion)).to be_empty
+      end
+    end
+
+    context "when the route has a persisted condition with changed answer_value" do
+      let(:test_page) do
+        create(
+          :page,
+          :with_selection_settings,
+          position: 1,
+          selection_options: [{ name: "Yes", value: "Yes" }, { name: "No", value: "No" }],
+        )
+      end
+
+      let(:test_goto_page) { create(:page, position: 2) }
+
+      let(:persisted_condition) do
+        create(:condition, routing_page: test_page, check_page: test_page, answer_value: "Yes", goto_page_id: test_goto_page.id)
+      end
+
+      let(:test_route_input) do
+        described_class.new(
+          id: persisted_condition.id,
+          page_id: test_page.id,
+          goto: "page_#{test_goto_page.id}",
+          answer_value: "No",
+          page: test_page,
+          goto_page: test_goto_page,
+        )
+      end
+
+      it "validates the new answer_value and is valid if it's available" do
+        # "No" is available because there's only a route for "Yes"
+        expect(test_route_input).to be_valid
+      end
+    end
+  end
+
   describe "#route_is_not_backwards" do
     context "when the route is not backwards" do
-      let(:page) { build_stubbed(:page, position: 1) }
+      let(:page) do
+        build_stubbed(
+          :page,
+          :with_selection_settings,
+          position: 1,
+          selection_options: [{ name: "Yes", value: "Yes" }, { name: "No", value: "No" }],
+        )
+      end
       let(:goto_page) { build_stubbed(:page, position: 2) }
 
       it "does not add an error" do
@@ -269,60 +409,238 @@ RSpec.describe Forms::RouteInput, type: :model do
   end
 
   describe "validations" do
-    context "when validate_presence is true" do
-      before do
-        route_input.validate_presence = true
-      end
+    describe "presence validations" do
+      context "when validate_presence is true" do
+        before do
+          route_input.validate_presence = true
+        end
 
-      context "when answer_value is blank" do
-        it "is invalid" do
-          route_input.answer_value = nil
-          expect(route_input).to be_invalid
-          expect(route_input.errors[:answer_value]).to include(I18n.t("activemodel.errors.models.forms/route_input.attributes.answer_value.blank"))
+        context "when answer_value is blank" do
+          it "is invalid" do
+            route_input.answer_value = nil
+            expect(route_input).to be_invalid
+            expect(route_input.errors[:answer_value]).to include(I18n.t("activemodel.errors.models.forms/route_input.attributes.answer_value.blank"))
+          end
+        end
+
+        context "when goto is blank" do
+          it "is invalid" do
+            route_input.goto = nil
+            expect(route_input).to be_invalid
+            expect(route_input.errors[:goto]).to include(I18n.t("activemodel.errors.models.forms/route_input.attributes.goto.blank"))
+          end
+        end
+
+        context "when answer_value and goto are present" do
+          it "is valid" do
+            route_input.answer_value = "Yes"
+            route_input.goto = "page_#{goto_page.id}"
+            expect(route_input).to be_valid
+          end
         end
       end
 
-      context "when goto is blank" do
-        it "is invalid" do
-          route_input.goto = nil
-          expect(route_input).to be_invalid
-          expect(route_input.errors[:goto]).to include(I18n.t("activemodel.errors.models.forms/route_input.attributes.goto.blank"))
+      context "when validate_presence is false" do
+        before do
+          route_input.validate_presence = false
         end
-      end
 
-      context "when answer_value and goto are present" do
-        it "is valid" do
-          route_input.answer_value = "Some value"
-          route_input.goto = "page_#{goto_page.id}"
-          expect(route_input).to be_valid
+        context "when answer_value is blank" do
+          it "is valid" do
+            route_input.answer_value = nil
+            expect(route_input).to be_valid
+          end
+        end
+
+        context "when goto_page is blank" do
+          it "is valid" do
+            route_input.goto = nil
+            expect(route_input).to be_valid
+          end
+        end
+
+        context "when answer_value and goto_page are present" do
+          it "is valid" do
+            route_input.answer_value = "Yes"
+            route_input.goto = "page_#{goto_page.id}"
+            expect(route_input).to be_valid
+          end
         end
       end
     end
 
-    context "when validate_presence is false" do
-      before do
-        route_input.validate_presence = false
-      end
+    describe "inclusion validations" do
+      describe "#answer_value" do
+        let(:page) do
+          create(
+            :page,
+            :with_selection_settings,
+            position: 1,
+            selection_options: [{ name: "Yes", value: "Yes" }, { name: "No", value: "No" }],
+          )
+        end
 
-      context "when answer_value is blank" do
-        it "is valid" do
-          route_input.answer_value = nil
-          expect(route_input).to be_valid
+        context "when answer_value is in answer_options" do
+          it "is valid" do
+            route_input.page = page
+            route_input.answer_value = "Yes"
+            expect(route_input).to be_valid
+          end
+        end
+
+        context "when answer_value is not in answer_options" do
+          it "adds an inclusion error" do
+            route_input.page = page
+            route_input.answer_value = "Maybe"
+            expect(route_input).to be_invalid
+            expect(route_input.errors[:answer_value]).to include(
+              I18n.t("activemodel.errors.models.forms/route_input.attributes.answer_value.inclusion"),
+            )
+          end
+        end
+
+        context "when answer_value is blank" do
+          it "does not add an inclusion error" do
+            route_input.page = page
+            route_input.answer_value = nil
+            route_input.valid?
+            expect(route_input.errors.where(:answer_value, :inclusion)).to be_empty
+          end
+        end
+
+        context "when page is nil" do
+          it "does not add an inclusion error" do
+            route_input.page = nil
+            route_input.goto_page = nil
+            route_input.answer_value = "Some value"
+            route_input.valid?
+            expect(route_input.errors.where(:answer_value, :inclusion)).to be_empty
+          end
+        end
+
+        context "when page is optional and answer_value is none_of_the_above" do
+          let(:page) do
+            create(
+              :page,
+              :with_selection_settings,
+              position: 1,
+              selection_options: [{ name: "Yes", value: "Yes" }, { name: "No", value: "No" }],
+              is_optional: true,
+            )
+          end
+
+          it "is valid" do
+            route_input.page = page
+            route_input.answer_value = Condition::NONE_OF_THE_ABOVE
+            expect(route_input).to be_valid
+          end
+        end
+
+        context "when the route has a persisted condition with unchanged answer_value" do
+          let(:test_page) do
+            create(
+              :page,
+              :with_selection_settings,
+              position: 1,
+              selection_options: [{ name: "Yes", value: "Yes" }, { name: "No", value: "No" }],
+            )
+          end
+
+          let(:test_goto_page) { create(:page, position: 2) }
+
+          let(:persisted_condition) do
+            create(:condition, routing_page: test_page, check_page: test_page, answer_value: "Yes", goto_page_id: test_goto_page.id)
+          end
+
+          let(:test_route_input) do
+            described_class.new(
+              id: persisted_condition.id,
+              page_id: test_page.id,
+              goto: "page_#{test_goto_page.id}",
+              answer_value: "Yes",
+              page: test_page,
+              goto_page: test_goto_page,
+            )
+          end
+
+          it "skips the inclusion validation and is valid" do
+            expect(test_route_input).to be_valid
+            expect(test_route_input.errors.where(:answer_value, :inclusion)).to be_empty
+          end
+        end
+
+        context "when the route has a persisted condition with changed answer_value" do
+          let(:test_page) do
+            create(
+              :page,
+              :with_selection_settings,
+              position: 1,
+              selection_options: [{ name: "Yes", value: "Yes" }, { name: "No", value: "No" }],
+            )
+          end
+
+          let(:test_goto_page) { create(:page, position: 2) }
+
+          let(:persisted_condition) do
+            create(:condition, routing_page: test_page, check_page: test_page, answer_value: "Yes", goto_page_id: test_goto_page.id)
+          end
+
+          let(:test_route_input) do
+            described_class.new(
+              id: persisted_condition.id,
+              page_id: test_page.id,
+              goto: "page_#{test_goto_page.id}",
+              answer_value: "No",
+              page: test_page,
+              goto_page: test_goto_page,
+            )
+          end
+
+          it "validates the new answer_value and is valid if it's available" do
+            # "No" is available because there's only a route for "Yes"
+            expect(test_route_input).to be_valid
+          end
         end
       end
 
-      context "when goto_page is blank" do
-        it "is valid" do
-          route_input.goto = nil
-          expect(route_input).to be_valid
-        end
-      end
+      describe "#goto" do
+        let(:valid_goto_value) { GotoValue::Page.new(goto_page.id) }
+        let(:goto_options) { [["Question 2", valid_goto_value], ["Check your answers", GotoValue::EndOfFormValue.new]] }
 
-      context "when answer_value and goto_page are present" do
-        it "is valid" do
-          route_input.answer_value = "Some value"
-          route_input.goto = "page_#{goto_page.id}"
-          expect(route_input).to be_valid
+        before { route_input.goto_options = goto_options }
+
+        context "when goto is included in goto_options" do
+          it "is valid" do
+            route_input.goto = valid_goto_value
+            expect(route_input).to be_valid
+          end
+        end
+
+        context "when goto is not included in goto_options" do
+          it "adds a not_in_options error" do
+            route_input.goto = GotoValue::Page.new(99_999)
+            expect(route_input).to be_invalid
+            expect(route_input.errors[:goto]).to include(
+              I18n.t("activemodel.errors.models.forms/route_input.attributes.goto.inclusion"),
+            )
+          end
+        end
+
+        context "when goto is blank" do
+          it "does not add a not_in_options error" do
+            route_input.goto = nil
+            route_input.valid?
+            expect(route_input.errors.where(:goto, :inclusion)).to be_empty
+          end
+        end
+
+        context "when goto_options is nil" do
+          it "does not add a not_in_options error" do
+            route_input.goto_options = nil
+            route_input.goto = GotoValue::Page.new(99_999)
+            route_input.valid?
+            expect(route_input.errors.where(:goto, :inclusion)).to be_empty
+          end
         end
       end
     end

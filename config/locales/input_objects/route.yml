@@ -7,8 +7,10 @@ en:
           attributes:
             answer_value:
               blank: Select an option to start your route
+              inclusion: Select an option to start your route
             goto:
               blank: Select a question or page for your route to go to
+              inclusion: Select a question or page for your route to go to
   helpers:
     label:
       forms_route_input:
