@@ -36,6 +36,7 @@ RSpec.describe FormDocument::Content, type: :model do
 
   it "has all form attributes the original form has" do
     excluded_attributes = %w[id
+                             group_id
                              state
                              external_id
                              pages
