@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -243,13 +243,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_100000) do
     t.index ["name", "organisation_id"], name: "index_groups_on_name_and_organisation_id", unique: true
     t.index ["organisation_id"], name: "index_groups_on_organisation_id"
     t.index ["upgrade_requester_id"], name: "index_groups_on_upgrade_requester_id"
-  end
-
-  create_table "groups_form_ids", id: false, force: :cascade do |t|
-    t.bigint "form_id", null: false
-    t.bigint "group_id", null: false
-    t.index ["form_id"], name: "index_groups_form_ids_on_form_id", unique: true
-    t.index ["group_id"], name: "index_groups_form_ids_on_group_id"
   end
 
   create_table "memberships", force: :cascade do |t|
