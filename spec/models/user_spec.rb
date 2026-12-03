@@ -1,7 +1,7 @@
 require "rails_helper"
 
 describe User, type: :model do
-  subject(:user) { described_class.new }
+  subject(:user) { build :user }
 
   let(:organisation) { create :organisation }
 
@@ -18,14 +18,6 @@ describe User, type: :model do
       end
     end
 
-    describe "organisation_id" do
-      it "is allowed to be nil" do
-        user.organisation_id = nil
-
-        expect(user).to be_valid
-      end
-    end
-
     describe "email" do
       it "does not allow users to be created with the same email with different case" do
         create(:user, email: "foo.bar@email.gov.uk")
@@ -36,26 +28,10 @@ describe User, type: :model do
       end
     end
 
-    context "when updating organisation" do
-      let(:user) { create :user, :with_no_org }
-
-      it "is valid to leave organisation unset" do
-        user.organisation_id = nil
-        expect(user).to be_valid
-      end
-
-      it "is not valid to unset organisation if it is already set" do
-        user.organisation = create(:organisation, slug: "test-org")
-        user.save!
-
-        user.organisation_id = nil
-        expect(user).to be_invalid
-      end
-
-      it "is not valid to leave organisation unset if changing role to organisation admin" do
-        user.role = :organisation_admin
-        expect(user).to be_invalid
-      end
+    it "is not valid without an organisation" do
+      user = build :user, organisation: nil
+      expect(user).to be_invalid
+      expect(user.errors[:organisation_id]).to include "Select the user’s organisation"
     end
 
     context "when reassigning to a new, unsaved organisation" do
@@ -68,32 +44,10 @@ describe User, type: :model do
       end
     end
 
-    context "when updating name" do
-      let(:user) { create :user, :with_no_name }
-
-      it "is valid to leave name unset" do
-        user.name = nil
-        expect(user).to be_valid
-      end
-
-      context "when user somehow has no name" do
-        let(:user) do
-          user = build(:user, :with_no_name)
-          user.save!(validate: false)
-          user
-        end
-
-        it "is valid to leave name unset" do
-          user.name = nil
-          expect(user).to be_valid
-        end
-      end
-
-      it "is not valid to unset name if it is already set" do
-        user.update!(name: "Test User")
-        user.name = nil
-        expect(user).to be_invalid
-      end
+    it "is not valid without a name" do
+      user = build :user, name: nil
+      expect(user).to be_invalid
+      expect(user.errors[:name]).to include "Enter the user’s name"
     end
 
     context "when the user belongs to an organisation that doesn't have a signed mou" do
@@ -158,7 +112,6 @@ describe User, type: :model do
       let!(:super_admin_user) { create(:user, name: "Yvette Test", organisation:, role: "super_admin") }
       let!(:without_access_user) { create(:user, name: "Amy Test", organisation:, has_access: false, role: "standard") }
       let!(:user_with_first_org_alphabetically) { create(:user, name: "Tim Test", organisation: other_org, role: "standard") }
-      let!(:user_with_no_org) { create(:user, organisation: nil, name: "Annie Test") }
 
       before do
         create(:mou_signature, organisation:, user: first_user_alphabetically)
@@ -168,7 +121,6 @@ describe User, type: :model do
 
       it "returns users ordered by org name, access, role then name" do
         expect(described_class.for_users_list).to eq [
-          user_with_no_org,
           user_with_first_org_alphabetically,
           super_admin_user,
           org_admin_user,
@@ -286,17 +238,20 @@ describe User, type: :model do
       expect(user.reload.uid).to eq "111111"
     end
 
-    it "creates a user if one does not already exist" do
-      allow(described_class).to receive(:create!)
+    it "does not create a user if one does not already exist" do
+      expect {
+        described_class.find_for_auth(
+          provider: "test",
+          uid: "9999",
+          email: "fake@example.com",
+          name: "Fake Name",
+        )
+      }.not_to change(described_class, :count)
+    end
 
-      described_class.find_for_auth(
-        provider: "test",
-        uid: "9999",
-        email: "fake@example.com",
-        name: "Fake Name",
-      )
-
-      expect(described_class).to have_received(:create!)
+    it "returns nil if a user does not already exist" do
+      expect(described_class.find_for_auth(provider: "test", uid: "9999", email: "fake@example.com"))
+        .to be_nil
     end
 
     it "updates any user attributes that have changed" do
@@ -331,31 +286,6 @@ describe User, type: :model do
   it "defaults to the standard role" do
     user = described_class.new
     expect(user.role).to eq("standard")
-  end
-
-  describe "#given_organisation?" do
-    it "returns true when organisation_id is set" do
-      user = create(:user, :with_no_org)
-      user.update!(organisation: build(:organisation))
-      expect(user).to be_given_organisation
-    end
-
-    it "returns false when organisation_id is not set" do
-      user = create(:user, :with_no_org)
-      expect(user).not_to be_given_organisation
-    end
-
-    it "returns false when organisation_id is set to nil" do
-      user = create(:user, :with_no_org)
-      user.update!(organisation: nil)
-      expect(user).not_to be_given_organisation
-    end
-
-    it "returns false when user had an organisation" do
-      user = create(:user)
-      user.update!(organisation: create(:organisation))
-      expect(user).not_to be_given_organisation
-    end
   end
 
   describe "#can_administer_org?" do
@@ -421,7 +351,7 @@ describe User, type: :model do
       end
 
       it "creates a version when organisation_id is changed" do
-        user = create :user, :with_no_org
+        user = create :user
         expect {
           org = create :organisation
           user.update!(organisation: org)
@@ -502,14 +432,6 @@ describe User, type: :model do
 
     context "when current org does not have a signed mou" do
       let(:organisation) { create(:organisation) }
-
-      it "returns false" do
-        expect(user.current_org_has_mou?).to be(false)
-      end
-    end
-
-    context "when the user does not have an organisation" do
-      let(:organisation) { nil }
 
       it "returns false" do
         expect(user.current_org_has_mou?).to be(false)

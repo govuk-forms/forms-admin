@@ -17,24 +17,12 @@ RSpec.describe ActAsUserBannerComponent::View, type: :component do
     end
   end
 
-  context "when the acting as user does not have a name set" do
-    let(:acting_as_user) { create :user, :with_no_name, id: 1000 }
-
-    it "renders the user ID" do
-      expect(page).to have_text 1000
-    end
-
-    context "when the acting as user does not have a organisation set" do
-      let(:acting_as_user) { create :user, :with_no_org, id: 1000 }
-
-      it "renders that the user has no organisation set" do
-        expect(page).to have_text "with no organisation set"
-      end
-    end
-  end
-
   it "renders the user name" do
     expect(page).to have_text "Stacey Fakename"
+  end
+
+  it "renders the user's organisation" do
+    expect(page).to have_text "from #{acting_as_user.organisation.name}"
   end
 
   context "when the user is an organisation admin" do

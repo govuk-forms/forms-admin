@@ -28,9 +28,9 @@ module Users
 
     def user_row(user)
       [
-        user.name || I18n.t("users.index.name_blank"),
+        user.name,
         user.email,
-        user.organisation&.name || I18n.t("users.index.organisation_blank"),
+        user.organisation.name,
         user.organisation_id,
         I18n.t("users.roles.#{user.role}.name"),
         I18n.t("users.has_access.#{user.has_access}.name"),

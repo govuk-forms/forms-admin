@@ -11,6 +11,11 @@ class User < ApplicationRecord
     "hse.gov.uk",
   ].freeze
 
+  # When the user authenticated for their current session. This isn't persisted; it's
+  # set when Warden serialises the user into or from the session (see
+  # config/initializers/authentication.rb).
+  attr_accessor :authenticated_at
+
   belongs_to :organisation, optional: true
 
   has_many :memberships, dependent: :destroy
@@ -68,9 +73,11 @@ class User < ApplicationRecord
     end
   }
 
-  validates :name, presence: true, if: :requires_name?
+  validates :name, presence: true
   validates :role, presence: true
-  validates :organisation_id, presence: true, if: :requires_organisation?
+  # Assigning an unsaved organisation leaves organisation_id nil until the
+  # user is saved, so only check organisation_id when there's no organisation
+  validates :organisation_id, presence: true, if: -> { organisation.blank? }
   validates :has_access, inclusion: [true, false]
   validates :role, exclusion: %w[organisation_admin], unless: :current_org_has_mou?
   validates :email, uniqueness: { case_sensitive: false }
@@ -83,25 +90,18 @@ class User < ApplicationRecord
     user = where(provider: attributes[:provider], uid: attributes[:uid]).first ||
       where("lower(email) = ?", attributes[:email].downcase).first
 
-    if user
-      user.assign_attributes(attributes)
+    return nil if user.blank?
 
-      if user.has_changes_to_save?
-        Rails.logger.info("User attributes updated upon authorisation", {
-          user_changes: user.changes_to_save,
-        })
-      end
+    user.assign_attributes(attributes)
 
-      user.save!
-      user
-    else
-      # Create a new user.
-      create!(attributes)
+    if user.has_changes_to_save?
+      Rails.logger.info("User attributes updated upon authorisation", {
+        user_changes: user.changes_to_save,
+      })
     end
-  end
 
-  def given_organisation?
-    organisation_id.present? && organisation_id_previously_changed?(from: nil)
+    user.save!
+    user
   end
 
   def has_signed_current_organisation_mou?
@@ -149,15 +149,5 @@ class User < ApplicationRecord
 
   def email_domain
     email.split("@").last.downcase.strip
-  end
-
-private
-
-  def requires_name?
-    name_was.present?
-  end
-
-  def requires_organisation?
-    organisation.blank? && (organisation_id_was.present? || role_changed?(to: :organisation_admin))
   end
 end
