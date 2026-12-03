@@ -246,13 +246,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_125029) do
     t.index ["upgrade_requester_id"], name: "index_groups_on_upgrade_requester_id"
   end
 
-  create_table "groups_form_ids", id: false, force: :cascade do |t|
-    t.bigint "form_id", null: false
-    t.bigint "group_id", null: false
-    t.index ["form_id"], name: "index_groups_form_ids_on_form_id", unique: true
-    t.index ["group_id"], name: "index_groups_form_ids_on_group_id"
-  end
-
   create_table "memberships", force: :cascade do |t|
     t.bigint "added_by_id", null: false, comment: "The user who created the membership"
     t.datetime "created_at", null: false
