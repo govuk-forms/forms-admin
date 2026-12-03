@@ -55,9 +55,11 @@ jobs:
         run: bin/rails db:migrate
       - name: Set up database schema
         run: bin/rails db:schema:load
+      - name: Set up parallel test databases
+        run: bin/rails db:parallel:create db:parallel:prepare
       # Add or replace test runners here
       - name: Run Ruby tests
-        run: bundle exec rspec
+        run: bundle exec prspec spec
       - name: Run JS tests
         run: npm test
       # Add or replace any other lints here
