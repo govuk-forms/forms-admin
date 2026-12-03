@@ -7,6 +7,9 @@ on:
       - '.github/workflows/*.yml'
       - '.github/workflows/*.yaml'
       - '.github/workflows/actions.lock'
+  schedule:
+    # Catches a locked tag re-pointed upstream, which no change here would trigger
+    - cron: "0 7 * * 1"
 
 permissions: {}
 
