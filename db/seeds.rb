@@ -330,6 +330,8 @@ if (HostingEnvironment.local_development? || HostingEnvironment.review?) && User
     what_happens_next_markdown: "Test",
     what_happens_next_markdown_cy: "Prawf",
     share_preview_completed: true,
+    save_and_return: "enabled",
+    send_copy_of_answers: "enabled",
     available_languages: %w[en cy],
     welsh_completed: true,
     delivery_configurations: [
