@@ -461,7 +461,7 @@ if (HostingEnvironment.local_development? || HostingEnvironment.review?) && User
   none_of_the_above_form.make_live!
 
   welsh_form = Form.create!(
-    name: "A Welsh form",
+    name: "Welsh form",
     name_cy: "Ffurflen Gymraeg",
     pages: [
       Page.create(
