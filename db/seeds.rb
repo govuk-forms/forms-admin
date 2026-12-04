@@ -219,10 +219,12 @@ if (HostingEnvironment.local_development? || HostingEnvironment.review?) && User
 
   all_question_types_form = Form.create!(
     name: "All question types form",
+    name_cy: "Ffurflen ar gyfer pob math o gwestiwn",
     creator_id: craig.id,
     pages: [
       Page.create(
         question_text: "Single line of text",
+        question_text_cy: "Un llinell o destun",
         answer_type: "text",
         answer_settings: {
           input_type: "single_line",
@@ -230,10 +232,12 @@ if (HostingEnvironment.local_development? || HostingEnvironment.review?) && User
       ),
       Page.create(
         question_text: "Number",
+        question_text_cy: "Rhif",
         answer_type: "number",
       ),
       Page.create(
         question_text: "Address",
+        question_text_cy: "Cyfeiriad",
         answer_type: "address",
         answer_settings: {
           input_type: {
@@ -244,16 +248,19 @@ if (HostingEnvironment.local_development? || HostingEnvironment.review?) && User
       ),
       Page.create(
         question_text: "Company or organisation’s name",
+        question_text_cy: "Enw’r cwmni neu’r sefydliad",
         answer_type: "organisation_name",
         is_optional: false,
         is_repeatable: true,
       ),
       Page.create(
         question_text: "Email address",
+        question_text_cy: "E-bost",
         answer_type: "email",
       ),
       Page.create(
         question_text: "Date",
+        question_text_cy: "Dyddiad",
         answer_type: "date",
         answer_settings: {
           input_type: "other_date",
@@ -261,14 +268,17 @@ if (HostingEnvironment.local_development? || HostingEnvironment.review?) && User
       ),
       Page.create(
         question_text: "National Insurance number",
+        question_text_cy: "Rhif Yswiriant Gwladol",
         answer_type: "national_insurance_number",
       ),
       Page.create(
         question_text: "Phone number",
+        question_text_cy: "Rhif ffôn",
         answer_type: "phone_number",
       ),
       Page.create(
         question_text: "Selection from a list of options",
+        question_text_cy: "Dewis o restr o opsiynau",
         answer_type: "selection",
         answer_settings: {
           "only_one_option": "false",
@@ -278,10 +288,19 @@ if (HostingEnvironment.local_development? || HostingEnvironment.review?) && User
             { "name": "Option 3", value: "Option 3" },
           ],
         },
+        answer_settings_cy: {
+          "only_one_option": "false",
+          "selection_options": [
+            { "name": "Opsiwn 1", value: "Option 1" },
+            { "name": "Opsiwn 2", value: "Option 2" },
+            { "name": "Opsiwn 3", value: "Option 3" },
+          ],
+        },
         is_optional: true, # Include an option for 'None of the above'
       ),
       Page.create(
         question_text: "More than a single line of text",
+        question_text_cy: "Mwy nag un llinell o destun",
         answer_type: "text",
         answer_settings: {
           input_type: "long_text",
@@ -290,20 +309,29 @@ if (HostingEnvironment.local_development? || HostingEnvironment.review?) && User
       ),
       Page.create(
         question_text: "File upload",
+        question_text_cy: "Uwchlwytho ffeil",
         guidance_markdown: "This is an example of a file upload question, and an example of a question with guidance text.\r\n\r\n## Guidance text\r\n\r\nGuidance text allows limited text formatting including:\r\n\r\n* Ordered lists\r\n* Unordered lists\r\n* [Links](#)\r\n\r\n### Markdown formatting\r\n\r\nGuidance text is formatted using Markdown syntax, however not all Markdown styles are allowed; for instance trying to use bold or italic text will result in a validation error.",
+        guidance_markdown_cy: "Dyma enghraifft o gwestiwn sy'n gofyn am uwchlwytho ffeil, ac enghraifft o gwestiwn sy'n cynnwys testun canllaw.\r\n\r\n## Testun canllaw\r\n\r\nMae testun canllaw yn caniatáu fformatio testun cyfyngedig, gan gynnwys:\r\n\r\n* Rhestrau wedi'u rhifo\r\n* Rhestrau heb eu rhifo\r\n* [Dolenni](#)\r\n\r\n### Fformatio Markdown\r\n\r\nCaiff testun canllaw ei fformatio gan ddefnyddio cystrawen Markdown; fodd bynnag, ni chaniateir pob arddull Markdown. Er enghraifft, bydd ceisio defnyddio testun trwm neu italig yn arwain at wall dilysu.",
         answer_type: "file",
         is_optional: true,
       ),
     ],
     question_section_completed: true,
     declaration_markdown: "",
+    declaration_markdown_cy: "",
     declaration_section_completed: true,
     privacy_policy_url: "https://www.gov.uk/help/privacy-notice",
+    privacy_policy_url_cy: "https://www.gov.uk/help/welsh-privacy-notice",
     submission_email:,
     support_email: "your.email+fakedata84701@gmail.com.gov.uk",
+    support_email_cy: "welsh-your.email+fakedata84701@gmail.com.gov.uk",
     support_phone: "08000800",
+    support_phone_cy: "0800 WELSH",
     what_happens_next_markdown: "Test",
+    what_happens_next_markdown_cy: "Prawf",
     share_preview_completed: true,
+    available_languages: %w[en cy],
+    welsh_completed: true,
     delivery_configurations: [
       DeliveryConfiguration.create(
         delivery_method: :email,
