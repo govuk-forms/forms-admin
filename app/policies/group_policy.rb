@@ -8,6 +8,8 @@ class GroupPolicy < ApplicationPolicy
     organisation_admin_or_super_admin? || user.groups.include?(record)
   end
 
+  alias_method :create_form?, :show?
+
   def edit?
     organisation_admin_or_super_admin? || group_admin?
   end

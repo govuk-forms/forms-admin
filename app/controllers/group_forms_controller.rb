@@ -4,14 +4,14 @@ class GroupFormsController < WebController
 
   # GET /groups/:group_id/forms/new
   def new
-    authorize Form.new(group: @group), policy_class: GroupFormPolicy
+    authorize @group, :create_form?
 
     @name_input = Forms::NameInput.new
   end
 
   # POST /groups/:group_id/forms
   def create
-    authorize Form.new(group: @group), policy_class: GroupFormPolicy
+    authorize @group, :create_form?
 
     @name_input = Forms::NameInput.new(name_input_params)
 

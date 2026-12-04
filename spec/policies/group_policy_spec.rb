@@ -82,7 +82,7 @@ RSpec.describe GroupPolicy do
       end
 
       it "permits group creation, viewing, and editing" do
-        expect(policy).to permit_only_actions(%i[show new create])
+        expect(policy).to permit_only_actions(%i[show new create create_form])
       end
     end
 
