@@ -864,6 +864,9 @@ DEPENDENCIES
   warden
   webmock
 
+OVERRIDES
+  "excon", version: "< 2"
+
 CHECKSUMS
   MailchimpMarketing (3.0.80) sha256=782e60d3ef88c8d8969de7f1f6614c47445134af37b94e2fbd4e3794f94f6624
   aasm (6.0.0) sha256=c96ce60ea9574eb194e33f29d801be430b8cade2f31c8a5d137a9870ee39d404

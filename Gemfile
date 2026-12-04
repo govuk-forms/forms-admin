@@ -79,6 +79,8 @@ gem "aws-sdk-s3", "~> 1.245", require: false
 
 # For Mailchimp audience integration
 gem "MailchimpMarketing", "~> 3.0"
+# MailchimpMarketing asks for excon < 1, but works fine with later versions
+override "excon", version: "< 2"
 
 # For generating CSV reports
 gem "csv"
