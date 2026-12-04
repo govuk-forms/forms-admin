@@ -9,7 +9,7 @@ RSpec.describe "Questions are moved or deleted such that a route becomes a defau
 
   before do
     group.update! multiple_branches_enabled: true
-    GroupForm.create! group:, form_id: form.id
+    form.update!(group:)
     create :membership, group:, user:, added_by: user
 
     login_as user

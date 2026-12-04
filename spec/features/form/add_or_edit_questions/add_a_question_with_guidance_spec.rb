@@ -5,7 +5,7 @@ feature "Add a question with guidance", type: :feature do
   let(:form) { create :form }
 
   before do
-    GroupForm.create!(group:, form_id: form.id)
+    form.update!(group:)
     create(:membership, group:, user: standard_user, added_by: standard_user)
 
     login_as standard_user

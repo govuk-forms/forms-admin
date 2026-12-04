@@ -8,7 +8,7 @@ RSpec.describe Forms::ChangeNameController, type: :request do
 
   before do
     Membership.create!(group_id: group.id, user:, added_by: user)
-    GroupForm.create!(form:, group_id: group.id)
+    form.update!(group:)
     login_as user
   end
 

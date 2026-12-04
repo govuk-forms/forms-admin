@@ -1,10 +1,10 @@
 require "rails_helper"
 
 describe GroupFormPolicy do
-  subject(:policy) { described_class.new(user, group_form) }
+  subject(:policy) { described_class.new(user, form) }
 
   let(:group) { build :group, id: 1 }
-  let(:group_form) { GroupForm.new(group:) }
+  let(:form) { Form.new(group:) }
 
   context "when user can access group" do
     let(:user) { build :user, groups: [group] }

@@ -11,6 +11,7 @@ class Form < ApplicationRecord
   has_one :draft_welsh_form_document, -> { where tag: "draft", language: :cy }, class_name: "FormDocument"
   has_one :draft_form_document, -> { where tag: "draft", language: :en }, class_name: "FormDocument"
 
+  belongs_to :group, optional: true
   belongs_to :latest_form_document, class_name: "FormDocument", optional: true
   has_one :latest_welsh_form_document,
           -> { where(language: "cy").where.not(version: nil).order(version: :desc) },
@@ -169,10 +170,6 @@ class Form < ApplicationRecord
   delegate :all_incomplete_tasks, to: :task_status_service
 
   delegate :all_task_statuses, to: :task_status_service
-
-  def group
-    group_form&.group
-  end
 
   def qualifying_route_pages
     max_routes_per_page = 2

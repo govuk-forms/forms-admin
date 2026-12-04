@@ -1,7 +1,7 @@
 require "rails_helper"
 
 describe "pages/type_of_answer.html.erb", type: :view do
-  let(:form) { create :form, :with_group, pages: [page] }
+  let(:form) { create :form, pages: [page] }
   let(:type_of_answer_input) { build :type_of_answer_input }
   let(:page) { build(:page, position: question_number) }
   let(:question_number) { 1 }

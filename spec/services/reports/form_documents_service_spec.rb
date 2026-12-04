@@ -55,13 +55,13 @@ RSpec.describe Reports::FormDocumentsService do
     let(:internal_group) { create :group, organisation: internal_organisation }
 
     before do
-      group.group_forms.create!(form: form_with_no_routes)
-      group.group_forms.create!(form: draft_form)
-      group.group_forms.create!(form: archived_form)
-      group.group_forms.create!(form: live_with_draft_form)
-      group.group_forms.create!(form: archived_with_draft_form)
-      internal_group.group_forms.create!(form: draft_internal_organisation_form)
-      internal_group.group_forms.create!(form: live_internal_organisation_form)
+      form_with_no_routes.update!(group:)
+      draft_form.update!(group:)
+      archived_form.update!(group:)
+      live_with_draft_form.update!(group:)
+      archived_with_draft_form.update!(group:)
+      draft_internal_organisation_form.update!(group: internal_group)
+      live_internal_organisation_form.update!(group: internal_group)
     end
 
     context "when the tag is draft" do
@@ -94,7 +94,7 @@ RSpec.describe Reports::FormDocumentsService do
       end
 
       context "when there is a welsh translation" do
-        let!(:live_with_draft_form_and_welsh) { create(:form, :live_with_draft, :with_welsh_translation, :with_group, group:) }
+        let!(:live_with_draft_form_and_welsh) { create(:form, :live_with_draft, :with_welsh_translation, group:) }
 
         it "does not include the welsh translation form document" do
           form_documents = described_class.form_documents(tag:)

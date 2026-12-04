@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe "Create a form", type: :feature do
-  let(:form) { create :form, name: "Test form", created_at: Faker::Time.backward }
+  let(:form) { create :form, name: "Test form", created_at: Faker::Time.backward, group: }
   let(:unwanted_form) { create :form, name: "Test form", created_at: form.created_at + 0.1 }
 
   let(:group) do

@@ -53,7 +53,7 @@ RSpec.describe Forms::WelshTranslationInput, type: :model do
       payment_url: "https://www.gov.uk/english-payment",
       payment_url_cy: "https://www.gov.uk/payments/your-welsh-payment-link",
     }
-    build(:form, :with_group, default_attributes.merge(attributes))
+    build(:form, default_attributes.merge(attributes))
   end
 
   def build_empty_welsh_form

@@ -26,7 +26,7 @@ describe "pages/edit.html.erb" do
       allow(view).to receive_messages(current_form: form, draft_question:)
     end
 
-    GroupForm.create!(group:, form_id: form.id)
+    form.update!(group:)
 
     # Assign instance variables so they can be accessed from views
     assign(:page, page)

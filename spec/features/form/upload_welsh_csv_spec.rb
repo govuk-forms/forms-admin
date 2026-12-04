@@ -11,7 +11,7 @@ feature "Upload a CSV of Welsh translations", type: :feature do
   let(:selection_options) { form.pages.first.answer_settings.selection_options }
 
   before do
-    GroupForm.create!(group:, form_id: form.id)
+    form.update!(group:)
     create(:membership, group:, user: standard_user, added_by: standard_user)
 
     login_as standard_user

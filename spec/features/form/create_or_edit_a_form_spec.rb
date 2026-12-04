@@ -28,7 +28,7 @@ feature "Create or edit a form", type: :feature do
       before do
         create(:membership, user: standard_user, group:)
 
-        GroupForm.create!(form_id: form.id, group:)
+        form.update!(group:)
       end
 
       scenario "As a form creator" do

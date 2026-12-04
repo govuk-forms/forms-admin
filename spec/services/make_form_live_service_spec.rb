@@ -123,7 +123,7 @@ describe MakeFormLiveService do
     let(:group) { create :group }
 
     before do
-      GroupForm.create!(group:, form: current_form)
+      current_form.update!(group:)
       make_form_live_service.make_live
     end
 

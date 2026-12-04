@@ -182,15 +182,15 @@ RSpec.describe Organisation, type: :model do
 
       before do
         two_live_group = create :group, organisation: organisation_with_two_live_forms
-        create :form, :live, :with_group, group: two_live_group
-        create :form, :live_with_draft, :with_group, group: two_live_group
+        create :form, :live, group: two_live_group
+        create :form, :live_with_draft, group: two_live_group
 
         one_live_group = create :group, organisation: organisation_with_one_live_form
-        create :form, :live, :with_group, group: one_live_group
-        create :form, :archived, :with_group, group: one_live_group
+        create :form, :live, group: one_live_group
+        create :form, :archived, group: one_live_group
 
         draft_group = create :group, organisation: organisation_with_draft_form
-        create :form, :with_group, group: draft_group
+        create :form, group: draft_group
       end
 
       it "orders by live form count, most first, counting live with draft but not draft or archived forms" do
@@ -209,15 +209,15 @@ RSpec.describe Organisation, type: :model do
 
       before do
         two_draft_group = create :group, organisation: organisation_with_two_draft_forms
-        create_list :form, 2, :with_group, group: two_draft_group
+        create_list :form, 2, group: two_draft_group
 
         one_draft_group = create :group, organisation: organisation_with_one_draft_form
-        create :form, :with_group, group: one_draft_group
-        create :form, :live_with_draft, :with_group, group: one_draft_group
-        create :form, :archived_with_draft, :with_group, group: one_draft_group
+        create :form, group: one_draft_group
+        create :form, :live_with_draft, group: one_draft_group
+        create :form, :archived_with_draft, group: one_draft_group
 
         live_group = create :group, organisation: organisation_with_live_form
-        create :form, :live, :with_group, group: live_group
+        create :form, :live, group: live_group
       end
 
       it "orders by draft form count, most first, not counting live or archived forms with drafts" do

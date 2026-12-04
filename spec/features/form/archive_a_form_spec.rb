@@ -5,7 +5,7 @@ feature "Archive a form", type: :feature do
   let(:group) { create(:group, organisation: standard_user.organisation) }
 
   before do
-    GroupForm.create! group:, form_id: form.id
+    form.update!(group:)
     create(:membership, group:, user: standard_user, added_by: standard_user)
 
     login_as standard_user

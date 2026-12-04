@@ -15,14 +15,14 @@ RSpec.describe GroupFormsService do
     let(:delivery) { double }
 
     before do
-      GroupForm.create!(group: old_group, form_id: form.id)
+      form.update!(group: old_group)
     end
 
     it "moves the form to the new group" do
       group_forms_service.move_form_to(group)
 
-      group_form = GroupForm.find_by(group: group, form_id: form.id)
-      expect(group_form.group_id).to eq(group.id)
+      expect(form.reload.group).to eq(group)
+      expect(GroupForm.find_by(form_id: form.id).group).to eq(group)
     end
 
     describe "sending emails" do

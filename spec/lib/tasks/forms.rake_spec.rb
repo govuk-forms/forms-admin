@@ -712,7 +712,7 @@ RSpec.describe "forms.rake", type: :task do
     let(:form) { create :form, name: "Test Form", creator_id: creator.id }
 
     before do
-      GroupForm.create!(form_id: form.id, group:)
+      form.update!(group:)
       create :membership, group:, user: group_admin, role: :group_admin
       org_admin
     end
@@ -740,7 +740,7 @@ RSpec.describe "forms.rake", type: :task do
       let(:other_form) { create :form, name: "Other Form" }
 
       before do
-        GroupForm.create!(form_id: other_form.id, group:)
+        other_form.update!(group:)
       end
 
       it "prints details for each form" do
@@ -765,6 +765,24 @@ RSpec.describe "forms.rake", type: :task do
           task.invoke("99999")
         }.to raise_error(ActiveRecord::RecordNotFound)
       end
+    end
+  end
+
+  describe "forms:list_forms_without_group" do
+    subject(:task) do
+      Rake::Task["forms:list_forms_without_group"]
+    end
+
+    it "logs the forms that are not in a group" do
+      form_without_group = create :form, name: "Lost form", group: nil
+      form_in_group = create :form
+      allow(Rails.logger).to receive(:info)
+
+      task.invoke
+
+      expect(Rails.logger).to have_received(:info).with("Found 1 forms without a group")
+      expect(Rails.logger).to have_received(:info).with(/Form #{form_without_group.id} \("Lost form"\)/)
+      expect(Rails.logger).not_to have_received(:info).with(/Form #{form_in_group.id} /)
     end
   end
 
