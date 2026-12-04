@@ -247,7 +247,7 @@ if (HostingEnvironment.local_development? || HostingEnvironment.review?) && User
         answer_type: "email",
       ),
       Page.create(
-        question_text: "Todays Date",
+        question_text: "Date",
         answer_type: "date",
         answer_settings: {
           input_type: "other_date",
@@ -275,7 +275,7 @@ if (HostingEnvironment.local_development? || HostingEnvironment.review?) && User
         is_optional: true, # Include an option for 'None of the above'
       ),
       Page.create(
-        question_text: "Multiple lines of text",
+        question_text: "More than a single line of text",
         answer_type: "text",
         answer_settings: {
           input_type: "long_text",
