@@ -25,8 +25,8 @@ describe "pages/index.html.erb", feature_multiple_branches: false do
 
   describe "when there are no pages to display" do
     it "does not contain a list of pages" do
-      expect(rendered).not_to have_text I18n.t("forms.form_overview.your_questions")
-      expect(rendered).not_to have_css ".govuk-summary-list"
+      expect(rendered).to have_no_text I18n.t("forms.form_overview.your_questions")
+      expect(rendered).to have_no_css ".govuk-summary-list"
     end
   end
 

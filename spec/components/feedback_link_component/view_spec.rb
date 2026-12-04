@@ -11,7 +11,7 @@ RSpec.describe FeedbackLinkComponent::View, type: :component do
     let(:feedback_url) { nil }
 
     it "does not render the component" do
-      expect(page).not_to have_selector("*")
+      expect(page).to have_no_css("*")
     end
   end
 

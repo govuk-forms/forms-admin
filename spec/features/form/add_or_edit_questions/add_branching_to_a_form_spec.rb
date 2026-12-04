@@ -32,7 +32,7 @@ private
   def when_viewing_a_forms_questions
     visit form_pages_path(form.id)
     expect(page.find("h1")).to have_text "Add and edit your questions"
-    expect(page).to have_selector(".govuk-summary-list__row", count: 5)
+    expect(page).to have_css(".govuk-summary-list__row", count: 5)
     expect_page_to_have_no_axe_errors(page)
   end
 

@@ -123,7 +123,7 @@ describe "forms/welsh_translation/new.html.erb" do
     end
 
     it "does not render a link to delete the translation" do
-      expect(rendered).not_to have_link(href: welsh_translation_delete_path)
+      expect(rendered).to have_no_link(href: welsh_translation_delete_path)
     end
 
     it "renders all of the translation form fields with the welsh lang attribute" do
@@ -150,7 +150,7 @@ describe "forms/welsh_translation/new.html.erb" do
       let(:form) { build_form(declaration_markdown: nil) }
 
       it "does not render a declaration text area" do
-        expect(rendered).not_to have_field("Declaration", type: "textarea")
+        expect(rendered).to have_no_field("Declaration", type: "textarea")
       end
 
       it "renders message for no declaration text" do
@@ -162,7 +162,7 @@ describe "forms/welsh_translation/new.html.erb" do
       let(:form) { build_form(payment_url: nil) }
 
       it "does not render a payment URL text input" do
-        expect(rendered).not_to have_field("Payment URL", type: "text")
+        expect(rendered).to have_no_field("Payment URL", type: "text")
       end
     end
 
@@ -170,8 +170,8 @@ describe "forms/welsh_translation/new.html.erb" do
       let(:form) { build_form(support_url: nil) }
 
       it "does not render a support URL text input" do
-        expect(rendered).not_to have_field("Support URL", type: "text")
-        expect(rendered).not_to have_field("Support URL text", type: "text")
+        expect(rendered).to have_no_field("Support URL", type: "text")
+        expect(rendered).to have_no_field("Support URL text", type: "text")
       end
     end
 
@@ -179,7 +179,7 @@ describe "forms/welsh_translation/new.html.erb" do
       let(:form) { build_form(support_phone: nil) }
 
       it "does not render a support phone text area" do
-        expect(rendered).not_to have_field("Support phone", type: "textarea")
+        expect(rendered).to have_no_field("Support phone", type: "textarea")
       end
     end
 
@@ -187,7 +187,7 @@ describe "forms/welsh_translation/new.html.erb" do
       let(:form) { build_form(support_email: nil) }
 
       it "does not render a support email text input" do
-        expect(rendered).not_to have_field("Support email", type: "text")
+        expect(rendered).to have_no_field("Support email", type: "text")
       end
     end
 
@@ -195,7 +195,7 @@ describe "forms/welsh_translation/new.html.erb" do
       let(:form) { build_form(support_email: nil, support_phone: nil, support_url: nil, support_url_text: nil) }
 
       it "does not render support information" do
-        expect(rendered).not_to have_text("Contact details for support", exact: true)
+        expect(rendered).to have_no_text("Contact details for support", exact: true)
       end
 
       it "renders message for no support information" do
@@ -207,7 +207,7 @@ describe "forms/welsh_translation/new.html.erb" do
       let(:form) { build_form(what_happens_next_markdown: nil) }
 
       it "does not render what happens next information" do
-        expect(rendered).not_to have_field("What happens next", type: "textarea")
+        expect(rendered).to have_no_field("What happens next", type: "textarea")
       end
 
       it "renders message for no what happens next information" do
@@ -219,7 +219,7 @@ describe "forms/welsh_translation/new.html.erb" do
       let(:form) { build_form(privacy_policy_url: nil) }
 
       it "does not render privacy information field" do
-        expect(rendered).not_to have_field("Privacy policy URL", type: "text")
+        expect(rendered).to have_no_field("Privacy policy URL", type: "text")
       end
 
       it "renders message for no privacy information" do
@@ -232,7 +232,7 @@ describe "forms/welsh_translation/new.html.erb" do
       let(:welsh_translation_input) { Forms::WelshTranslationInput.new(form:, page_translations: []).assign_form_values }
 
       it "does not render any page translation content" do
-        expect(rendered).not_to have_field(id: "forms_welsh_page_translation_input_#{page.id}_page_translations_question_text_cy", type: "text")
+        expect(rendered).to have_no_field(id: "forms_welsh_page_translation_input_#{page.id}_page_translations_question_text_cy", type: "text")
       end
 
       it "renders message for no pages" do
@@ -256,7 +256,7 @@ describe "forms/welsh_translation/new.html.erb" do
         end
 
         it "does not show the Welsh field for pages without English hint text" do
-          expect(rendered).not_to have_field("Enter Welsh hint text for question #{another_page.position}")
+          expect(rendered).to have_no_field("Enter Welsh hint text for question #{another_page.position}")
         end
       end
 
@@ -272,8 +272,8 @@ describe "forms/welsh_translation/new.html.erb" do
         end
 
         it "does not show the Welsh field for pages without English page heading and guidance markdown" do
-          expect(rendered).not_to have_field("Enter Welsh page heading for question #{page.position}")
-          expect(rendered).not_to have_field("Enter Welsh guidance text for question #{page.position}", type: "textarea")
+          expect(rendered).to have_no_field("Enter Welsh page heading for question #{page.position}")
+          expect(rendered).to have_no_field("Enter Welsh guidance text for question #{page.position}", type: "textarea")
         end
       end
 

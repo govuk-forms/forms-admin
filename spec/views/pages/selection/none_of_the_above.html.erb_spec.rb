@@ -31,7 +31,7 @@ describe "pages/selection/none_of_the_above.html.erb", type: :view do
   describe "preamble text" do
     context "when there are fewer than 30 selection options" do
       it "displays the correct preamble text" do
-        expect(rendered).to have_content(I18n.t("selection_none_of_the_above.preamble"))
+        expect(rendered).to have_text(I18n.t("selection_none_of_the_above.preamble"))
       end
     end
 
@@ -39,7 +39,7 @@ describe "pages/selection/none_of_the_above.html.erb", type: :view do
       let(:selection_options) { (1..31).to_a.map { |i| { name: i.to_s } } }
 
       it "displays the correct preamble text for bulk options" do
-        expect(rendered).to have_content(I18n.t("selection_none_of_the_above.preamble_more_than_30_options"))
+        expect(rendered).to have_text(I18n.t("selection_none_of_the_above.preamble_more_than_30_options"))
       end
     end
   end

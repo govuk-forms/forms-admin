@@ -80,7 +80,7 @@ RSpec.describe PagesController, type: :request do
 
         it "does not send the validation errors to analytics" do
           page = Capybara.string(response.body)
-          expect(page).not_to have_css("[data-analytics-events]", text: /answer_value_doesnt_exist/, visible: :all)
+          expect(page).to have_no_css("[data-analytics-events]", text: /answer_value_doesnt_exist/, visible: :all)
         end
       end
     end

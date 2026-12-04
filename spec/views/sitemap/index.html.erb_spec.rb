@@ -54,8 +54,8 @@ describe "sitemap/index.html.erb" do
     it "does not include groups" do
       render_template
 
-      expect(rendered).not_to have_text("Active groups:")
-      expect(rendered).not_to have_text("Trial groups:")
+      expect(rendered).to have_no_text("Active groups:")
+      expect(rendered).to have_no_text("Trial groups:")
     end
   end
 
@@ -81,13 +81,13 @@ describe "sitemap/index.html.erb" do
     it "does not include a link to the organisations page" do
       render_template
 
-      expect(rendered).not_to have_link("Organisations")
+      expect(rendered).to have_no_link("Organisations")
     end
 
     it "does not include a link to the MOU signing page" do
       render_template
 
-      expect(rendered).not_to have_link("Memorandum of Understanding")
+      expect(rendered).to have_no_link("Memorandum of Understanding")
     end
   end
 

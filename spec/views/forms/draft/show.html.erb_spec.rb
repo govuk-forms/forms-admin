@@ -37,7 +37,7 @@ describe "forms/draft/show.html.erb" do
   end
 
   it "contains a summary of completed tasks out of the total tasks" do
-    expect(rendered).to have_selector(".app-task-list__summary", text: "You’ve completed 12 of 20 tasks.")
+    expect(rendered).to have_css(".app-task-list__summary", text: "You’ve completed 12 of 20 tasks.")
   end
 
   it "rendered draft tag" do
@@ -76,7 +76,7 @@ describe "forms/draft/show.html.erb" do
     end
 
     it "does not contain a link to delete the form" do
-      expect(rendered).not_to have_link("Delete draft form", href: delete_form_path(2))
+      expect(rendered).to have_no_link("Delete draft form", href: delete_form_path(2))
     end
 
     context "and it's not in a group" do
@@ -116,7 +116,7 @@ describe "forms/draft/show.html.erb" do
     end
 
     it "does not contain a link to delete the form" do
-      expect(rendered).not_to have_link("Delete draft form", href: delete_form_path(2))
+      expect(rendered).to have_no_link("Delete draft form", href: delete_form_path(2))
     end
   end
 

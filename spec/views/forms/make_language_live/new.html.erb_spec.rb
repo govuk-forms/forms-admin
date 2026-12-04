@@ -42,7 +42,7 @@ describe "forms/make_language_live/new.html.erb" do
       end
 
       it "renders a submit button" do
-        expect(rendered).to have_css("button", text: I18n.t("save_and_continue"))
+        expect(rendered).to have_button(I18n.t("save_and_continue"))
       end
     end
 
@@ -70,7 +70,7 @@ describe "forms/make_language_live/new.html.erb" do
       end
 
       it "renders a submit button" do
-        expect(rendered).to have_css("button", text: I18n.t("save_and_continue"))
+        expect(rendered).to have_button(I18n.t("save_and_continue"))
       end
     end
   end
@@ -89,7 +89,7 @@ describe "forms/make_language_live/new.html.erb" do
       let(:page_body) { t("make_language_live.en.new.body_html", submission_email: current_form.submission_email) }
 
       it "displays the error summary" do
-        expect(rendered).to have_selector(".govuk-error-summary")
+        expect(rendered).to have_css(".govuk-error-summary")
       end
 
       it "displays an inline error message" do
@@ -107,7 +107,7 @@ describe "forms/make_language_live/new.html.erb" do
       let(:page_body) { t("make_language_live.cy.new.body_html", submission_email: current_form.submission_email) }
 
       it "displays the error summary" do
-        expect(rendered).to have_selector(".govuk-error-summary")
+        expect(rendered).to have_css(".govuk-error-summary")
       end
 
       it "displays an inline error message" do

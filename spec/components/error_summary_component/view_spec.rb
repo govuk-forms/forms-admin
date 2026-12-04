@@ -7,7 +7,7 @@ RSpec.describe ErrorSummaryComponent::View, type: :component do
     end
 
     it "does not render the component" do
-      expect(page).not_to have_selector("*")
+      expect(page).to have_no_css("*")
     end
   end
 

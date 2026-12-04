@@ -12,7 +12,7 @@ RSpec.describe PageListComponent::View, type: :component do
       end
 
       it "is blank" do
-        expect(page).not_to have_selector("*")
+        expect(page).to have_no_css("*")
       end
     end
 
@@ -28,7 +28,7 @@ RSpec.describe PageListComponent::View, type: :component do
       end
 
       it "renders question title" do
-        expect(page).to have_content(single_page.question_text.to_s)
+        expect(page).to have_text(single_page.question_text.to_s)
       end
 
       it "renders link" do
@@ -36,8 +36,8 @@ RSpec.describe PageListComponent::View, type: :component do
       end
 
       it "does not have re-ordering buttons" do
-        expect(page).not_to have_button("Move up")
-        expect(page).not_to have_button("Move down")
+        expect(page).to have_no_button("Move up")
+        expect(page).to have_no_button("Move down")
       end
 
       it "includes the page id in the id for the row" do
@@ -90,7 +90,7 @@ RSpec.describe PageListComponent::View, type: :component do
           end
 
           it "does not render any errors" do
-            expect(page).not_to have_css(".app-page_list__route-text--error")
+            expect(page).to have_no_css(".app-page_list__route-text--error")
           end
 
           it "renders the condition description" do
@@ -157,7 +157,7 @@ RSpec.describe PageListComponent::View, type: :component do
         it "renders a summary list row for the any other answer route" do
           expect(page).to have_css("#condition_#{secondary_skip_condition.id}.govuk-summary-list__row", text: "Question #{pages.first.position}’s routes") do |summary_list_row|
             expect(summary_list_row).to have_link(href: show_routes_path(form_id: form.id, page_id: pages.first.id)) do |link|
-              expect(link).to have_content("Edit Question #{pages.first.position}’s routes")
+              expect(link).to have_text("Edit Question #{pages.first.position}’s routes")
             end
           end
         end

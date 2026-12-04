@@ -35,7 +35,7 @@ describe "forms/make_live/make_your_changes_live.html.erb" do
 
     context "when the form has no Welsh translation" do
       it "does not contain a reminder about keeping the welsh translation up to date" do
-        expect(rendered).not_to have_css("p", text: /Welsh/)
+        expect(rendered).to have_no_css("p", text: /Welsh/)
       end
     end
 
@@ -54,7 +54,7 @@ describe "forms/make_live/make_your_changes_live.html.erb" do
     end
 
     it "renders a submit button" do
-      expect(rendered).to have_css("button", text: I18n.t("save_and_continue"))
+      expect(rendered).to have_button(I18n.t("save_and_continue"))
     end
   end
 
@@ -67,7 +67,7 @@ describe "forms/make_live/make_your_changes_live.html.erb" do
     end
 
     it "displays the error summary" do
-      expect(rendered).to have_selector(".govuk-error-summary")
+      expect(rendered).to have_css(".govuk-error-summary")
     end
 
     it "displays an inline error message" do

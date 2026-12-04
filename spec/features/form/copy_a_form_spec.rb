@@ -90,7 +90,7 @@ feature "Copy a form", type: :feature do
 
   def then_i_see_a_validation_error
     expect(page).to have_css ".govuk-error-summary"
-    expect(page).to have_content "Enter a name for the form"
+    expect(page).to have_text "Enter a name for the form"
     expect_page_to_have_no_axe_errors(page)
   end
 end

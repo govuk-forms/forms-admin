@@ -74,7 +74,7 @@ describe "organisations/show.html.erb" do
   end
 
   it "does not show the MOU guidance" do
-    expect(rendered).not_to have_text("Someone from each organisation needs to agree")
+    expect(rendered).to have_no_text("Someone from each organisation needs to agree")
   end
 
   context "when the organisation has no admins, MOU signatures or domains" do
@@ -109,7 +109,7 @@ describe "organisations/show.html.erb" do
       end
 
       it "does not show a make default button" do
-        expect(rendered).not_to have_button(I18n.t("organisations.show.brands.make_default"))
+        expect(rendered).to have_no_button(I18n.t("organisations.show.brands.make_default"))
       end
     end
 
@@ -159,7 +159,7 @@ describe "organisations/show.html.erb" do
       end
 
       it "does not show a make default button for the default brand" do
-        expect(rendered).not_to have_css("form[action='#{organisation_default_brand_path(organisation)}'] input[name='brand_id'][value='#{brand.id}']", visible: :hidden)
+        expect(rendered).to have_no_css("form[action='#{organisation_default_brand_path(organisation)}'] input[name='brand_id'][value='#{brand.id}']", visible: :hidden)
       end
 
       it "shows a make default button for the GOV.UK brand" do
@@ -176,7 +176,7 @@ describe "organisations/show.html.erb" do
     context "when there are no organisation feature flags" do
       it "shows a message and no link to manage them" do
         expect(rendered).to have_text(I18n.t("organisations.show.feature_flags.none"))
-        expect(rendered).not_to have_link(I18n.t("organisations.show.feature_flags.manage"))
+        expect(rendered).to have_no_link(I18n.t("organisations.show.feature_flags.manage"))
       end
     end
 
@@ -200,7 +200,7 @@ describe "organisations/show.html.erb" do
         let(:can_manage_organisation_feature_flags?) { false }
 
         it "does not link to the page to manage them" do
-          expect(rendered).not_to have_link(I18n.t("organisations.show.feature_flags.manage"))
+          expect(rendered).to have_no_link(I18n.t("organisations.show.feature_flags.manage"))
         end
       end
     end

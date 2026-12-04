@@ -45,7 +45,7 @@ RSpec.describe HeaderComponent::View, type: :component do
 
     it "contains the service name without tag" do
       expect(page).to have_text(I18n.t("header.product_name"))
-      expect(page).not_to have_css(".govuk_tag", text: "production")
+      expect(page).to have_no_css(".govuk_tag", text: "production")
     end
   end
 

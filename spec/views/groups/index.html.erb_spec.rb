@@ -40,7 +40,7 @@ RSpec.describe "groups/index", type: :view do
     end
 
     it "does not show an organisation selector" do
-      expect(rendered).not_to have_select "search[organisation_id]"
+      expect(rendered).to have_no_select "search[organisation_id]"
     end
 
     context "when the user has a standard role" do
@@ -48,7 +48,7 @@ RSpec.describe "groups/index", type: :view do
         let(:current_user) { build :user, organisation: }
 
         it "shows the details text for users who are not org/super admins without org admins" do
-          expect(rendered).to have_content("If you’re not sure if you should make a new group, speak with your organisation’s GOV.UK publishing team.")
+          expect(rendered).to have_text("If you’re not sure if you should make a new group, speak with your organisation’s GOV.UK publishing team.")
         end
 
         it "shows a notification banner explaining forms cannot be made live" do
@@ -61,11 +61,11 @@ RSpec.describe "groups/index", type: :view do
         let(:current_user) { build :user, :org_has_signed_mou }
 
         it "shows the details text for users who are not org/super admins with org admins" do
-          expect(rendered).to have_content("If you’re not sure if you should make a new group, speak with your organisation’s GOV.UK Forms admin. Contact them at:")
+          expect(rendered).to have_text("If you’re not sure if you should make a new group, speak with your organisation’s GOV.UK Forms admin. Contact them at:")
         end
 
         it "does not show a banner" do
-          expect(rendered).not_to have_css ".govuk-notification-banner"
+          expect(rendered).to have_no_css ".govuk-notification-banner"
         end
       end
     end
@@ -74,11 +74,11 @@ RSpec.describe "groups/index", type: :view do
       let(:current_user) { build :organisation_admin_user, organisation: }
 
       it "shows the details text for admins" do
-        expect(rendered).to have_content("People in your organisation can also ask you to do these things.")
+        expect(rendered).to have_text("People in your organisation can also ask you to do these things.")
       end
 
       it "does not show an organisation selector" do
-        expect(rendered).not_to have_select "search[organisation_id]"
+        expect(rendered).to have_no_select "search[organisation_id]"
       end
 
       context "when there is a single group with an upgrade requested" do
@@ -101,7 +101,7 @@ RSpec.describe "groups/index", type: :view do
         let(:upgrade_requested_groups) { [] }
 
         it "does not show a notification banner" do
-          expect(rendered).not_to have_css ".govuk-notification-banner"
+          expect(rendered).to have_no_css ".govuk-notification-banner"
         end
       end
     end
@@ -130,7 +130,7 @@ RSpec.describe "groups/index", type: :view do
       let(:search_input) { OrganisationSearchInput.new({ organisation_id: organisation.id }) }
 
       it "does not show a create group button" do
-        expect(rendered).not_to have_link("Create a group")
+        expect(rendered).to have_no_link("Create a group")
       end
     end
   end

@@ -27,6 +27,6 @@ feature "View forms", type: :feature do
   end
 
   def then_i_should_see_the_groups_for_that_organisation
-    expect(page).to have_content(other_org_group.name)
+    expect(page).to have_text(other_org_group.name)
   end
 end

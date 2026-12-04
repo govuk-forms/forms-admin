@@ -19,7 +19,7 @@ describe "forms/archive_welsh/show.html.erb" do
     end
 
     it "displays the form" do
-      expect(rendered).to have_selector("form[action='#{archive_welsh_update_path(id)}'][method='post']")
+      expect(rendered).to have_css("form[action='#{archive_welsh_update_path(id)}'][method='post']")
       expect(rendered).to have_field("forms_confirm_archive_welsh_input[confirm]")
       expect(rendered).to have_button("Save and continue")
     end
@@ -32,7 +32,7 @@ describe "forms/archive_welsh/show.html.erb" do
     end
 
     it "displays the error summary" do
-      expect(rendered).to have_selector(".govuk-error-summary")
+      expect(rendered).to have_css(".govuk-error-summary")
     end
 
     it "sets the page title with error prefix" do

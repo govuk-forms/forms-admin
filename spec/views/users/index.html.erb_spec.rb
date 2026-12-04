@@ -95,7 +95,7 @@ describe "users/index.html.erb" do
 
     context "when there are no filters applied" do
       it "does not have a link to clear the filters" do
-        expect(rendered).not_to have_link("Clear filter")
+        expect(rendered).to have_no_link("Clear filter")
       end
     end
 

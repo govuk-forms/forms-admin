@@ -48,11 +48,11 @@ describe "forms/make_live/confirmation.html.erb" do
     it "displays form name as plain text" do
       expect(rendered).to have_css("h2", text: "Form name")
       expect(rendered).to have_css("p", text: "Form 1")
-      expect(rendered).not_to have_css(".govuk-summary-list")
+      expect(rendered).to have_no_css(".govuk-summary-list")
     end
 
     it "does not display the Welsh form URL" do
-      expect(rendered).not_to have_css("h2", text: "Welsh form URL")
+      expect(rendered).to have_no_css("h2", text: "Welsh form URL")
     end
 
     it "displays the default Form URL heading and button text" do

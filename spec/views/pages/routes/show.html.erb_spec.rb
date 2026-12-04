@@ -30,7 +30,7 @@ describe "pages/routes/show.html.erb" do
     end
 
     it "has the correct title" do
-      expect(view.content_for(:title)).to have_content("Question 1’s routes")
+      expect(view.content_for(:title)).to have_text("Question 1’s routes")
     end
 
     it "has the correct back link" do
@@ -38,8 +38,8 @@ describe "pages/routes/show.html.erb" do
     end
 
     it "has the correct heading and caption" do
-      expect(rendered).to have_selector("h1", text: form.name)
-      expect(rendered).to have_selector("h1", text: I18n.t("page_titles.routes_show", question_number: page.position))
+      expect(rendered).to have_css("h1", text: form.name)
+      expect(rendered).to have_css("h1", text: I18n.t("page_titles.routes_show", question_number: page.position))
     end
 
     it "shows the page title as a summary list" do
@@ -57,7 +57,7 @@ describe "pages/routes/show.html.erb" do
     end
 
     it "does not have a link to delete all routes" do
-      expect(rendered).not_to have_link(I18n.t("page_route_card.delete_route"), href: delete_routes_path(form.id, page.id))
+      expect(rendered).to have_no_link(I18n.t("page_route_card.delete_route"), href: delete_routes_path(form.id, page.id))
     end
   end
 
@@ -72,7 +72,7 @@ describe "pages/routes/show.html.erb" do
     end
 
     it "does not have a link to delete all routes" do
-      expect(rendered).not_to have_link(I18n.t("page_route_card.delete_route"), href: delete_routes_path(form.id, page.id))
+      expect(rendered).to have_no_link(I18n.t("page_route_card.delete_route"), href: delete_routes_path(form.id, page.id))
     end
 
     it "has an any other answer section" do
@@ -105,7 +105,7 @@ describe "pages/routes/show.html.erb" do
         end
 
         it "does not have a link to set questions to skip" do
-          expect(rendered).not_to have_link(
+          expect(rendered).to have_no_link(
             "Set questions to skip",
             class: "govuk-button--secondary",
             href: new_secondary_skip_path(form.id, page.id),
@@ -124,7 +124,7 @@ describe "pages/routes/show.html.erb" do
     end
 
     it "does not show the link to set questions to skip" do
-      expect(rendered).not_to have_link(
+      expect(rendered).to have_no_link(
         "Set questions to skip",
         class: "govuk-button--secondary",
         href: new_secondary_skip_path(form.id, page.id),
@@ -148,8 +148,8 @@ describe "pages/routes/show.html.erb" do
     end
 
     it "does not have an any other answer section" do
-      expect(rendered).not_to have_css "h2", text: "Any other answer"
-      expect(rendered).not_to have_link "Set questions to skip"
+      expect(rendered).to have_no_css "h2", text: "Any other answer"
+      expect(rendered).to have_no_link "Set questions to skip"
     end
   end
 

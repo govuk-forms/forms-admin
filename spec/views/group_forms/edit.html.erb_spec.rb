@@ -42,7 +42,7 @@ RSpec.describe "group_forms/edit.html.erb", type: :view do
 
     it "renders a message indicating no groups are available" do
       render
-      expect(rendered).to have_content("You have no other groups")
+      expect(rendered).to have_text("You have no other groups")
     end
   end
 

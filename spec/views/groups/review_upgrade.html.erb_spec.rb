@@ -38,11 +38,11 @@ describe "groups/review_upgrade.html.erb" do
     end
 
     it "displays the error summary" do
-      expect(rendered).to have_selector(".govuk-error-summary")
+      expect(rendered).to have_css(".govuk-error-summary")
     end
 
     it "displays an inline error message" do
-      expect(page.find("fieldset", text: "Do you want to upgrade this group?")).to have_selector(".govuk-error-message")
+      expect(page.find("fieldset", text: "Do you want to upgrade this group?")).to have_css(".govuk-error-message")
     end
 
     it "sets the page title with error prefix" do

@@ -27,7 +27,7 @@ private
     domain_field.fill_in with: "example.com"
     expect(domain_field.value).to eq "example.com"
     click_button "Add domain"
-    expect(page).to have_content "example.com has been added"
+    expect(page).to have_text "example.com has been added"
   end
 
   def and_i_visit_the_organisation_page
@@ -35,7 +35,7 @@ private
   end
 
   def then_i_see_the_new_domain_listed
-    expect(page).to have_content "example.com"
+    expect(page).to have_text "example.com"
   end
 
   def and_there_is_a_remove_button_for_domains
@@ -47,14 +47,15 @@ private
   end
 
   def then_i_confirm
-    expect(page).to have_content "Are you sure you want to remove example.com from this organisation?"
+    expect(page).to have_text "Are you sure you want to remove example.com from this organisation?"
     choose "Yes"
     click_button "Continue"
-    expect(page).to have_content "example.com has been removed from this organisation"
+    expect(page).to have_text "example.com has been removed from this organisation"
   end
 
   def i_no_longer_see_the_domain_for_the_organisation
     visit organisation_path(organisation)
-    expect(page).not_to have_content "example.com"
+    expect(page).to have_css "h1", text: organisation.name_with_abbreviation
+    expect(page).to have_no_text "example.com"
   end
 end

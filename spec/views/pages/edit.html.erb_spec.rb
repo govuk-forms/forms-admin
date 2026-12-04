@@ -44,7 +44,7 @@ describe "pages/edit.html.erb" do
     let(:question_text) { "Question'<> 1" }
 
     it "has the correct title" do
-      expect(view.content_for(:title)).to have_content("Question'<> 1")
+      expect(view.content_for(:title)).to have_text("Question'<> 1")
     end
   end
 
@@ -61,10 +61,10 @@ describe "pages/edit.html.erb" do
     let(:answer_type) { "selection" }
 
     it "does not contain the optional/mandatory radio question" do
-      expect(rendered).not_to have_text(I18n.t("pages.is_optional.legend"))
-      expect(rendered).not_to have_text(I18n.t("pages.is_optional.options.mandatory"))
-      expect(rendered).not_to have_text(I18n.t("pages.is_optional.options.optional"))
-      expect(rendered).not_to have_text(I18n.t("helpers.hint.pages_question_input.is_optional_options.true"))
+      expect(rendered).to have_no_text(I18n.t("pages.is_optional.legend"))
+      expect(rendered).to have_no_text(I18n.t("pages.is_optional.options.mandatory"))
+      expect(rendered).to have_no_text(I18n.t("pages.is_optional.options.optional"))
+      expect(rendered).to have_no_text(I18n.t("helpers.hint.pages_question_input.is_optional_options.true"))
     end
   end
 

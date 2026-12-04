@@ -39,10 +39,10 @@ describe "reports/add_another_answer.html.erb" do
   end
 
   it "includes the question text" do
-    expect(rendered).to have_content(question_text)
+    expect(rendered).to have_text(question_text)
   end
 
   it "includes the form state with transformations" do
-    expect(rendered).to have_content(state.capitalize.gsub("_", " "))
+    expect(rendered).to have_text(state.capitalize.gsub("_", " "))
   end
 end

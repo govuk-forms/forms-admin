@@ -33,7 +33,7 @@ RSpec.describe "input_objects/_delete_confirmation_input" do
 
   context "when no hint_text is provided" do
     it "doesn't have a hint" do
-      expect(rendered).not_to have_css "fieldset legend:has(~ .govuk-hint)"
+      expect(rendered).to have_no_css "fieldset legend:has(~ .govuk-hint)"
     end
   end
 

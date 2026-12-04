@@ -77,7 +77,7 @@ RSpec.describe MetricsSummaryComponent::View, type: :component do
     end
 
     it "does not render the CSV download link" do
-      expect(page).not_to have_link(I18n.t("metrics_summary.download_csv"))
+      expect(page).to have_no_link(I18n.t("metrics_summary.download_csv"))
     end
   end
 
@@ -98,7 +98,7 @@ RSpec.describe MetricsSummaryComponent::View, type: :component do
     end
 
     it "does not render the CSV download link" do
-      expect(page).not_to have_link(I18n.t("metrics_summary.download_csv"))
+      expect(page).to have_no_link(I18n.t("metrics_summary.download_csv"))
     end
   end
 

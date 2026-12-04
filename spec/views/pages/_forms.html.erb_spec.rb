@@ -28,7 +28,7 @@ describe "pages/_form.html.erb", type: :view do
   end
 
   it "has a form with correct action" do
-    expect(rendered).to have_selector('form[action="http://example.com"]')
+    expect(rendered).to have_css('form[action="http://example.com"]')
   end
 
   it "has a field with the question text" do
@@ -56,7 +56,7 @@ describe "pages/_form.html.erb", type: :view do
     let(:page) { build :page, :with_selection_settings, id: 2, form_id: form.id }
 
     it "does not have the radio input for repeatable" do
-      expect(rendered).not_to have_field("pages_question_input[is_repeatable]", type: :radio)
+      expect(rendered).to have_no_field("pages_question_input[is_repeatable]", type: :radio)
     end
   end
 
@@ -64,7 +64,7 @@ describe "pages/_form.html.erb", type: :view do
     let(:page) { build :page, :with_selection_settings, only_one_option: false, id: 2, form_id: form.id }
 
     it "does not have the radio input for repeatable" do
-      expect(rendered).not_to have_field("pages_question_input[is_repeatable]", type: :radio)
+      expect(rendered).to have_no_field("pages_question_input[is_repeatable]", type: :radio)
     end
   end
 
@@ -73,7 +73,7 @@ describe "pages/_form.html.erb", type: :view do
   end
 
   it "does not have a delete button" do
-    expect(rendered).not_to have_button("delete")
+    expect(rendered).to have_no_button("delete")
   end
 
   it "has a submit button to add guidance" do
@@ -88,7 +88,7 @@ describe "pages/_form.html.erb", type: :view do
     let(:is_new_page) { false }
 
     it "has no hidden field for the answer type" do
-      expect(rendered).not_to have_field("question_input[answer_type]", type: :hidden)
+      expect(rendered).to have_no_field("question_input[answer_type]", type: :hidden)
     end
 
     it "has a delete button" do
@@ -127,8 +127,8 @@ describe "pages/_form.html.erb", type: :view do
   end
 
   it "does not display the file body text" do
-    expect(rendered).not_to have_text(I18n.t("helpers.label.pages_question_input.file_body_html"))
-    expect(rendered).not_to have_text(I18n.t("helpers.label.pages_question_input.summary"))
+    expect(rendered).to have_no_text(I18n.t("helpers.label.pages_question_input.file_body_html"))
+    expect(rendered).to have_no_text(I18n.t("helpers.label.pages_question_input.summary"))
   end
 
   context "when the answer type is file" do
@@ -158,7 +158,7 @@ describe "pages/_form.html.erb", type: :view do
     end
 
     it "does not have the radio input for repeatable" do
-      expect(rendered).not_to have_field("pages_question_input[is_repeatable]", type: :radio)
+      expect(rendered).to have_no_field("pages_question_input[is_repeatable]", type: :radio)
     end
   end
 end

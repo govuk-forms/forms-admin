@@ -14,7 +14,8 @@ feature "Google analytics", type: :feature do
 
     it "does not load in Google Analytics" do
       visit root_path
-      expect(page).not_to have_selector('script[src*="googletagmanager"]', visible: :hidden)
+      expect(page).to have_current_path(root_path)
+      expect(page).to have_no_css('script[src*="googletagmanager"]', visible: :hidden)
     end
   end
 
@@ -28,7 +29,8 @@ feature "Google analytics", type: :feature do
 
       it "does not load in Google Analytics" do
         visit root_path
-        expect(page).not_to have_selector('script[src*="googletagmanager"]', visible: :hidden)
+        expect(page).to have_current_path(root_path)
+        expect(page).to have_no_css('script[src*="googletagmanager"]', visible: :hidden)
       end
     end
 
@@ -39,7 +41,7 @@ feature "Google analytics", type: :feature do
 
       it "loads in Google Analytics" do
         visit root_path
-        expect(page).to have_selector('script[src*="googletagmanager"]', visible: :hidden)
+        expect(page).to have_css('script[src*="googletagmanager"]', visible: :hidden)
       end
     end
   end

@@ -14,7 +14,7 @@ describe "exit_pages/edit.html.erb" do
 
   it "has the correct title" do
     render_page
-    expect(view.content_for(:title)).to have_content("Edit exit page")
+    expect(view.content_for(:title)).to have_text("Edit exit page")
   end
 
   it "has the correct back link" do
@@ -24,8 +24,8 @@ describe "exit_pages/edit.html.erb" do
 
   it "has the correct heading and caption" do
     render_page
-    expect(rendered).to have_selector "h1", text: "Question 1’s exit pages"
-    expect(rendered).to have_selector "h1", text: "Edit exit page"
+    expect(rendered).to have_css "h1", text: "Question 1’s exit pages"
+    expect(rendered).to have_css "h1", text: "Edit exit page"
   end
 
   it "shows the page title as a summary list" do
