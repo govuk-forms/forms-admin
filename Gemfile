@@ -16,6 +16,10 @@ gem "omniauth-auth0"
 gem "omniauth-rails_csrf_protection"
 gem "warden"
 
+# snaky_hash (a dependency of oauth2) doesn't support hashie 6 yet, and without
+# this pin Bundler downgrades oauth2 to 2.0.10 to make room for it
+gem "hashie", "< 6"
+
 # Used for handling authorisation policies
 gem "pundit"
 
