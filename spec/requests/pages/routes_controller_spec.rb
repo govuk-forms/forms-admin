@@ -24,6 +24,120 @@ describe Pages::RoutesController, type: :request do
     login_as user
   end
 
+  describe "#new" do
+    before do
+      get new_route_path(form_id: form.id, page_id: page.id)
+    end
+
+    it "renders the new route template" do
+      expect(response).to have_http_status(:ok)
+      expect(response).to render_template("pages/routes/new")
+    end
+
+    it "renders the form with answer_value and goto selects" do
+      expect(response.body).to include("select")
+      expect(response.body).to include('name="forms_route_input[answer_value]"')
+      expect(response.body).to include('name="forms_route_input[goto]"')
+    end
+
+    context "when the question is not a selection question with one option" do
+      before do
+        page.answer_settings.only_one_option = false
+        page.save!
+        get new_route_path(form_id: form.id, page_id: page.id)
+      end
+
+      it "redirects to the routes page" do
+        expect(response).to redirect_to(routes_path(form_id: form.id))
+      end
+    end
+  end
+
+  describe "#create" do
+    context "with valid params" do
+      it "redirects to routes page with success message" do
+        post create_route_path(form_id: form.id, page_id: page.id),
+             params: { forms_route_input: { answer_value: "Option 1", goto: "page_#{pages.last.id}" } }
+
+        expect(response).to redirect_to(routes_path(form_id: form.id))
+        expect(flash[:success]).to eq(I18n.t("banner.success.page.route_saved", question_number: page.position))
+      end
+
+      it "creates a condition" do
+        expect {
+          post create_route_path(form_id: form.id, page_id: page.id),
+               params: { forms_route_input: { answer_value: "Option 1", goto: "page_#{pages.last.id}" } }
+        }.to change(Condition, :count).by(1)
+      end
+
+      it "sets the condition with correct attributes" do
+        post create_route_path(form_id: form.id, page_id: page.id),
+             params: { forms_route_input: { answer_value: "Option 1", goto: "page_#{pages.last.id}" } }
+
+        condition = Condition.last
+        expect(condition.routing_page_id).to eq(page.id)
+        expect(condition.check_page_id).to eq(page.id)
+        expect(condition.answer_value).to eq("Option 1")
+        expect(condition.goto_page_id).to eq(pages.last.id)
+      end
+
+      context "when the question is not a selection question with one option" do
+        before do
+          page.answer_settings.only_one_option = false
+          page.save!
+          post create_route_path(form_id: form.id, page_id: page.id),
+               params: { forms_route_input: { answer_value: "Option 1", goto: "page_#{pages.last.id}" } }
+        end
+
+        it "redirects to the routes page" do
+          expect(response).to redirect_to(routes_path(form_id: form.id))
+        end
+      end
+    end
+
+    context "with goto as end_of_form" do
+      it "sets skip_to_end to true" do
+        post create_route_path(form_id: form.id, page_id: page.id),
+             params: { forms_route_input: { answer_value: "Option 1", goto: "end_of_form" } }
+
+        condition = Condition.last
+        expect(condition.skip_to_end).to be true
+        expect(condition.goto_page_id).to be_nil
+      end
+    end
+
+    context "with goto as an exit page" do
+      let!(:exit_page) { create(:exit_page, question_page: page, heading: "Cannot continue", markdown: "You cannot continue") }
+
+      it "sets exit_page_id on the condition" do
+        post create_route_path(form_id: form.id, page_id: page.id),
+             params: { forms_route_input: { answer_value: "Option 1", goto: "exit_page_#{exit_page.id}" } }
+
+        condition = Condition.last
+        expect(condition.exit_page_id).to eq(exit_page.id)
+        expect(condition.goto_page_id).to be_nil
+        expect(condition.skip_to_end).to be false
+      end
+    end
+
+    context "with invalid params" do
+      it "re-renders new with unprocessable_content status" do
+        post create_route_path(form_id: form.id, page_id: page.id),
+             params: { forms_route_input: { answer_value: "", goto: "" } }
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response).to render_template("pages/routes/new")
+      end
+
+      it "does not create a condition" do
+        expect {
+          post create_route_path(form_id: form.id, page_id: page.id),
+               params: { forms_route_input: { answer_value: "", goto: "" } }
+        }.not_to(change(Condition, :count))
+      end
+    end
+  end
+
   describe "#show" do
     before do
       get show_routes_path(form_id: form.id, page_id: page.id)

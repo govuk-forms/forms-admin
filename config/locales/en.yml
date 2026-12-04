@@ -279,6 +279,7 @@ en:
     forms: Back to your forms
     group: Back to %{group_name}
     groups: Back to your groups
+    routes: Back to edit question routes
   banner:
     default:
       title: Important
@@ -318,6 +319,8 @@ en:
         welsh_translation_saved_and_completed: The Welsh version of your form has been saved and marked as complete
         welsh_translation_uploaded: Your CSV has been uploaded
         what_happens_next_saved: Your information about what happens next has been saved
+      page:
+        route_saved: Question %{question_number}’s route has been saved
       page_routes_deleted: Question %{question_number}’s routes have been deleted
       route_created: Route %{route_number} has been added
       route_deleted: Question %{question_number}’s route has been deleted
@@ -1891,6 +1894,7 @@ en:
     name_settings: Ask for a person’s name
     new_group: Give your group a name
     new_page: Edit question
+    new_route: Add a route from an option
     new_secondary_skip: 'Route for any other answer: set questions to skip'
     no_matching_organisation: Sorry, we couldn’t match your email address to an organisation
     non_crown_agreement_confirmation: You’ve agreed to the GOV.UK Forms agreement
@@ -2373,6 +2377,7 @@ en:
   routes:
     show:
       add_exit_page_html: Add an exit page <span class="govuk-visually-hidden">to question %{question_number}</span>
+      add_route_from_option_html: Add a route from an option <span class="govuk-visually-hidden">from question %{question_number}</span>
       back_to_your_questions_html: |
         <p>
           <a href="%{pages_link}">Back to your questions</a>
@@ -2384,10 +2389,6 @@ en:
         <div class="govuk-inset-text">
           <h2 class="govuk-heading-m">You cannot add any routes yet</h2>
           <p>You need more than one question in your form before you can add any routes.</p>
-        </div>
-      too_many_options_html: |
-        <div class="govuk-inset-text">
-          <p>You cannot add routes from answers if the question has more than 10 options. We hope to add this ability soon.</p>
         </div>
       using_routes_details_summary: Using routes
       using_routes_details_text_html: |

@@ -6,7 +6,13 @@ class Forms::RouteInput < BaseInput
   attribute :goto, GotoValueType.new
   attribute :answer_value
 
-  attr_accessor :page, :goto_page, :goto_options
+  attr_accessor :page, :goto_page, :goto_options, :validate_presence
+
+  validates :answer_value, presence: true, if: :validate_presence
+  validates :answer_value, inclusion: { in: ->(input) { input.answer_options.map(&:value) }, allow_blank: true }, if: :validate_answer_value_inclusion?
+
+  validates :goto, presence: true, if: :validate_presence
+  validates :goto, inclusion: { in: ->(input) { input.goto_options.map(&:last) }, allow_blank: true }, if: -> { goto_options.present? }
 
   validate :route_is_not_backwards
 
@@ -48,6 +54,17 @@ class Forms::RouteInput < BaseInput
     "After question #{page.position}, go to:"
   end
 
+  def answer_options
+    existing_answer_values = page.routing_conditions.map(&:answer_value)
+    options = page.answer_settings.selection_options
+                 .reject { |option| existing_answer_values.include?(option[:name]) }
+                 .map { |option| OpenStruct.new(value: option[:name], label: option[:name]) }
+    if page.is_optional && existing_answer_values.exclude?(Condition::NONE_OF_THE_ABOVE)
+      options << OpenStruct.new(value: Condition::NONE_OF_THE_ABOVE, label: I18n.t("page_conditions.none_of_the_above"))
+    end
+    options
+  end
+
 private
 
   def generic_route?
@@ -64,6 +81,32 @@ private
     return if goto_page.position > page.position
 
     errors.add(:goto, :backwards_route, message: error_message_for_backwards_route)
+  end
+
+  def goto_is_in_goto_values
+    return if goto.blank?
+
+    allowed_values = goto_options.map(&:last)
+    return if allowed_values.include?(goto)
+
+    errors.add(:goto, :inclusion)
+  end
+
+  def validate_answer_value_inclusion?
+    return false if answer_value.blank?
+    return false if page.blank?
+    return false if answer_value_unchanged_from_condition?
+
+    true
+  end
+
+  def answer_value_unchanged_from_condition?
+    return false if id.blank?
+
+    condition = Condition.find_by(id:)
+    return false if condition.blank?
+
+    condition.answer_value == answer_value
   end
 
   def error_message_for_backwards_route

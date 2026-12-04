@@ -15,6 +15,8 @@ class RoutesController < FormsController
     if @routes_input.submit
       if redirect_params.key?(:new_exit_page)
         redirect_to new_exit_page_path(@routes_input.form, redirect_params[:new_exit_page])
+      elsif redirect_params.key?(:new_route)
+        redirect_to new_route_path(@routes_input.form, redirect_params[:new_route])
       else
         redirect_to form_pages_path(@routes_input.form), success: t("banner.success.form.routing_saved")
       end
@@ -34,7 +36,7 @@ private
   end
 
   def redirect_params
-    params.permit(:new_exit_page)
+    params.permit(:new_exit_page, :new_route)
   end
 
   def form_with_pages_and_conditions

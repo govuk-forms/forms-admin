@@ -1,0 +1,35 @@
+<% set_page_title(title_with_error_prefix(t("page_titles.new_route"), route_input.errors&.any?)) %>
+<% content_for :back_link, govuk_back_link_to(routes_path(form_id: current_form.id), t("back_link.routes")) %>
+
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    <%= form_with(model: route_input, url: create_route_path(current_form.id, page.id)) do |f| %>
+      <% if route_input&.errors.any? %>
+        <%= f.govuk_error_summary %>
+      <% end %>
+
+      <h1 class="govuk-heading-l">
+        <span class="govuk-caption-l"><%= t("page_titles.routing_page_caption", question_number: page.position) %></span>
+        <%= t("page_titles.new_route") %>
+      </h1>
+
+      <%= govuk_summary_list do |summary_list|
+        summary_list.with_row do |row|
+          row.with_key { t("page_route_card.question_name_short", question_number: page.position) }
+          row.with_value { page.question_text }
+        end;
+      end %>
+
+      <%= f.govuk_collection_select :answer_value, route_input.answer_options, :value, :label, label: { class: "govuk-!-font-weight-bold" }, options: { include_blank: t("helpers.label.forms_route_input.default_answer_value") } %>
+      <%= f.govuk_select(:goto, label: { class: "govuk-!-font-weight-bold" }, options: { include_blank: t("helpers.label.forms_route_input.default_goto") }) do %>
+        <% route_input.goto_options.each do |label, value| %>
+          <%= tag.option value:, selected: value == route_input.goto do %>
+            <%= label %>
+          <% end %>
+        <% end %>
+      <% end %>
+
+      <%= f.govuk_submit t("save_and_continue") %>
+    <% end %>
+  </div>
+</div>

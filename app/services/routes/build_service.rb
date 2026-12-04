@@ -82,6 +82,29 @@ class Routes::BuildService
     end
   end
 
+  def build_new_route(page)
+    Forms::RouteInput.new(
+      page_id: page.id,
+      page:,
+      goto_options: options_for_goto_page(page),
+    )
+  end
+
+  def create_route_from_params(page, params)
+    route_input = Forms::RouteInput.new(
+      params.merge(page:, page_id: page.id),
+    )
+    route_input.validate_presence = true
+    route_input.goto_options = options_for_goto_page(page)
+
+    if route_input.valid?
+      changes_saved = Routes::SyncService.new(form:, routes: [route_input]).sync_conditions_from_routes
+      form.save_question_changes! if changes_saved
+    end
+
+    route_input
+  end
+
 private
 
   def build_routes_for_selection_page(page, conditions_by_key)
