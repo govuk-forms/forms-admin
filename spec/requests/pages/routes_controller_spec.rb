@@ -136,6 +136,71 @@ describe Pages::RoutesController, type: :request do
         }.not_to(change(Condition, :count))
       end
     end
+
+    context "when save_and_add_another is pressed" do
+      let(:save_and_add_another_params) do
+        { forms_route_input: { answer_value: "Option 1", goto: "page_#{pages.last.id}" }, save_and_add_another: "Save and add another route" }
+      end
+
+      context "with valid params and more options available" do
+        it "re-renders new with ok status" do
+          post create_route_path(form_id: form.id, page_id: page.id), params: save_and_add_another_params
+
+          expect(response).to have_http_status(:ok)
+          expect(response).to render_template("pages/routes/new")
+        end
+
+        it "creates a condition" do
+          expect {
+            post create_route_path(form_id: form.id, page_id: page.id), params: save_and_add_another_params
+          }.to change(Condition, :count).by(1)
+        end
+
+        it "shows a success flash" do
+          post create_route_path(form_id: form.id, page_id: page.id), params: save_and_add_another_params
+
+          expect(flash[:success]).to eq(I18n.t("banner.success.page.route_saved", question_number: page.position))
+        end
+
+        it "excludes the saved option from the new form's answer_value select" do
+          post create_route_path(form_id: form.id, page_id: page.id), params: save_and_add_another_params
+
+          expect(response.body).not_to include('value="Option 1"')
+          expect(response.body).to include('value="Option 2"')
+        end
+
+        it "includes the saved route in the response" do
+          post create_route_path(form_id: form.id, page_id: page.id), params: save_and_add_another_params
+
+          expect(response.body).to include("Option 1")
+        end
+      end
+
+      context "when all options are now routed" do
+        before do
+          create :condition, routing_page_id: page.id, check_page_id: page.id,
+                             goto_page_id: pages.last.id, answer_value: "Option 1"
+        end
+
+        it "redirects to routes page" do
+          post create_route_path(form_id: form.id, page_id: page.id),
+               params: { forms_route_input: { answer_value: "Option 2", goto: "page_#{pages.last.id}" }, save_and_add_another: "Save and add another route" }
+
+          expect(response).to redirect_to(routes_path(form_id: form.id))
+          expect(flash[:success]).to eq(I18n.t("banner.success.page.route_saved", question_number: page.position))
+        end
+      end
+
+      context "with invalid params" do
+        it "re-renders new with unprocessable_content status" do
+          post create_route_path(form_id: form.id, page_id: page.id),
+               params: { forms_route_input: { answer_value: "", goto: "" }, save_and_add_another: "Save and add another route" }
+
+          expect(response).to have_http_status(:unprocessable_content)
+          expect(response).to render_template("pages/routes/new")
+        end
+      end
+    end
   end
 
   describe "#show" do

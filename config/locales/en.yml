@@ -2384,6 +2384,8 @@ en:
       live: live
       live-or-archived: live or archived
   routes:
+    new:
+      save_and_add_another_route: Save and add another route
     show:
       add_exit_page_html: Add an exit page <span class="govuk-visually-hidden">to question %{question_number}</span>
       add_route_from_option_html: Add a route from an option <span class="govuk-visually-hidden">from question %{question_number}</span>

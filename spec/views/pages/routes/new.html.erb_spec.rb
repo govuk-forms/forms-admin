@@ -4,9 +4,10 @@ describe "pages/routes/new.html.erb" do
   let(:form) { create :form, pages: [page, create(:page, position: 2), create(:page, position: 3)], name: "Test Form" }
   let(:page) { create :page, :with_selection_settings, position: 1 }
   let(:route_input) { Routes::BuildService.new(form:).build_new_route(page) }
+  let(:saved_routes) { [] }
 
   before do
-    render template: "pages/routes/new", locals: { current_form: form, page:, route_input: }
+    render template: "pages/routes/new", locals: { current_form: form, page:, route_input:, saved_routes: }
   end
 
   it "has the correct title" do
