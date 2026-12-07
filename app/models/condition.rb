@@ -173,6 +173,14 @@ class Condition < ApplicationRecord
     update!(exit_page_heading_cy: nil, exit_page_markdown_cy: nil) unless is_exit_page?
   end
 
+  def option_index
+    if answer_value == NONE_OF_THE_ABOVE
+      routing_page.answer_settings.selection_options.length + 1
+    else
+      routing_page.answer_settings.selection_options.find_index { |option| option["value"] == answer_value } + 1
+    end
+  end
+
 private
 
   def legacy_exit_page_content_assigned?

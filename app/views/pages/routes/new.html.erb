@@ -21,9 +21,9 @@
       end %>
 
       <% if saved_routes.present? %>
-        <ul class="govuk-list govuk-list--bullet">
+        <ul class="govuk-list">
           <% saved_routes.each do |route| %>
-            <li>If "<%= route[:answer_value] %>", go to: <%= route[:destination] %></li>
+            <li><%= t("page_route_card.route_to", option_index: route[:option_index], answer_value: route[:answer_value]) %><%= route[:destination] %></li>
           <% end %>
         </ul>
       <% end %>

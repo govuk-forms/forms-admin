@@ -72,7 +72,7 @@ private
                       goto_page = current_form.pages.find { |p| p.id == condition.goto_page_id }
                       goto_page ? "#{goto_page.position}. #{goto_page.question_text}" : nil
                     end
-      { answer_value: condition.answer_value, destination: }
+      { answer_value: condition.answer_value, destination:, option_index: condition.option_index }
     end
   end
 
