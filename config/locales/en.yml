@@ -160,6 +160,7 @@ en:
               routing_page_after: The question to skip to cannot be before the question to skip from
             routing_page_id:
               blank: Select the question to skip from
+              invalid: Select the question to skip from
   activerecord:
     errors:
       models:

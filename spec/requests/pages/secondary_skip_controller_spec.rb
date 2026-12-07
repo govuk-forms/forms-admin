@@ -121,6 +121,37 @@ RSpec.describe Pages::SecondarySkipController, type: :request do
           expect(response).to render_template("pages/secondary_skip/new")
         end
       end
+
+      context "when the routing_page_id is a page on a form the user cannot edit" do
+        subject(:post_create) { post create_secondary_skip_path(form_id: form.id, page_id: page.id), params: other_form_params }
+
+        let(:other_form) { create :form, :live, :with_pages }
+        let(:other_page) { other_form.pages.first }
+
+        let(:other_form_params) do
+          {
+            pages_secondary_skip_input: {
+              routing_page_id: other_page.id.to_s,
+              goto_page_id: "end_of_form",
+            },
+          }
+        end
+
+        it "returns unprocessable content" do
+          post_create
+          expect(response).to have_http_status(:unprocessable_content)
+          expect(response).to render_template("pages/secondary_skip/new")
+        end
+
+        it "does not add a condition to the other form" do
+          expect { post_create }.not_to change(Condition, :count)
+          expect(other_page.reload.routing_conditions).to be_empty
+        end
+
+        it "does not change the other form" do
+          expect { post_create }.not_to(change { other_form.reload.attributes })
+        end
+      end
     end
   end
 
@@ -235,6 +266,33 @@ RSpec.describe Pages::SecondarySkipController, type: :request do
             post_update
             expect(response).to have_http_status(:unprocessable_content)
             expect(response).to render_template("pages/secondary_skip/edit")
+          end
+        end
+
+        context "when the routing_page_id is a page on a form the user cannot edit" do
+          subject(:post_update) { post update_secondary_skip_path(form_id: form.id, page_id: page.id), params: other_form_params }
+
+          let(:other_form) { create :form, :live, :with_pages }
+          let(:other_page) { other_form.pages.first }
+
+          let(:other_form_params) do
+            {
+              pages_secondary_skip_input: {
+                routing_page_id: other_page.id.to_s,
+                goto_page_id: "end_of_form",
+              },
+            }
+          end
+
+          it "returns unprocessable content" do
+            post_update
+            expect(response).to have_http_status(:unprocessable_content)
+            expect(response).to render_template("pages/secondary_skip/edit")
+          end
+
+          it "does not add a condition to the other form" do
+            expect { post_update }.not_to change(Condition, :count)
+            expect(other_page.reload.routing_conditions).to be_empty
           end
         end
       end
