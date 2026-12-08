@@ -922,27 +922,6 @@ RSpec.describe Form, type: :model do
     end
   end
 
-  describe "#destroy" do
-    let(:form) { create :form }
-
-    context "when form is in a group" do
-      let(:form) { create :form }
-
-      before do
-        group = create :group
-        GroupForm.create!(group:, form:)
-      end
-
-      it "destroys the GroupForm" do
-        expect {
-          form.destroy
-        }.to change(GroupForm, :count).by(-1)
-
-        expect(GroupForm.find_by(form_id: form.id)).to be_nil
-      end
-    end
-  end
-
   describe "#all_ready_for_live?" do
     before do
       task_status_service = instance_double(TaskStatusService)

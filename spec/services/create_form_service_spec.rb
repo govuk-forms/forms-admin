@@ -18,10 +18,10 @@ RSpec.describe CreateFormService do
       expect(Form.last).to have_attributes(creator_id: 100, name: "Test form")
     end
 
-    it "creates a group_form record" do
+    it "adds the form to the group" do
       create_form_service.create!(creator:, group:, name:)
 
-      expect(GroupForm.last).to have_attributes(form_id: Form.last.id, group_id: 1000)
+      expect(Form.last).to have_attributes(group_id: 1000)
     end
 
     context "when the group's organisation has a default brand" do

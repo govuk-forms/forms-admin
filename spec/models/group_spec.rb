@@ -194,66 +194,22 @@ RSpec.describe Group, type: :model do
   end
 
   describe "associating forms with groups" do
-    let(:form) { create :form }
-
     it "can have zero forms" do
-      group = build :group
+      group = create :group
 
-      expect(group.group_forms).to be_empty
+      expect(group.forms).to be_empty
     end
 
-    it "can be associated with a form ID" do
-      group = build(:group, id: 1)
-      group.group_forms.build(form:)
-      group.save!
+    it "can have many forms" do
+      group = create :group
+      forms = create_list(:form, 3, group:)
 
-      expect(described_class.find(1).group_forms).to eq [
-        GroupForm.build(form: form, group_id: 1),
-      ]
-    end
-
-    it "can be associated with many form IDs" do
-      group = build(:group, id: 1)
-      forms = create_list(:form, 3)
-      group.group_forms.build(form: forms.first)
-      group.group_forms.build(form: forms.second)
-      group.group_forms.build(form: forms.third)
-      group.save!
-
-      expect(described_class.find(1).group_forms).to contain_exactly(GroupForm.build(form: forms.first, group_id: 1), GroupForm.build(form: forms.second, group_id: 1), GroupForm.build(form: forms.third, group_id: 1))
-    end
-
-    it "is associated with a form through the form ID" do
-      group = build(:group, id: 1)
-      group.group_forms.build(form:)
-      group.save!
-
-      expect(described_class.find(1).group_forms[0].form).to eq form
-    end
-
-    it "associates forms with groups through the form ID" do
-      group = build(:group, id: 1)
-      group.group_forms.build(form:)
-      group.save!
-
-      expect(GroupForm.find_by(form:).group).to eq group
-    end
-
-    it "raises an error if a form already belongs to a group" do
-      group = build(:group, id: 1)
-      group.group_forms.build(form:)
-      group.save!
-
-      other_group = build(:group, id: 2)
-      other_group.group_forms.build(form:)
-
-      expect { other_group.save! }.to raise_error ActiveRecord::RecordNotUnique
+      expect(group.forms).to match_array(forms)
     end
 
     it "prevents deleting a group if it associated with one or more forms" do
-      group = build(:group, id: 1)
-      group.group_forms.build(form:)
-      group.save!
+      group = create :group
+      create(:form, group:)
 
       expect { group.destroy! }.to raise_error ActiveRecord::DeleteRestrictionError
     end

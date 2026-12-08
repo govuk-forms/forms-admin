@@ -13,7 +13,7 @@ class FormCopyService
 
   def initialize(form, logged_in_user)
     @form = form
-    @copied_form = Form.new
+    @copied_form = Form.new(group: form.group)
     @logged_in_user = logged_in_user
     @exit_page_id_mapping = {}
     @exit_pages_by_condition_id = {}
@@ -37,8 +37,6 @@ class FormCopyService
       @copied_form.copied_from_id = @form.id
       @copied_form.creator_id = @logged_in_user.id
       @copied_form.save!
-
-      copy_group
 
       # Copy Welsh translations if available
       if content&.[]("available_languages")&.include?("cy")
@@ -176,10 +174,6 @@ private
     exit_page = routing_page.exit_pages.create!(heading:, markdown:)
     @exit_pages_by_condition_id[condition_data["id"]] = exit_page
     exit_page
-  end
-
-  def copy_group
-    GroupForm.create(group_id: @form.group.id, form_id: @copied_form.id)
   end
 
   def copy_welsh_page_translations(welsh_steps)

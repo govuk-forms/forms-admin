@@ -6,7 +6,6 @@ class Form < ApplicationRecord
 
   has_many :pages, -> { order(position: :asc) }, dependent: :destroy
   has_one :form_submission_email, dependent: :destroy
-  has_one :group_form, dependent: :destroy
   has_many :form_documents, dependent: :destroy
   has_one :draft_welsh_form_document, -> { where tag: "draft", language: :cy }, class_name: "FormDocument"
   has_one :draft_form_document, -> { where tag: "draft", language: :en }, class_name: "FormDocument"
@@ -215,10 +214,6 @@ class Form < ApplicationRecord
     pages.count { |p| p.answer_type.to_sym == :file }
   end
 
-  after_destroy do
-    group_form&.destroy
-  end
-
   def as_form_document(live_at: nil, language: :en)
     content = as_json(
       only: [:id, *FORM_DOCUMENT_ATTRIBUTES],
@@ -314,10 +309,6 @@ private
 
   def has_routing_conditions
     pages.filter { |p| p.routing_conditions.any? }.any?
-  end
-
-  def group_form
-    GroupForm.find_by_form_id(id)
   end
 
   def steps
