@@ -308,8 +308,10 @@ if (HostingEnvironment.local_development? || HostingEnvironment.review?) && User
         is_optional: true,
       ),
       Page.create(
-        question_text: "File upload",
+        question_text: "Upload a file",
         question_text_cy: "Uwchlwytho ffeil",
+        page_heading: "File upload",
+        page_heading_cy: "Uwchlwytho ffeil",
         guidance_markdown: "This is an example of a file upload question, and an example of a question with guidance text.\r\n\r\n## Guidance text\r\n\r\nGuidance text allows limited text formatting including:\r\n\r\n* Ordered lists\r\n* Unordered lists\r\n* [Links](#)\r\n\r\n### Markdown formatting\r\n\r\nGuidance text is formatted using Markdown syntax, however not all Markdown styles are allowed; for instance trying to use bold or italic text will result in a validation error.",
         guidance_markdown_cy: "Dyma enghraifft o gwestiwn sy'n gofyn am uwchlwytho ffeil, ac enghraifft o gwestiwn sy'n cynnwys testun canllaw.\r\n\r\n## Testun canllaw\r\n\r\nMae testun canllaw yn caniatáu fformatio testun cyfyngedig, gan gynnwys:\r\n\r\n* Rhestrau wedi'u rhifo\r\n* Rhestrau heb eu rhifo\r\n* [Dolenni](#)\r\n\r\n### Fformatio Markdown\r\n\r\nCaiff testun canllaw ei fformatio gan ddefnyddio cystrawen Markdown; fodd bynnag, ni chaniateir pob arddull Markdown. Er enghraifft, bydd ceisio defnyddio testun trwm neu italig yn arwain at wall dilysu.",
         answer_type: "file",
