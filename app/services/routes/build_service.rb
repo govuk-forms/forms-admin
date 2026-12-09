@@ -98,15 +98,34 @@ class Routes::BuildService
     )
   end
 
-  def create_route_from_params(page, params)
+  def build_existing_routes_from_params(page, existing_routes_params)
+    return [] if existing_routes_params.blank?
+
+    goto_type = GotoValueType.new
+
+    existing_routes_params.values.map do |route_attrs|
+      goto = goto_type.cast(route_attrs[:goto])
+      Forms::RouteInput.new(
+        page_id: page.id,
+        page:,
+        answer_value: route_attrs[:answer_value],
+        goto:,
+        goto_options: options_for_goto_page(page, goto),
+      )
+    end
+  end
+
+  def create_route_from_params(page, params, existing_routes: [])
     route_input = Forms::RouteInput.new(
       params.merge(page:, page_id: page.id),
     )
-    route_input.validate_presence = true
+    new_route_blank = params[:answer_value].blank? && params[:goto].blank?
+    route_input.validate_presence = !(new_route_blank && existing_routes_changed?(page, existing_routes))
     route_input.goto_options = options_for_goto_page(page)
 
     if route_input.valid?
-      changes_saved = Routes::SyncService.new(form:, routes: [route_input]).sync_conditions_from_routes
+      routes_to_sync = new_route_blank ? existing_routes : existing_routes + [route_input]
+      changes_saved = Routes::SyncService.new(form:, routes: routes_to_sync).sync_conditions_from_routes
       form.save_question_changes! if changes_saved
     end
 
@@ -134,6 +153,17 @@ private
       goto_page: condition&.goto_page,
       goto_options: options_for_goto_page(page, selected, for_default_route: true),
     )
+  end
+
+  def existing_routes_changed?(page, submitted_routes)
+    return false if submitted_routes.empty?
+
+    saved_conditions = page.routing_conditions.reload.index_by { |c| c.answer_value.presence }
+
+    submitted_routes.any? do |route|
+      saved_condition = saved_conditions[route.answer_value]
+      saved_condition.nil? || goto_value_for(saved_condition) != route.goto
+    end
   end
 
   def build_routes_for_selection_page(page, conditions_by_key, existing_only: false)

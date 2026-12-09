@@ -607,5 +607,108 @@ RSpec.describe Routes::BuildService do
         }.not_to(change(Condition, :count))
       end
     end
+
+    context "when new route params are blank and existing routes have changed" do
+      let!(:existing_condition) do
+        create(:condition, routing_page_id: pages.first.id, check_page_id: pages.first.id,
+                           goto_page_id: pages.second.id, answer_value: "Option 1")
+      end
+
+      let(:changed_existing_route) do
+        Forms::RouteInput.new(
+          page_id: pages.first.id,
+          page: pages.first,
+          answer_value: "Option 1",
+          goto: GotoValue::Page.new(pages.last.id),
+          goto_options: service.options_for_goto_page(pages.first),
+        )
+      end
+
+      it "returns a valid route_input" do
+        route_input = service.create_route_from_params(
+          pages.first,
+          { answer_value: "", goto: "" },
+          existing_routes: [changed_existing_route],
+        )
+        expect(route_input).to be_valid
+      end
+
+      it "syncs the existing route changes" do
+        service.create_route_from_params(
+          pages.first,
+          { answer_value: "", goto: "" },
+          existing_routes: [changed_existing_route],
+        )
+        existing_condition.reload
+        expect(existing_condition.goto_page_id).to eq(pages.last.id)
+      end
+
+      it "does not create a new condition" do
+        expect {
+          service.create_route_from_params(
+            pages.first,
+            { answer_value: "", goto: "" },
+            existing_routes: [changed_existing_route],
+          )
+        }.not_to change(Condition, :count)
+      end
+    end
+
+    context "when new route params are blank and existing routes have not changed" do
+      let(:existing_condition) do
+        create(:condition, routing_page_id: pages.first.id, check_page_id: pages.first.id,
+                           goto_page_id: pages.second.id, answer_value: "Option 1")
+      end
+
+      let(:unchanged_existing_route) do
+        existing_condition
+
+        Forms::RouteInput.new(
+          page_id: pages.first.id,
+          page: pages.first,
+          answer_value: "Option 1",
+          goto: GotoValue::Page.new(pages.second.id),
+          goto_options: service.options_for_goto_page(pages.first),
+        )
+      end
+
+      it "returns an invalid route_input with presence errors" do
+        route_input = service.create_route_from_params(
+          pages.first,
+          { answer_value: "", goto: "" },
+          existing_routes: [unchanged_existing_route],
+        )
+        expect(route_input).not_to be_valid
+        expect(route_input.errors[:answer_value]).to be_present
+        expect(route_input.errors[:goto]).to be_present
+      end
+    end
+
+    context "when new route params are blank and an existing route is changed to default" do
+      let!(:existing_condition) do
+        create(:condition, routing_page_id: pages.first.id, check_page_id: pages.first.id,
+                           goto_page_id: pages.last.id, answer_value: "Option 1")
+      end
+
+      let(:default_existing_route) do
+        Forms::RouteInput.new(
+          page_id: pages.first.id,
+          page: pages.first,
+          answer_value: "Option 1",
+          goto: GotoValue::DefaultValue.new,
+          goto_options: service.options_for_goto_page(pages.first),
+        )
+      end
+
+      it "returns a valid route_input and destroys the condition" do
+        route_input = service.create_route_from_params(
+          pages.first,
+          { answer_value: "", goto: "" },
+          existing_routes: [default_existing_route],
+        )
+        expect(route_input).to be_valid
+        expect(Condition.exists?(existing_condition.id)).to be false
+      end
+    end
   end
 end

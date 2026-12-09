@@ -1818,7 +1818,6 @@ en:
     question_name_long: "%{question_number}. %{question_text}"
     question_name_short: Question %{question_number}
     route_title: Route %{route_number}
-    route_to: 'If option %{option_index} (“%{answer_value}”), go to:'
     secondary_skip_after: Then after
     secondary_skip_then: skip the person to
     set_secondary_skip: Set one or more questions to skip later in the form (optional)

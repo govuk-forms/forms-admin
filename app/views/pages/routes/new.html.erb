@@ -20,24 +20,31 @@
         end;
       end %>
 
-      <% if saved_routes.present? %>
+      <% if existing_routes.present? %>
         <div class="app-page-routes">
           <h2 class="govuk-heading-s">
             Routes
           </h2>
-          <ul class="govuk-list">
-            <% saved_routes.each do |route| %>
-              <li><%= t("page_route_card.route_to", option_index: route[:option_index], answer_value: route[:answer_value]) %><%= route[:destination] %></li>
+          <% existing_routes.each_with_index do |route, index| %>
+            <%= fields_for("existing_routes[#{index}]", route) do |route_form| %>
+              <%= route_form.hidden_field(:page_id) %>
+              <%= route_form.hidden_field(:answer_value) %>
+              <%= route_form.govuk_select(
+                :goto,
+                options_for_select(route.goto_options, route.goto),
+                label: { text: route.label_text },
+                class: ["govuk-!-width-full"],
+              ) %>
             <% end %>
-          </ul>
+          <% end %>
         </div>
       <% end %>
 
       <h2 class="govuk-heading-s">
         Add a new route
       </h2>
-      <%= f.govuk_collection_select :answer_value, route_input.answer_options, :value, :label, options: { include_blank: t("helpers.label.forms_route_input.default_answer_value") } %>
-      <%= f.govuk_select(:goto, options: { include_blank: t("helpers.label.forms_route_input.default_goto") }) do %>
+      <%= f.govuk_collection_select :answer_value, route_input.answer_options, :value, :label, options: { include_blank: t("helpers.label.forms_route_input.default_answer_value") }, class: ["govuk-!-width-full"] %>
+      <%= f.govuk_select(:goto, options: { include_blank: t("helpers.label.forms_route_input.default_goto") }, class: ["govuk-!-width-full"]) do %>
         <% route_input.goto_options.each do |label, value| %>
           <%= tag.option value:, selected: value == route_input.goto do %>
             <%= label %>

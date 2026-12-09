@@ -135,6 +135,81 @@ describe Pages::RoutesController, type: :request do
                params: { forms_route_input: { answer_value: "", goto: "" } }
         }.not_to(change(Condition, :count))
       end
+
+      context "with saved routes submitted but unchanged" do
+        before do
+          create :condition, routing_page_id: page.id, check_page_id: page.id,
+                             goto_page_id: pages[1].id, answer_value: "Option 1"
+        end
+
+        it "preserves saved routes in the re-render" do
+          post create_route_path(form_id: form.id, page_id: page.id),
+               params: {
+                 forms_route_input: { answer_value: "", goto: "" },
+                 existing_routes: { "0" => { page_id: page.id, answer_value: "Option 1", goto: "page_#{pages[1].id}" } },
+               }
+
+          expect(response.body).to include('value="Option 1"')
+          expect(response.body).to include("select")
+        end
+      end
+    end
+
+    context "when new route is blank but existing routes changed" do
+      let!(:existing_condition) do
+        create :condition, routing_page_id: page.id, check_page_id: page.id,
+                           goto_page_id: pages[1].id, answer_value: "Option 1"
+      end
+
+      it "redirects to routes page with success message" do
+        post create_route_path(form_id: form.id, page_id: page.id),
+             params: {
+               forms_route_input: { answer_value: "", goto: "" },
+               existing_routes: { "0" => { page_id: page.id, answer_value: "Option 1", goto: "page_#{pages.last.id}" } },
+             }
+
+        expect(response).to redirect_to(routes_path(form_id: form.id))
+        expect(flash[:success]).to eq(I18n.t("banner.success.page.route_saved", question_number: page.position))
+      end
+
+      it "updates the existing condition" do
+        post create_route_path(form_id: form.id, page_id: page.id),
+             params: {
+               forms_route_input: { answer_value: "", goto: "" },
+               existing_routes: { "0" => { page_id: page.id, answer_value: "Option 1", goto: "page_#{pages.last.id}" } },
+             }
+
+        existing_condition.reload
+        expect(existing_condition.goto_page_id).to eq(pages.last.id)
+      end
+
+      it "does not create a new condition" do
+        expect {
+          post create_route_path(form_id: form.id, page_id: page.id),
+               params: {
+                 forms_route_input: { answer_value: "", goto: "" },
+                 existing_routes: { "0" => { page_id: page.id, answer_value: "Option 1", goto: "page_#{pages.last.id}" } },
+               }
+        }.not_to change(Condition, :count)
+      end
+    end
+
+    context "when new route is blank and existing routes unchanged" do
+      before do
+        create :condition, routing_page_id: page.id, check_page_id: page.id,
+                           goto_page_id: pages[1].id, answer_value: "Option 1"
+      end
+
+      it "re-renders with validation errors" do
+        post create_route_path(form_id: form.id, page_id: page.id),
+             params: {
+               forms_route_input: { answer_value: "", goto: "" },
+               existing_routes: { "0" => { page_id: page.id, answer_value: "Option 1", goto: "page_#{pages[1].id}" } },
+             }
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response).to render_template("pages/routes/new")
+      end
     end
 
     context "when save_and_add_another is pressed" do
@@ -165,8 +240,11 @@ describe Pages::RoutesController, type: :request do
         it "excludes the saved option from the new form's answer_value select" do
           post create_route_path(form_id: form.id, page_id: page.id), params: save_and_add_another_params
 
-          expect(response.body).not_to include('value="Option 1"')
-          expect(response.body).to include('value="Option 2"')
+          # Check that Option 1 is not in the NEW route's answer_value select (but may be in saved routes)
+          html = response.body
+          new_form_section = html.match(/<h2 class="govuk-heading-s">\s*Add a new route\s*<\/h2>(.*)<\/form>/m)[1]
+          expect(new_form_section).not_to include('value="Option 1"')
+          expect(new_form_section).to include('value="Option 2"')
         end
 
         it "includes the saved route in the response" do
@@ -198,6 +276,34 @@ describe Pages::RoutesController, type: :request do
 
           expect(response).to have_http_status(:unprocessable_content)
           expect(response).to render_template("pages/routes/new")
+        end
+      end
+
+      context "with saved routes updated" do
+        let!(:existing_condition) do
+          create :condition, routing_page_id: page.id, check_page_id: page.id,
+                             goto_page_id: pages[1].id, answer_value: "Option 1"
+        end
+
+        it "updates saved route destination" do
+          post create_route_path(form_id: form.id, page_id: page.id),
+               params: {
+                 forms_route_input: { answer_value: "Option 2", goto: "page_#{pages.last.id}" },
+                 existing_routes: { "0" => { page_id: page.id, answer_value: "Option 1", goto: "page_#{pages.last.id}" } },
+               }
+
+          existing_condition.reload
+          expect(existing_condition.goto_page_id).to eq(pages.last.id)
+        end
+
+        it "destroys condition when saved route changed to default" do
+          post create_route_path(form_id: form.id, page_id: page.id),
+               params: {
+                 forms_route_input: { answer_value: "Option 2", goto: "page_#{pages.last.id}" },
+                 existing_routes: { "0" => { page_id: page.id, answer_value: "Option 1", goto: "default" } },
+               }
+
+          expect(Condition.exists?(existing_condition.id)).to be false
         end
       end
     end
