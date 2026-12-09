@@ -22,7 +22,10 @@ class Routes::BuildService
       when :selection_options_routes
         build_routes_for_selection_page(page, conditions_by_key)
       when :existing_selection_options_routes
-        build_routes_for_existing_conditions_for_selection_page(page, conditions_by_key)
+        build_routes_for_existing_conditions_for_selection_page(
+          page, conditions_by_key,
+          include_default_route: page.has_options_without_routes?
+        )
       when :generic_route
         build_route_for_generic_page(page, conditions_by_key)
       else
@@ -105,32 +108,31 @@ class Routes::BuildService
     route_input
   end
 
-private
-
-  def build_routes_for_selection_page(page, conditions_by_key)
-    options = page.answer_settings&.selection_options&.dup || []
-
-    options << NONE_OF_THE_ABOVE_OPTION if page.is_optional
-
-    options.map do |option|
-      answer_value = option["value"]
-      key = [page.id, answer_value]
-      condition = conditions_by_key[key]
-      goto = goto_value_for(condition)
-
-      Forms::RouteInput.new(
-        id: condition&.id,
-        page_id: page.id,
-        page:,
-        answer_value:,
-        goto:,
-        goto_page: condition&.goto_page,
-        goto_options: options_for_goto_page(page, goto),
-      )
-    end
+  def build_routes_for_existing_conditions_for_selection_page(page, conditions_by_key, include_default_route: false)
+    routes = build_routes_for_selection_page(page, conditions_by_key, existing_only: true)
+    routes << build_default_route_for_selection_page(page, conditions_by_key) if include_default_route
+    routes
   end
 
-  def build_routes_for_existing_conditions_for_selection_page(page, conditions_by_key)
+private
+
+
+  def build_default_route_for_selection_page(page, conditions_by_key)
+    key = [page.id, nil]
+    condition = conditions_by_key[key]
+
+    selected = GotoValue::Page.new(condition.goto_page_id) if condition&.goto_page_id.present?
+    Forms::RouteInput.new(
+      id: condition&.id,
+      page_id: page.id,
+      page:,
+      goto: goto_value_for(condition),
+      goto_page: condition&.goto_page,
+      goto_options: options_for_goto_page(page, selected),
+    )
+  end
+
+  def build_routes_for_selection_page(page, conditions_by_key, existing_only: false)
     options = page.answer_settings&.selection_options&.dup || []
 
     options << NONE_OF_THE_ABOVE_OPTION if page.is_optional
@@ -141,15 +143,15 @@ private
       condition = conditions_by_key[key]
       goto = goto_value_for(condition)
 
-      next unless condition
+      next if existing_only && condition.nil?
 
       Forms::RouteInput.new(
-        id: condition.id,
+        id: condition&.id,
         page_id: page.id,
         page:,
         answer_value:,
         goto:,
-        goto_page: condition.goto_page,
+        goto_page: condition&.goto_page,
         goto_options: options_for_goto_page(page, goto),
       )
     end

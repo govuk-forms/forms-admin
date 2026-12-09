@@ -405,13 +405,13 @@ describe "routes/show.html.erb" do
             ]
           end
 
-          it "has inputs for each selection option with a condition" do
+          it "has inputs for each selection option with a condition and a dropdown for the default route" do
             render_page
 
             expect(rendered).to have_css("ol.app-routes-list") do |ol|
               li = ol.find_all("> li")
 
-              expect(li[0]).to have_css(".govuk-select", count: 2)
+              expect(li[0]).to have_css(".govuk-select", count: 3)
               expect(li[1]).to have_css(".govuk-select", count: 1)
               expect(li[2]).to have_no_css(".govuk-select")
             end
@@ -427,6 +427,33 @@ describe "routes/show.html.erb" do
         it "has a button for adding routes" do
           render_page
           expect(rendered).to have_button("Add a route from an option from question 1", name: "new_route", value: pages.first.id)
+        end
+
+        context "when some options already have routing conditions" do
+          let(:routing_conditions) do
+            [
+              build_stubbed(:condition, routing_page_id: 101, goto_page_id: 103, answer_value: "Option 5"),
+            ]
+          end
+
+          it "shows a dropdown for all other options" do
+            render_page
+            expect(rendered).to have_text("All other options, go to:")
+            expect(rendered).to have_css(".govuk-select")
+          end
+        end
+
+        context "when all options have individual routes" do
+          let(:routing_conditions) do
+            (1..11).map do |i|
+              build_stubbed(:condition, routing_page_id: 101, goto_page_id: 103, answer_value: "Option #{i}")
+            end
+          end
+
+          it "does not show the default route text" do
+            render_page
+            expect(rendered).to have_no_text("All other options go to")
+          end
         end
       end
     end
