@@ -141,16 +141,25 @@ RSpec.describe Routes::BuildService do
                 create(:condition, routing_page_id: pages.first.id, answer_value: "Option 1", goto_page_id: pages.third.id),
                 create(:condition, routing_page_id: pages.first.id, answer_value: "Option 11", skip_to_end: true),
               ]
+
+              pages.each(&:reload)
             end
 
             it "builds a route input for each option with a condition" do
-              pages.each(&:reload)
-
               routes = service.build_routes
 
-              expect(routes.length).to eq(4)
+              expect(routes.length).to eq(5)
               expect(routes).to all be_a(Forms::RouteInput)
-              expect(routes.filter { it.page_id == pages.first.id }.length).to eq(2)
+
+              page1_routes = routes.filter { it.page_id == pages.first.id }
+              expect(page1_routes.length).to eq(3)
+            end
+
+            it "builds a route input for the default route" do
+              routes = service.build_routes
+
+              default_route = routes.find { it.answer_value.nil? }
+              expect(default_route).not_to be_nil
             end
           end
         end
