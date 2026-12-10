@@ -51,7 +51,7 @@ describe "pages/conditions/delete.html.erb" do
   end
 
   it "has a submit button" do
-    expect(rendered).to have_css("button[type='submit'].govuk-button", text: I18n.t("save_and_continue"))
+    expect(rendered).to have_button(I18n.t("save_and_continue"), type: "submit", class: "govuk-button")
   end
 
   context "when there is a validation error" do
@@ -71,7 +71,7 @@ describe "pages/conditions/delete.html.erb" do
     let(:secondary_skip_condition) { nil }
 
     it "does not render a warning" do
-      expect(rendered).not_to have_css ".govuk-notification-banner"
+      expect(rendered).to have_no_css ".govuk-notification-banner"
     end
   end
 
@@ -106,7 +106,7 @@ describe "pages/conditions/delete.html.erb" do
       end
 
       it "does not render a warning" do
-        expect(rendered).not_to have_css ".govuk-notification-banner", text: "If you delete this route, the route for any other answer will also be deleted"
+        expect(rendered).to have_no_css ".govuk-notification-banner", text: "If you delete this route, the route for any other answer will also be deleted"
       end
     end
   end

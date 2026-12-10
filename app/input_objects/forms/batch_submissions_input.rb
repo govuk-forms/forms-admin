@@ -23,8 +23,8 @@ class Forms::BatchSubmissionsInput < BaseInput
 
   def assign_form_values
     self.batch_frequencies ||= []
-    self.batch_frequencies << "daily" if form.delivery_configurations.daily.any?
-    self.batch_frequencies << "weekly" if form.delivery_configurations.weekly.any?
+    batch_frequencies << "daily" if form.delivery_configurations.daily.any?
+    batch_frequencies << "weekly" if form.delivery_configurations.weekly.any?
     self
   end
 

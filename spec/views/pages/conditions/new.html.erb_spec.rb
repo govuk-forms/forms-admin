@@ -25,6 +25,6 @@ describe "pages/conditions/new.html.erb" do
   end
 
   it "has a submit button" do
-    expect(rendered).to have_css("button[type='submit'].govuk-button", text: I18n.t("save_and_continue"))
+    expect(rendered).to have_button(I18n.t("save_and_continue"), type: "submit", class: "govuk-button")
   end
 end

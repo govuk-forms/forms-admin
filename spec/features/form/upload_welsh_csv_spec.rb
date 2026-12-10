@@ -49,7 +49,7 @@ private
 
   def and_i_do_not_see_inputs_for_the_selection_options_for_a_long_list
     expect(page).to have_text(I18n.t("forms.welsh_translation.new.long_list_of_selection_options"))
-    expect(page).not_to have_text("Enter Welsh option")
+    expect(page).to have_no_text("Enter Welsh option")
   end
 
   def and_i_click_the_upload_csv_link
@@ -58,7 +58,7 @@ private
 
   def then_i_see_the_upload_page
     expect(page.find("h1")).to have_text "Upload new Welsh content as a CSV"
-    expect(page).to have_css("input[type=file]", visible: :hidden)
+    expect(page).to have_field(type: "file", visible: :hidden)
     expect(page).to have_css("[data-module='govuk-file-upload']")
     # False positive on the button GOV.UK Frontend adds to the file upload. Its accessible name
     # includes all of its visible text, but axe joins the text of its child elements without a

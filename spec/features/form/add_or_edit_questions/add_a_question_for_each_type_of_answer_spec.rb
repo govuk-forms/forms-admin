@@ -75,7 +75,7 @@ private
     fill_in_date_settings if answer_type == "date"
     fill_in_address_settings if answer_type == "address"
     fill_in_name_settings if answer_type == "name"
-    expect(page.find("h1")).to have_content "Edit question"
+    expect(page.find("h1")).to have_text "Edit question"
     expect_page_to_have_no_axe_errors(page)
   end
 
@@ -105,7 +105,7 @@ private
       click_on "Add a question"
     end
     expect(page.find("h1")).to have_text "What kind of answer do you need to this question?"
-    expect(page).not_to have_selector("main input:checked", visible: :hidden), "Type of answer page should not have any preselected radio buttons"
+    expect(page).not_to have_css("main input:checked", visible: :hidden), "Type of answer page should not have any preselected radio buttons"
     expect_page_to_have_no_axe_errors(page)
   end
 
@@ -124,7 +124,7 @@ private
 
   def and_i_can_see_a_list_of_existing_pages
     expect(page.find("h1")).to have_text "Add and edit your questions"
-    expect(page).to have_selector(".govuk-summary-list__row", count: 5)
+    expect(page).to have_css(".govuk-summary-list__row", count: 5)
     expect_page_to_have_no_axe_errors(page)
   end
 

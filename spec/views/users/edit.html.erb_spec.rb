@@ -161,7 +161,7 @@ describe "users/edit.html.erb" do
     let(:user) { build :user, :org_has_signed_mou }
 
     it "does not show MOU banner" do
-      expect(rendered).not_to have_text(I18n.t("users.edit.mou_banner"))
+      expect(rendered).to have_no_text(I18n.t("users.edit.mou_banner"))
     end
   end
 end

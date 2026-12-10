@@ -37,7 +37,7 @@ RSpec.describe RoutesSectionComponent::View, type: :component do
         let(:form) { create :form, pages: [question_page] }
 
         it "does not render" do
-          expect(page).not_to have_css("h2", text: I18n.t("pages.routes_section.heading"))
+          expect(page).to have_no_css("h2", text: I18n.t("pages.routes_section.heading"))
         end
       end
     end
@@ -76,7 +76,7 @@ RSpec.describe RoutesSectionComponent::View, type: :component do
       let(:form) { create :form, pages: [question_page] }
 
       it "does not render" do
-        expect(page).not_to have_css("h2", text: I18n.t("pages.routes_section.heading"))
+        expect(page).to have_no_css("h2", text: I18n.t("pages.routes_section.heading"))
       end
     end
   end

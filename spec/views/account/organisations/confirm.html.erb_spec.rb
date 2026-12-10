@@ -18,26 +18,26 @@ describe "account/organisations/confirm.html.erb" do
     end
 
     it "displays the organisation name in the paragraph text" do
-      expect(rendered).to have_content("we think your organisation is Department for Testing (DOT)")
+      expect(rendered).to have_text("we think your organisation is Department for Testing (DOT)")
     end
 
     it "displays the form" do
-      expect(rendered).to have_selector('form[action="/account/organisation/confirm"][method="post"]')
+      expect(rendered).to have_css('form[action="/account/organisation/confirm"][method="post"]')
       expect(rendered).to have_button(I18n.t("save_and_continue"))
     end
 
     it "has the expected radios legend" do
-      expect(rendered).to have_selector("legend", text: "Do you work for Department for Testing (DOT)?")
+      expect(rendered).to have_css("legend", text: "Do you work for Department for Testing (DOT)?")
     end
 
     it "renders yes and no radio buttons" do
-      expect(rendered).to have_selector('input[type="radio"][value="yes"]')
-      expect(rendered).to have_selector('input[type="radio"][value="no"]')
+      expect(rendered).to have_css('input[type="radio"][value="yes"]')
+      expect(rendered).to have_css('input[type="radio"][value="no"]')
     end
 
     it "has the expected labels for the radio buttons" do
-      expect(rendered).to have_selector('label[for="account-confirm-organisation-input-confirm-yes-field"]', text: "Yes")
-      expect(rendered).to have_selector('label[for="account-confirm-organisation-input-confirm-no-field"]', text: "No, I work for a different organisation")
+      expect(rendered).to have_css('label[for="account-confirm-organisation-input-confirm-yes-field"]', text: "Yes")
+      expect(rendered).to have_css('label[for="account-confirm-organisation-input-confirm-no-field"]', text: "No, I work for a different organisation")
     end
   end
 
@@ -48,7 +48,7 @@ describe "account/organisations/confirm.html.erb" do
     end
 
     it "displays the error summary" do
-      expect(rendered).to have_selector(".govuk-error-summary")
+      expect(rendered).to have_css(".govuk-error-summary")
     end
 
     it "sets the page title with error prefix" do

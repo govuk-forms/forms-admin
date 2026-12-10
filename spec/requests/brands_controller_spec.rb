@@ -203,7 +203,7 @@ RSpec.describe BrandsController, type: :request do
 
       it "does not have a field for the slug" do
         page = Capybara.string(response.body)
-        expect(page).not_to have_field("Slug")
+        expect(page).to have_no_field("Slug")
       end
 
       it "renders a multipart form so that files can be uploaded" do

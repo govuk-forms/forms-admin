@@ -31,8 +31,8 @@ RSpec.describe "Questions are moved or deleted such that a route becomes a defau
     expect(page).to have_css ".govuk-notification-banner", text: /has moved up/
 
     # Then I shouldn't see any validation errors
-    expect(page).not_to have_css ".govuk-error-summary"
-    expect(page).not_to have_css ".govuk-error"
+    expect(page).to have_no_css ".govuk-error-summary"
+    expect(page).to have_no_css ".govuk-error"
 
     # And I can save my questions
     click_button text: "Save"

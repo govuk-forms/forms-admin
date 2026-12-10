@@ -42,14 +42,14 @@ RSpec.describe PageSettingsSummaryComponent::View, type: :component do
     end
 
     it "does not have links to change the selection options" do
-      expect(page).not_to have_link("Change #{I18n.t('page_settings_summary.selection.options')}", href: edit_selection_options_path)
-      expect(page).not_to have_link("Change #{I18n.t('page_settings_summary.selection.only_one_option')}", href: edit_selection_type_path)
-      expect(page).not_to have_link("Change #{I18n.t('page_settings_summary.selection.include_none_of_the_above')}", href: edit_selection_options_path)
+      expect(page).to have_no_link("Change #{I18n.t('page_settings_summary.selection.options')}", href: edit_selection_options_path)
+      expect(page).to have_no_link("Change #{I18n.t('page_settings_summary.selection.only_one_option')}", href: edit_selection_type_path)
+      expect(page).to have_no_link("Change #{I18n.t('page_settings_summary.selection.include_none_of_the_above')}", href: edit_selection_options_path)
     end
 
     it "does not render the selection settings" do
-      expect(page).not_to have_text "Selection from a list"
-      expect(page).not_to have_text "Option 1, Option 2"
+      expect(page).to have_no_text "Selection from a list"
+      expect(page).to have_no_text "Option 1, Option 2"
     end
   end
 
@@ -120,7 +120,7 @@ RSpec.describe PageSettingsSummaryComponent::View, type: :component do
 
       context "when there is not an error for the selection options" do
         it("does not highlight the summary list row with error formatting") do
-          expect(page).not_to have_css(".govuk-summary-list__row.govuk-form-group--error")
+          expect(page).to have_no_css(".govuk-summary-list__row.govuk-form-group--error")
         end
       end
 
@@ -323,7 +323,7 @@ RSpec.describe PageSettingsSummaryComponent::View, type: :component do
       let(:draft_question) { build :date_draft_question, answer_settings: nil }
 
       it "has no link to change the input type" do
-        expect(page).not_to have_link("Change #{I18n.t('page_settings_summary.date.date_of_birth')}", href: edit_date_setting_path)
+        expect(page).to have_no_link("Change #{I18n.t('page_settings_summary.date.date_of_birth')}", href: edit_date_setting_path)
       end
     end
 

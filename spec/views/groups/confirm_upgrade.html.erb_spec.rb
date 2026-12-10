@@ -15,7 +15,7 @@ describe "groups/confirm_upgrade.html.erb" do
     end
 
     it "displays the form" do
-      expect(rendered).to have_selector("form[action='#{upgrade_group_path(group)}'][method='post']")
+      expect(rendered).to have_css("form[action='#{upgrade_group_path(group)}'][method='post']")
       expect(rendered).to have_field("groups_confirm_upgrade_input[confirm]")
       expect(rendered).to have_button("Save and continue")
     end
@@ -28,7 +28,7 @@ describe "groups/confirm_upgrade.html.erb" do
     end
 
     it "displays the error summary" do
-      expect(rendered).to have_selector(".govuk-error-summary")
+      expect(rendered).to have_css(".govuk-error-summary")
     end
 
     it "sets the page title with error prefix" do

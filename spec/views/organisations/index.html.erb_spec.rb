@@ -44,7 +44,7 @@ describe "organisations/index.html.erb" do
   end
 
   it "does not show the clear filter link when no filters are set" do
-    expect(rendered).not_to have_link(I18n.t("organisations.index.filter.clear_filter"))
+    expect(rendered).to have_no_link(I18n.t("organisations.index.filter.clear_filter"))
   end
 
   context "when filters are set" do
@@ -111,7 +111,7 @@ describe "organisations/index.html.erb" do
     let(:organisations) { [] }
 
     it "does not show the table" do
-      expect(rendered).not_to have_css("table")
+      expect(rendered).to have_no_table
     end
 
     it "shows a message that no organisations were found" do

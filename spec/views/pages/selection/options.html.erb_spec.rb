@@ -62,7 +62,7 @@ describe "pages/selection/options.html.erb", type: :view do
       end
 
       it "does not have hint text stating the number of options you can add" do
-        expect(rendered).not_to have_text("You can add up to")
+        expect(rendered).to have_no_text("You can add up to")
       end
 
       context "when can add more options" do
@@ -71,7 +71,7 @@ describe "pages/selection/options.html.erb", type: :view do
         end
 
         it "does not have inset text stating you cannot add more options" do
-          expect(rendered).not_to have_css(".govuk-inset-text", text: "You cannot add any more options as you have reached the maximum of 3000 options.")
+          expect(rendered).to have_no_css(".govuk-inset-text", text: "You cannot add any more options as you have reached the maximum of 3000 options.")
         end
       end
 
@@ -79,7 +79,7 @@ describe "pages/selection/options.html.erb", type: :view do
         let(:can_add_more_options) { false }
 
         it "does not have an add another button" do
-          expect(rendered).not_to have_button(I18n.t("selection_options.add_another"))
+          expect(rendered).to have_no_button(I18n.t("selection_options.add_another"))
         end
 
         it "has inset text stating you cannot add more options" do
@@ -105,7 +105,7 @@ describe "pages/selection/options.html.erb", type: :view do
         end
 
         it "does not have inset text stating you cannot add more options" do
-          expect(rendered).not_to have_css(".govuk-inset-text", text: "You cannot add any more options as you have reached the maximum of 30 options.")
+          expect(rendered).to have_no_css(".govuk-inset-text", text: "You cannot add any more options as you have reached the maximum of 30 options.")
         end
       end
 
@@ -113,7 +113,7 @@ describe "pages/selection/options.html.erb", type: :view do
         let(:can_add_more_options) { false }
 
         it "does not have an add another button" do
-          expect(rendered).not_to have_button(I18n.t("selection_options.add_another"))
+          expect(rendered).to have_no_button(I18n.t("selection_options.add_another"))
         end
 
         it "has inset text stating you cannot add more options" do
@@ -175,7 +175,7 @@ describe "pages/selection/options.html.erb", type: :view do
       let(:banner_content) { nil }
 
       it "doesn't render the banner" do
-        expect(rendered).not_to have_css(".govuk-notification-banner")
+        expect(rendered).to have_no_css(".govuk-notification-banner")
       end
 
       context "when there is a single option which is none of the above" do

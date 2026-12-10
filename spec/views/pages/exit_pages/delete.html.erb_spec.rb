@@ -37,13 +37,13 @@ RSpec.describe "pages/exit_pages/delete" do
     end
 
     it "does not have a hint" do
-      expect(rendered).not_to have_css ".govuk-hint"
+      expect(rendered).to have_no_css ".govuk-hint"
     end
   end
 
   context "when there are no routes to the exit page" do
     it "does not have a notification banner" do
-      expect(rendered).not_to have_selector(".govuk-notification-banner")
+      expect(rendered).to have_no_css(".govuk-notification-banner")
     end
   end
 
@@ -55,7 +55,7 @@ RSpec.describe "pages/exit_pages/delete" do
     end
 
     it "has a notification banner with a warning message" do
-      expect(rendered).to have_selector(
+      expect(rendered).to have_css(
         ".govuk-notification-banner__content",
         text: I18n.t("pages.exit_pages.delete.warnings.routes_will_be_deleted", routes: "route"),
       )
@@ -69,7 +69,7 @@ RSpec.describe "pages/exit_pages/delete" do
       end
 
       it "does not have a notification banner" do
-        expect(rendered).not_to have_selector(".govuk-notification-banner")
+        expect(rendered).to have_no_css(".govuk-notification-banner")
       end
     end
   end
@@ -85,7 +85,7 @@ RSpec.describe "pages/exit_pages/delete" do
     end
 
     it "has a notification banner with a warning message" do
-      expect(rendered).to have_selector(
+      expect(rendered).to have_css(
         ".govuk-notification-banner__content",
         text: I18n.t("pages.exit_pages.delete.warnings.routes_will_be_deleted", routes: "routes"),
       )
@@ -99,7 +99,7 @@ RSpec.describe "pages/exit_pages/delete" do
       end
 
       it "does not have a notification banner" do
-        expect(rendered).not_to have_selector(".govuk-notification-banner")
+        expect(rendered).to have_no_css(".govuk-notification-banner")
       end
     end
   end

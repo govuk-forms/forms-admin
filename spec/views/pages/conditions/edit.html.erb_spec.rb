@@ -29,11 +29,11 @@ describe "pages/conditions/edit.html.erb" do
   end
 
   it "does not contain a change action for editing the question of the route" do
-    expect(rendered).not_to have_css(".govuk-summary-list__row .govuk-summary-list__actions")
+    expect(rendered).to have_no_css(".govuk-summary-list__row .govuk-summary-list__actions")
   end
 
   it "has a submit button" do
-    expect(rendered).to have_css("button[type='submit'].govuk-button", text: I18n.t("save_and_continue"))
+    expect(rendered).to have_button(I18n.t("save_and_continue"), type: "submit", class: "govuk-button")
   end
 
   it "has a delete route link" do

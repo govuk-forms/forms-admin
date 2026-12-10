@@ -21,12 +21,12 @@ describe "account/terms_of_use/edit.html.erb" do
     end
 
     it "displays the form" do
-      expect(rendered).to have_selector('form[action="/account/terms_of_use"][method="post"]')
+      expect(rendered).to have_css('form[action="/account/terms_of_use"][method="post"]')
       expect(rendered).to have_field("_method", with: "patch", type: :hidden)
 
       within "form" do
-        expect(rendered).to have_selector("govuk_check_boxes_fieldset")
-        expect(rendered).to have_selector("govuk_check_box")
+        expect(rendered).to have_css("govuk_check_boxes_fieldset")
+        expect(rendered).to have_css("govuk_check_box")
       end
 
       expect(rendered).to have_button(I18n.t("save_and_continue"))
@@ -40,7 +40,7 @@ describe "account/terms_of_use/edit.html.erb" do
     end
 
     it "displays the error summary" do
-      expect(rendered).to have_selector(".govuk-error-summary")
+      expect(rendered).to have_css(".govuk-error-summary")
     end
 
     it "sets the page title with error prefix" do

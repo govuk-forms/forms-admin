@@ -19,7 +19,7 @@ RSpec.describe GroupListComponent::View, type: :component do
 
     it "renders a table with the groups inside a scrolling wrapper" do
       scrolling_wrapper_component = page.find(".app-scrolling-wrapper")
-      expect(scrolling_wrapper_component).to have_css("table")
+      expect(scrolling_wrapper_component).to have_table
       expect(scrolling_wrapper_component).to have_css("tr", count: 4)
     end
 
@@ -40,11 +40,11 @@ RSpec.describe GroupListComponent::View, type: :component do
         let(:show_empty) { false }
 
         it "does not show a message" do
-          expect(page).not_to have_css("p", text: empty_message)
+          expect(page).to have_no_css("p", text: empty_message)
         end
 
         it "does not show the title as a heading" do
-          expect(page).not_to have_css("h2", text: title)
+          expect(page).to have_no_css("h2", text: title)
         end
       end
     end

@@ -37,7 +37,7 @@ describe "pages/selection/bulk_options.html.erb", type: :view do
     end
 
     it "does not display the error summary" do
-      expect(rendered).not_to have_selector(".govuk-error-summary")
+      expect(rendered).to have_no_css(".govuk-error-summary")
     end
 
     it "has a back link" do
@@ -56,19 +56,19 @@ describe "pages/selection/bulk_options.html.erb", type: :view do
       let(:only_one_option) { "true" }
 
       it "contains guidance about users selecting one option" do
-        expect(rendered).to have_content(I18n.t("bulk_options.select_one_option"))
+        expect(rendered).to have_text(I18n.t("bulk_options.select_one_option"))
       end
 
       it "contains guidance about what happens if there are more than 30 options" do
-        expect(rendered).to have_content(I18n.t("bulk_options.longer_than_30_options"))
+        expect(rendered).to have_text(I18n.t("bulk_options.longer_than_30_options"))
       end
 
       it "does not contain guidance about users selecting more than one option" do
-        expect(rendered).not_to have_content(I18n.t("bulk_options.select_more_than_one_option"))
+        expect(rendered).to have_no_text(I18n.t("bulk_options.select_more_than_one_option"))
       end
 
       it "does not contain guidance about adding up to 30 options" do
-        expect(rendered).not_to have_content(I18n.t("bulk_options.up_to_30_options"))
+        expect(rendered).to have_no_text(I18n.t("bulk_options.up_to_30_options"))
       end
     end
 
@@ -76,19 +76,19 @@ describe "pages/selection/bulk_options.html.erb", type: :view do
       let(:only_one_option) { "false" }
 
       it "contains guidance about users selecting more than one option" do
-        expect(rendered).to have_content(I18n.t("bulk_options.select_more_than_one_option"))
+        expect(rendered).to have_text(I18n.t("bulk_options.select_more_than_one_option"))
       end
 
       it "contains guidance about adding up to 30 options" do
-        expect(rendered).to have_content(I18n.t("bulk_options.up_to_30_options"))
+        expect(rendered).to have_text(I18n.t("bulk_options.up_to_30_options"))
       end
 
       it "does not contain guidance about users selecting one option" do
-        expect(rendered).not_to have_content(I18n.t("bulk_options.select_one_option"))
+        expect(rendered).to have_no_text(I18n.t("bulk_options.select_one_option"))
       end
 
       it "does not contain guidance about what happens if there are more than 30 options" do
-        expect(rendered).not_to have_content(I18n.t("bulk_options.longer_than_30_options"))
+        expect(rendered).to have_no_text(I18n.t("bulk_options.longer_than_30_options"))
       end
     end
 
@@ -149,7 +149,7 @@ describe "pages/selection/bulk_options.html.erb", type: :view do
       let(:banner_content) { nil }
 
       it "doesn't render the banner" do
-        expect(rendered).not_to have_css(".govuk-notification-banner")
+        expect(rendered).to have_no_css(".govuk-notification-banner")
       end
 
       context "when there is a single option which is none of the above" do
@@ -170,7 +170,7 @@ describe "pages/selection/bulk_options.html.erb", type: :view do
     end
 
     it "displays the error summary" do
-      expect(rendered).to have_selector(".govuk-error-summary")
+      expect(rendered).to have_css(".govuk-error-summary")
     end
 
     it "sets the page title with error prefix" do

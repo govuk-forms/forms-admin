@@ -24,7 +24,7 @@ describe "pages/type_of_answer.html.erb", type: :view do
   end
 
   it "has the correct title" do
-    expect(view.content_for(:title)).to have_content("Edit question")
+    expect(view.content_for(:title)).to have_text("Edit question")
   end
 
   it "has a back link to the live form page" do
@@ -32,16 +32,16 @@ describe "pages/type_of_answer.html.erb", type: :view do
   end
 
   it "contains the question number" do
-    expect(rendered).to have_content("Question #{question_number}")
+    expect(rendered).to have_text("Question #{question_number}")
   end
 
   it "has the correct heading and caption" do
-    expect(rendered).to have_selector("h1", text: "Question #{question_number}")
-    expect(rendered).to have_selector("h1", text: "What kind of answer do you need to this question?")
+    expect(rendered).to have_css("h1", text: "Question #{question_number}")
+    expect(rendered).to have_css("h1", text: "What kind of answer do you need to this question?")
   end
 
   it "contains a form which submits to @type_of_answer_path" do
-    expect(rendered).to have_selector('form[action="/type-of-answer"]')
+    expect(rendered).to have_css('form[action="/type-of-answer"]')
   end
 
   it "has radio buttons for each answer_type" do
@@ -60,7 +60,7 @@ describe "pages/type_of_answer.html.erb", type: :view do
   end
 
   it "does not display a warning about routes being deleted if answer type changes" do
-    expect(rendered).not_to have_selector(".govuk-notification-banner__content")
+    expect(rendered).to have_no_css(".govuk-notification-banner__content")
   end
 
   context "when editing an existing select one option question" do
@@ -92,7 +92,7 @@ describe "pages/type_of_answer.html.erb", type: :view do
       let(:routing_conditions) { [] }
 
       it "does not display a warning about routes being deleted if answer type changes" do
-        expect(rendered).not_to have_selector(".govuk-notification-banner__content")
+        expect(rendered).to have_no_css(".govuk-notification-banner__content")
       end
     end
 
@@ -104,7 +104,7 @@ describe "pages/type_of_answer.html.erb", type: :view do
         let(:routing_conditions) { [] }
 
         it "does not display a warning about routes being deleted if answer type changes" do
-          expect(rendered).not_to have_selector(".govuk-notification-banner__content")
+          expect(rendered).to have_no_css(".govuk-notification-banner__content")
         end
       end
 
@@ -112,7 +112,7 @@ describe "pages/type_of_answer.html.erb", type: :view do
         let(:routing_conditions) { [build(:condition, answer_value: nil)] }
 
         it "does not display a warning about routes being deleted if answer type changes" do
-          expect(rendered).not_to have_selector(".govuk-notification-banner__content")
+          expect(rendered).to have_no_css(".govuk-notification-banner__content")
         end
       end
 
@@ -131,7 +131,7 @@ describe "pages/type_of_answer.html.erb", type: :view do
       let(:exit_pages) { build_list(:exit_page, 1) }
 
       it "displays a warning about exit pages being deleted if answer type changes" do
-        expect(rendered).to have_selector(
+        expect(rendered).to have_css(
           ".govuk-notification-banner__content",
           text: t("type_of_answer.routing_warning_changing_from_one_option_heading", routes_and_exit_pages: "exit page"),
         )
