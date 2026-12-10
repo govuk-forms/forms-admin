@@ -9,7 +9,7 @@ gem "rails", "~> 8.1.4"
 gem "pg", "~> 1.7"
 
 # Use the Puma web server [https://github.com/puma/puma]
-gem "puma", "~> 8.1.2"
+gem "puma", "~> 8.1.4"
 
 # Used for handling authentication
 gem "omniauth-auth0"
@@ -57,7 +57,7 @@ gem "govuk-forms-markdown", require: "govuk_forms_markdown", github: "govuk-form
 gem "lograge"
 
 # For distributed tracing and telemetry
-gem "opentelemetry-exporter-otlp", "~> 0.37.0"
+gem "opentelemetry-exporter-otlp", "~> 0.37.1"
 gem "opentelemetry-instrumentation-all", "~> 0.102.0"
 gem "opentelemetry-propagator-xray", "~> 0.27.0"
 gem "opentelemetry-sdk", "~> 1.13"
@@ -72,10 +72,10 @@ gem "validate_url"
 gem "paper_trail"
 
 # For AWS interactions
-gem "aws-sdk-cloudwatch", "~> 1.162"
+gem "aws-sdk-cloudwatch", "~> 1.163"
 gem "aws-sdk-codepipeline", "~> 1.132"
 gem "aws-sdk-firehose", "~> 1.126"
-gem "aws-sdk-s3", "~> 1.245", require: false
+gem "aws-sdk-s3", "~> 1.246", require: false
 
 # For Mailchimp audience integration
 gem "MailchimpMarketing", "~> 3.0"
