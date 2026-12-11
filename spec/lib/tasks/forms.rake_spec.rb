@@ -468,7 +468,7 @@ RSpec.describe "forms.rake", type: :task do
           expect {
             task.invoke(form.id)
           }.to raise_error(SystemExit)
-                 .and output(/Form will have no delivery methods, enable S3 delivery first/).to_stderr
+                 .and output(/Form will have no delivery methods, enable another delivery method first/).to_stderr
         end
       end
     end
@@ -561,7 +561,7 @@ RSpec.describe "forms.rake", type: :task do
           expect {
             task.invoke(form.id)
           }.to raise_error(SystemExit)
-                 .and output(/Form will have no delivery methods, enable email delivery first/).to_stderr
+                 .and output(/Form will have no delivery methods, enable another delivery method first/).to_stderr
         end
       end
     end
@@ -791,6 +791,88 @@ RSpec.describe "forms.rake", type: :task do
             task.invoke(form.id, webhook_url)
           }.to raise_error(SystemExit)
                  .and output(%r{Cannot enable webhook delivery to 'https://exa mple.com': Webhook URL is not a valid URL}).to_stderr
+        end
+      end
+    end
+  end
+
+  describe "forms:delivery_configurations:disable_webhook" do
+    subject(:task) do
+      Rake::Task["forms:delivery_configurations:disable_webhook"]
+    end
+
+    let(:form) do
+      create(:form, :live, :with_welsh_translation, delivery_configurations: [
+        create(:delivery_configuration, :webhook),
+        create(:delivery_configuration, :immediate_email),
+      ])
+    end
+
+    context "with valid arguments" do
+      it "removes webhook delivery from the form" do
+        expect {
+          task.invoke(form.id)
+        }.to change { form.reload.delivery_configurations.where(delivery_method: "webhook", delivery_schedule: "immediate").count }
+               .by(-1)
+      end
+
+      it "keeps email delivery enabled" do
+        task.invoke(form.id)
+
+        expect(form.reload.delivery_configurations.where(delivery_method: "email", delivery_schedule: "immediate").count)
+          .to eq(1)
+      end
+
+      it "updates the draft form document delivery configurations" do
+        task.invoke(form.id)
+
+        expect(form.reload.draft_form_document.content["delivery_configurations"])
+          .not_to include(a_hash_including("delivery_method" => "webhook"))
+      end
+
+      context "when the form is live" do
+        it "updates the live form documents delivery configurations" do
+          task.invoke(form.id)
+
+          expect(form.reload.latest_form_document.content["delivery_configurations"])
+            .not_to include(a_hash_including("delivery_method" => "webhook"))
+          expect(form.reload.latest_welsh_form_document.content["delivery_configurations"])
+            .not_to include(a_hash_including("delivery_method" => "webhook"))
+        end
+      end
+    end
+
+    context "with invalid arguments" do
+      it "aborts with a usage message when the form id is missing" do
+        expect {
+          task.invoke
+        }.to raise_error(SystemExit)
+               .and output(/usage: rake forms:delivery_configurations:disable_webhook\[<form_id>\]/).to_stderr
+      end
+
+      context "when webhook delivery is not enabled" do
+        let(:form) do
+          create(:form, :live, :with_welsh_translation, :with_email_delivery)
+        end
+
+        it "aborts with an error" do
+          expect {
+            task.invoke(form.id)
+          }.to raise_error(SystemExit)
+                 .and output(/Webhook delivery is not enabled/).to_stderr
+        end
+      end
+
+      context "when the form would have no delivery methods if webhook delivery is disabled" do
+        let(:form) do
+          create(:form, :live, :with_welsh_translation, delivery_configurations: [create(:delivery_configuration, :webhook)])
+        end
+
+        it "aborts with an error" do
+          expect {
+            task.invoke(form.id)
+          }.to raise_error(SystemExit)
+                 .and output(/Form will have no delivery methods, enable another delivery method first/).to_stderr
         end
       end
     end
