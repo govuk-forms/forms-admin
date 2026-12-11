@@ -30,5 +30,11 @@ FactoryBot.define do
       delivery_method { "s3" }
       formats { %w[csv] }
     end
+
+    trait :webhook do
+      delivery_method { "webhook" }
+      formats { %w[json] }
+      webhook_url { "https://example.com/webhook" }
+    end
   end
 end

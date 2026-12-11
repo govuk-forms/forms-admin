@@ -45,6 +45,15 @@ RSpec.describe DeliveryConfiguration, type: :model do
       expect(delivery_configuration.delivery_schedule).to eq("immediate")
       expect(delivery_configuration.formats).to eq(%w[csv])
     end
+
+    it "builds a webhook configuration" do
+      delivery_configuration = build(:delivery_configuration, :webhook)
+
+      expect(delivery_configuration.delivery_method).to eq("webhook")
+      expect(delivery_configuration.delivery_schedule).to eq("immediate")
+      expect(delivery_configuration.formats).to eq(%w[json])
+      expect(delivery_configuration.webhook_url).to eq("https://example.com/webhook")
+    end
   end
 
   describe "validations" do
@@ -64,6 +73,61 @@ RSpec.describe DeliveryConfiguration, type: :model do
       delivery_configuration = build(:delivery_configuration, formats: %w[csv xml])
 
       expect(delivery_configuration).not_to be_valid
+    end
+
+    context "when the delivery method is webhook" do
+      it "is invalid without a webhook url" do
+        delivery_configuration = build(:delivery_configuration, :webhook, webhook_url: nil)
+
+        expect(delivery_configuration).not_to be_valid
+        expect(delivery_configuration.errors[:webhook_url]).to include("can't be blank")
+      end
+
+      it "is invalid with a non-https webhook url" do
+        delivery_configuration = build(:delivery_configuration, :webhook, webhook_url: "http://example.com/webhook")
+
+        expect(delivery_configuration).not_to be_valid
+        expect(delivery_configuration.errors[:webhook_url]).to include("is invalid")
+      end
+
+      it "is invalid with a malformed webhook url" do
+        delivery_configuration = build(:delivery_configuration, :webhook, webhook_url: "https://exa mple.com")
+
+        expect(delivery_configuration).not_to be_valid
+        expect(delivery_configuration.errors[:webhook_url]).to include("is invalid")
+      end
+    end
+
+    context "when the delivery method is not webhook" do
+      it "is invalid with a webhook url" do
+        delivery_configuration = build(:delivery_configuration, :s3, webhook_url: "https://example.com/webhook")
+
+        expect(delivery_configuration).not_to be_valid
+        expect(delivery_configuration.errors[:webhook_url]).to include("must be blank")
+      end
+    end
+  end
+
+  describe "#as_json" do
+    it "does not include the webhook url when the delivery method is not webhook" do
+      delivery_configuration = build(:delivery_configuration, :s3)
+
+      expect(delivery_configuration.as_json).to eq(
+        "delivery_method" => "s3",
+        "delivery_schedule" => "immediate",
+        "formats" => %w[csv],
+      )
+    end
+
+    it "includes the webhook url when the delivery method is webhook" do
+      delivery_configuration = build(:delivery_configuration, :webhook)
+
+      expect(delivery_configuration.as_json).to eq(
+        "delivery_method" => "webhook",
+        "delivery_schedule" => "immediate",
+        "formats" => %w[json],
+        "webhook_url" => "https://example.com/webhook",
+      )
     end
   end
 end
