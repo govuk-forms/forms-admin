@@ -321,6 +321,7 @@ describe RevertDraftFormService do
         create(:form, :live, delivery_configurations: [
           create(:delivery_configuration, :s3, formats: %w[json]),
           create(:delivery_configuration, :weekly_email),
+          create(:delivery_configuration, :webhook),
         ])
       end
 
@@ -335,9 +336,10 @@ describe RevertDraftFormService do
       it "restores the delivery configurations" do
         revert_draft(live_tag)
 
-        expect(live_form.reload.delivery_configurations.pluck(:delivery_method, :delivery_schedule, :formats)).to contain_exactly(
-          ["s3", "immediate", %w[json]],
-          ["email", "weekly", %w[csv]],
+        expect(live_form.reload.delivery_configurations.pluck(:delivery_method, :delivery_schedule, :formats, :webhook_url)).to contain_exactly(
+          ["s3", "immediate", %w[json], nil],
+          ["email", "weekly", %w[csv], nil],
+          ["webhook", "immediate", %w[json], "https://example.com/webhook"],
         )
       end
     end

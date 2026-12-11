@@ -225,7 +225,7 @@ private
 
     form.delivery_configurations.destroy_all
     delivery_configurations_data.each do |delivery_configuration|
-      form.delivery_configurations.create!(delivery_configuration.slice("delivery_method", "formats", "delivery_schedule"))
+      form.delivery_configurations.create!(delivery_configuration.slice("delivery_method", "formats", "delivery_schedule", "webhook_url"))
     end
   end
 end
