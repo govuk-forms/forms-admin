@@ -191,6 +191,12 @@ en:
               invalid_file_type: The opengraph image must be a PNG or JPEG file
             slug:
               invalid: Slug must only include lowercase letters a to z, numbers and hyphens
+        delivery_configuration:
+          attributes:
+            webhook_url:
+              invalid: Webhook URL is not a valid URL, check it for spaces or other characters that are not allowed
+              missing_host: Webhook URL must include a domain name, like https://example.com/webhook
+              not_https: Webhook URL must start with https://
         draft_question:
           attributes:
             hint_text:

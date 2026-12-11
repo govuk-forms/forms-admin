@@ -111,7 +111,7 @@ namespace :forms do
 
       form = Form.find(args[:form_id])
       abort "Email delivery is not enabled" if form.immediate_email_delivery_configuration.nil?
-      abort "Form will have no delivery methods, enable S3 delivery first" if form.delivery_configurations.immediate.one?
+      abort "Form will have no delivery methods, enable another delivery method first" if form.delivery_configurations.immediate.one?
 
       form.delivery_configurations.where(delivery_method: :email, delivery_schedule: :immediate).destroy_all
 
@@ -137,7 +137,7 @@ namespace :forms do
 
       form = Form.find(args[:form_id])
       abort "S3 delivery is not enabled" if form.s3_delivery_configuration.nil?
-      abort "Form will have no delivery methods, enable email delivery first" if form.delivery_configurations.immediate.one?
+      abort "Form will have no delivery methods, enable another delivery method first" if form.delivery_configurations.immediate.one?
 
       form.s3_bucket_name = nil
       form.s3_bucket_aws_account_id = nil
@@ -227,6 +227,75 @@ namespace :forms do
       else
         Rails.logger.info("Enabled s3 submissions to bucket #{args[:s3_bucket_name]} for form: #{args[:form_id]}. Email submissions are still enabled.")
       end
+    end
+
+    desc "Enable webhook delivery for submissions"
+    task :enable_webhook, %i[form_id webhook_url] => :environment do |_, args|
+      usage_message = "usage: rake forms:delivery_configurations:enable_webhook[<form_id>, <webhook_url>]"
+      abort usage_message if args[:form_id].blank? || args[:webhook_url].blank?
+
+      form = Form.find(args[:form_id])
+      delivery_configuration = form.delivery_configurations.find_or_initialize_by(delivery_method: :webhook, delivery_schedule: :immediate)
+      delivery_configuration.formats = %w[json]
+      delivery_configuration.webhook_url = args[:webhook_url]
+
+      unless delivery_configuration.valid?
+        abort "Cannot enable webhook delivery to '#{args[:webhook_url]}': #{delivery_configuration.errors.map(&:message).join(', ')}"
+      end
+
+      ActiveRecord::Base.transaction do
+        delivery_configuration.save!
+
+        # ensure draft form document is updated
+        form.delivery_configurations.reload
+        form.save!
+
+        if form.is_live?
+          form.form_documents.where(tag: "live").find_each do |form_document|
+            delivery_configurations = form_document.content["delivery_configurations"]
+            existing_webhook_configuration = delivery_configurations.find { |d| d["delivery_method"] == "webhook" && d["delivery_schedule"] == "immediate" }
+
+            if existing_webhook_configuration.present?
+              existing_webhook_configuration["formats"] = delivery_configuration.formats
+              existing_webhook_configuration["webhook_url"] = delivery_configuration.webhook_url
+            else
+              delivery_configurations << delivery_configuration.as_json
+            end
+
+            form_document.save!
+          end
+        end
+      end
+
+      Rails.logger.info "Enabled webhook delivery to #{delivery_configuration.webhook_url} for #{fmt_form(form)}"
+    end
+
+    desc "Disable webhook delivery for submissions"
+    task :disable_webhook, %i[form_id] => :environment do |_, args|
+      usage_message = "usage: rake forms:delivery_configurations:disable_webhook[<form_id>]"
+      abort usage_message if args[:form_id].blank?
+
+      form = Form.find(args[:form_id])
+      abort "Webhook delivery is not enabled" unless form.delivery_configurations.webhook.immediate.exists?
+      abort "Form will have no delivery methods, enable another delivery method first" if form.delivery_configurations.immediate.one?
+
+      ActiveRecord::Base.transaction do
+        form.delivery_configurations.webhook.immediate.destroy_all
+
+        # ensure draft form document is updated
+        form.delivery_configurations.reload
+        form.save!
+
+        if form.is_live?
+          form.form_documents.where(tag: "live").find_each do |form_document|
+            delivery_configurations = form_document.content["delivery_configurations"]
+            delivery_configurations.reject! { |d| d["delivery_method"] == "webhook" && d["delivery_schedule"] == "immediate" }
+            form_document.save!
+          end
+        end
+      end
+
+      Rails.logger.info "Disabled webhook delivery for #{fmt_form(form)}"
     end
   end
 
