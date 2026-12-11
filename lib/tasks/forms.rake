@@ -228,6 +228,47 @@ namespace :forms do
         Rails.logger.info("Enabled s3 submissions to bucket #{args[:s3_bucket_name]} for form: #{args[:form_id]}. Email submissions are still enabled.")
       end
     end
+
+    desc "Enable webhook delivery for submissions"
+    task :enable_webhook, %i[form_id webhook_url] => :environment do |_, args|
+      usage_message = "usage: rake forms:delivery_configurations:enable_webhook[<form_id>, <webhook_url>]"
+      abort usage_message if args[:form_id].blank? || args[:webhook_url].blank?
+
+      form = Form.find(args[:form_id])
+      delivery_configuration = form.delivery_configurations.find_or_initialize_by(delivery_method: :webhook, delivery_schedule: :immediate)
+      delivery_configuration.formats = %w[json]
+      delivery_configuration.webhook_url = args[:webhook_url]
+
+      unless delivery_configuration.valid?
+        abort "Cannot enable webhook delivery to '#{args[:webhook_url]}': #{delivery_configuration.errors.map(&:message).join(', ')}"
+      end
+
+      ActiveRecord::Base.transaction do
+        delivery_configuration.save!
+
+        # ensure draft form document is updated
+        form.delivery_configurations.reload
+        form.save!
+
+        if form.is_live?
+          form.form_documents.where(tag: "live").find_each do |form_document|
+            delivery_configurations = form_document.content["delivery_configurations"]
+            existing_webhook_configuration = delivery_configurations.find { |d| d["delivery_method"] == "webhook" && d["delivery_schedule"] == "immediate" }
+
+            if existing_webhook_configuration.present?
+              existing_webhook_configuration["formats"] = delivery_configuration.formats
+              existing_webhook_configuration["webhook_url"] = delivery_configuration.webhook_url
+            else
+              delivery_configurations << delivery_configuration.as_json
+            end
+
+            form_document.save!
+          end
+        end
+      end
+
+      Rails.logger.info "Enabled webhook delivery to #{delivery_configuration.webhook_url} for #{fmt_form(form)}"
+    end
   end
 
   desc "List all forms that are not in a group"

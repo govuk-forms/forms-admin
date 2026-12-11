@@ -683,6 +683,119 @@ RSpec.describe "forms.rake", type: :task do
     end
   end
 
+  describe "forms:delivery_configurations:enable_webhook" do
+    subject(:task) do
+      Rake::Task["forms:delivery_configurations:enable_webhook"]
+    end
+
+    let(:form) { create(:form, :live, :with_welsh_translation, :with_email_delivery) }
+    let(:webhook_url) { "https://example.com/new-webhook" }
+
+    context "with valid arguments" do
+      it "adds webhook delivery to the form" do
+        expect {
+          task.invoke(form.id, webhook_url)
+        }.to change { form.reload.delivery_configurations.where(delivery_method: "webhook", delivery_schedule: "immediate").count }
+               .by(1)
+
+        delivery_configuration = form.reload.delivery_configurations.find_by(delivery_method: "webhook", delivery_schedule: "immediate")
+        expect(delivery_configuration.webhook_url).to eq(webhook_url)
+        expect(delivery_configuration.formats).to eq(%w[json])
+      end
+
+      it "keeps email delivery enabled" do
+        task.invoke(form.id, webhook_url)
+
+        expect(form.reload.delivery_configurations.where(delivery_method: "email", delivery_schedule: "immediate").count)
+          .to eq(1)
+      end
+
+      it "updates the draft and live form documents" do
+        task.invoke(form.id, webhook_url)
+
+        expected_configuration = a_hash_including("delivery_method" => "webhook", "delivery_schedule" => "immediate", "formats" => %w[json], "webhook_url" => webhook_url)
+
+        expect(form.reload.draft_form_document.content["delivery_configurations"]).to include(expected_configuration)
+        expect(form.reload.latest_form_document.content["delivery_configurations"]).to include(expected_configuration)
+        expect(form.reload.latest_welsh_form_document.content["delivery_configurations"]).to include(expected_configuration)
+      end
+
+      context "when there is already a webhook delivery configuration" do
+        let(:form) do
+          create(:form, :live, :with_welsh_translation, delivery_configurations: [
+            create(:delivery_configuration, :webhook),
+          ])
+        end
+
+        it "updates the webhook url for the existing configuration" do
+          expect {
+            task.invoke(form.id, webhook_url)
+          }.not_to(change { form.reload.delivery_configurations.count })
+
+          expect(form.reload.delivery_configurations.find_by(delivery_method: "webhook", delivery_schedule: "immediate").webhook_url)
+            .to eq(webhook_url)
+
+          expect(form.reload.draft_form_document.content["delivery_configurations"])
+            .to contain_exactly(a_hash_including("delivery_method" => "webhook", "webhook_url" => webhook_url))
+          expect(form.reload.latest_form_document.content["delivery_configurations"])
+            .to contain_exactly(a_hash_including("delivery_method" => "webhook", "webhook_url" => webhook_url))
+          expect(form.reload.latest_welsh_form_document.content["delivery_configurations"])
+            .to contain_exactly(a_hash_including("delivery_method" => "webhook", "webhook_url" => webhook_url))
+        end
+      end
+    end
+
+    context "with invalid arguments" do
+      it "aborts with a usage message when the form id is missing" do
+        expect {
+          task.invoke
+        }.to raise_error(SystemExit)
+               .and output(/usage: rake forms:delivery_configurations:enable_webhook\[<form_id>, <webhook_url>\]/).to_stderr
+      end
+
+      it "aborts with a usage message when the webhook url is missing" do
+        expect {
+          task.invoke(form.id)
+        }.to raise_error(SystemExit)
+               .and output(/usage: rake forms:delivery_configurations:enable_webhook\[<form_id>, <webhook_url>\]/).to_stderr
+      end
+
+      context "when the webhook url is not https" do
+        let(:webhook_url) { "http://example.com/webhook" }
+
+        it "aborts with an error describing the problem and does not add webhook delivery" do
+          expect {
+            task.invoke(form.id, webhook_url)
+          }.to raise_error(SystemExit)
+                 .and output(%r{Cannot enable webhook delivery to 'http://example.com/webhook': Webhook URL must start with https://}).to_stderr
+                 .and(not_change { form.reload.delivery_configurations.count })
+        end
+      end
+
+      context "when the webhook url has no host" do
+        let(:webhook_url) { "https:///webhook" }
+
+        it "aborts with an error describing the problem" do
+          expect {
+            task.invoke(form.id, webhook_url)
+          }.to raise_error(SystemExit)
+                 .and output(%r{Cannot enable webhook delivery to 'https:///webhook': Webhook URL must include a domain name}).to_stderr
+        end
+      end
+
+      context "when the webhook url is malformed" do
+        let(:webhook_url) { "https://exa mple.com" }
+
+        it "aborts with an error describing the problem" do
+          expect {
+            task.invoke(form.id, webhook_url)
+          }.to raise_error(SystemExit)
+                 .and output(%r{Cannot enable webhook delivery to 'https://exa mple.com': Webhook URL is not a valid URL}).to_stderr
+        end
+      end
+    end
+  end
+
   describe "forms:list_contact_emails" do
     subject(:task) do
       Rake::Task["forms:list_contact_emails"]
