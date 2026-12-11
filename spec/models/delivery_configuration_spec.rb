@@ -87,14 +87,28 @@ RSpec.describe DeliveryConfiguration, type: :model do
         delivery_configuration = build(:delivery_configuration, :webhook, webhook_url: "http://example.com/webhook")
 
         expect(delivery_configuration).not_to be_valid
-        expect(delivery_configuration.errors[:webhook_url]).to include("is invalid")
+        expect(delivery_configuration.errors[:webhook_url]).to include("Webhook URL must start with https://")
+      end
+
+      it "is invalid with a webhook url without a scheme" do
+        delivery_configuration = build(:delivery_configuration, :webhook, webhook_url: "example.com/webhook")
+
+        expect(delivery_configuration).not_to be_valid
+        expect(delivery_configuration.errors[:webhook_url]).to include("Webhook URL must start with https://")
+      end
+
+      it "is invalid with a webhook url without a host" do
+        delivery_configuration = build(:delivery_configuration, :webhook, webhook_url: "https:///webhook")
+
+        expect(delivery_configuration).not_to be_valid
+        expect(delivery_configuration.errors[:webhook_url]).to include("Webhook URL must include a domain name, like https://example.com/webhook")
       end
 
       it "is invalid with a malformed webhook url" do
         delivery_configuration = build(:delivery_configuration, :webhook, webhook_url: "https://exa mple.com")
 
         expect(delivery_configuration).not_to be_valid
-        expect(delivery_configuration.errors[:webhook_url]).to include("is invalid")
+        expect(delivery_configuration.errors[:webhook_url]).to include("Webhook URL is not a valid URL, check it for spaces or other characters that are not allowed")
       end
     end
 
