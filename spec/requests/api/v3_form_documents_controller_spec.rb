@@ -397,6 +397,34 @@ RSpec.describe Api::V3FormDocumentsController, type: :request do
       end
     end
 
+    context "when the form has a webhook delivery configuration" do
+      let(:form) { create :form, submission_email: "draft@example.gov.uk" }
+
+      before do
+        form.delivery_configurations.create!(
+          delivery_method: "webhook",
+          delivery_schedule: "immediate",
+          formats: %w[json],
+          webhook_url: "https://example.com/webhook",
+        )
+        form.save_draft!
+      end
+
+      it "includes the webhook url without the submission email" do
+        get_delivery_configurations("draft")
+
+        expect(response).to have_http_status(:ok)
+        expect(response.parsed_body).to eq [
+          {
+            "formats" => %w[json],
+            "delivery_method" => "webhook",
+            "delivery_schedule" => "immediate",
+            "webhook_url" => "https://example.com/webhook",
+          },
+        ]
+      end
+    end
+
     context "when the destination details are blank in the form document" do
       let(:form) { create :form, :with_email_delivery, :with_s3_delivery, submission_email: "" }
 
