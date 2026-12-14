@@ -178,49 +178,18 @@ namespace :forms do
       abort "s3_bucket_region must be one of eu-west-1 or eu-west-2" unless %w[eu-west-1 eu-west-2].include? args[:s3_bucket_region]
       abort "format must be one of csv or json" unless %w[csv json].include? args[:format]
 
-      formats = [args[:format]]
       disable_email = args[:disable_email] == "true"
 
       Rails.logger.info("Enabling s3 submissions with s3_bucket_name #{args[:s3_bucket_name]} for form: #{args[:form_id]}")
       form = Form.find(args[:form_id])
-      form.s3_bucket_name = args[:s3_bucket_name]
-      form.s3_bucket_aws_account_id = args[:s3_bucket_aws_account_id]
-      form.s3_bucket_region = args[:s3_bucket_region]
 
-      delivery_configuration = form.delivery_configurations.find_or_initialize_by(delivery_method: :s3, delivery_schedule: :immediate)
-      delivery_configuration.formats = formats
-      delivery_configuration.save!
-
-      if disable_email
-        form.delivery_configurations.where(delivery_method: :email, delivery_schedule: :immediate).destroy_all
-      end
-
-      form.save!
-
-      if form.is_live?
-        form.form_documents.where(tag: "live").find_each do |form_document|
-          content = form_document.content
-
-          content["s3_bucket_name"] = args[:s3_bucket_name]
-          content["s3_bucket_aws_account_id"] = args[:s3_bucket_aws_account_id]
-          content["s3_bucket_region"] = args[:s3_bucket_region]
-
-          delivery_configurations = content["delivery_configurations"]
-          existing_s3_configuration = delivery_configurations.find { |d| d["delivery_method"] == "s3" && d["delivery_schedule"] == "immediate" }
-
-          if existing_s3_configuration.present?
-            existing_s3_configuration["formats"] = formats
-          else
-            delivery_configurations << DeliveryConfiguration.new(form: form, delivery_method: "s3", delivery_schedule: "immediate", formats: formats)
-          end
-
-          if disable_email
-            delivery_configurations.reject! { |d| d["delivery_method"] == "email" && d["delivery_schedule"] == "immediate" }
-          end
-
-          form_document.save!
-        end
-      end
+      S3DeliveryService.new(form:).enable(
+        s3_bucket_name: args[:s3_bucket_name],
+        s3_bucket_aws_account_id: args[:s3_bucket_aws_account_id],
+        s3_bucket_region: args[:s3_bucket_region],
+        format: args[:format],
+        disable_email:,
+      )
 
       if disable_email
         Rails.logger.info("Enabled s3 submissions to bucket #{args[:s3_bucket_name]} and disabled email submissions for form: #{args[:form_id]}")

@@ -572,7 +572,7 @@ RSpec.describe "forms.rake", type: :task do
       Rake::Task["forms:delivery_configurations:enable_s3"]
     end
 
-    let(:form) { create(:form, :live, :with_welsh_translation, :with_email_delivery) }
+    let(:form) { create(:form, :with_email_delivery, :live, :with_welsh_translation) }
     let(:s3_bucket_name) { "test-bucket" }
     let(:s3_bucket_aws_account_id) { "123456789012" }
     let(:s3_bucket_region) { "eu-west-1" }
