@@ -137,7 +137,7 @@ describe "routes/show.html.erb" do
 
       expect(rendered).to have_css('.govuk-select[name="forms_routes_input[routes_attributes][2][goto]"]') do |field|
         expect(select_options(field)).to eq [
-          ["page_103", "3. #{pages.third.question_text}"],
+          ["default", "3. #{pages.third.question_text}"],
           ["end_of_form", "End of the form"],
         ]
       end
@@ -185,7 +185,7 @@ describe "routes/show.html.erb" do
         expect(rendered).to have_css('.govuk-select[name="forms_routes_input[routes_attributes][0][goto]"]') do |field|
           expect(field).to have_css("option", count: 3)
           expect(field).to have_css("option[selected]") do |option|
-            expect(option["value"]).to eq "page_102"
+            expect(option["value"]).to eq "default"
           end
         end
       end
@@ -291,7 +291,7 @@ describe "routes/show.html.erb" do
 
         expect(rendered).to have_css('.govuk-select[name="forms_routes_input[routes_attributes][1][goto]"]') do |field|
           expect(field).to have_css("option[selected]") do |option|
-            expect(option["value"]).to eq "page_103"
+            expect(option["value"]).to eq "default"
           end
         end
       end
@@ -453,7 +453,7 @@ describe "routes/show.html.erb" do
 
           it "does not show the default route text" do
             render_page
-            expect(rendered).to have_no_text("All other options go to")
+            expect(rendered).to have_no_text("All other options, go to:")
           end
         end
       end
