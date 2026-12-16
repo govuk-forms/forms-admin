@@ -113,12 +113,9 @@ class Condition < ApplicationRecord
   end
 
   def warning_routing_to_next_page
-    return nil if check_page.nil? || goto_page.nil? && !is_end_of_form?
+    return nil if check_page.nil? || (goto_page.nil? && !is_end_of_form?)
 
-    routing_page_position = routing_page.position
-    goto_page_position = is_end_of_form? ? form.pages.last.position + 1 : goto_page.position
-
-    return DataStruct.new(name: "cannot_route_to_next_page") if goto_page_position == (routing_page_position + 1)
+    return DataStruct.new(name: "cannot_route_to_next_page") if goes_to_default_route?
 
     nil
   end
@@ -191,5 +188,34 @@ private
 
     postconditions = check_page.check_conditions.filter { it != self && it.routing_page_id != it.check_page_id }
     postconditions.each(&:destroy!)
+  end
+
+  def goes_to_default_route?
+    if answer_value.present?
+      default_condition = routing_page.routing_conditions.find { |condition| condition.answer_value.nil? }
+      if default_condition
+        same_destination_as?(default_condition)
+      else
+        goes_to_next_sequential_page?
+      end
+    else
+      goes_to_next_sequential_page?
+    end
+  end
+
+  def goes_to_next_sequential_page?
+    routing_page_position = routing_page.position
+    goto_page_position = is_end_of_form? ? form.pages.last.position + 1 : goto_page.position
+    goto_page_position == (routing_page_position + 1)
+  end
+
+  def same_destination_as?(other)
+    if is_end_of_form?
+      other.is_end_of_form?
+    elsif exit_page_id.present?
+      exit_page_id == other.exit_page_id
+    else
+      goto_page_id == other.goto_page_id
+    end
   end
 end

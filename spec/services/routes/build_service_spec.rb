@@ -31,9 +31,9 @@ RSpec.describe Routes::BuildService do
           expect(route_for_page1.page_id).to eq(pages.first.id)
         end
 
-        it "sets the goto value to the next page by default" do
+        it "sets the goto value to DefaultValue by default" do
           route_for_page1 = service.build_routes.first
-          expect(route_for_page1.goto).to eq(GotoValue::Page.new(pages.second.id))
+          expect(route_for_page1.goto).to eq(GotoValue::DefaultValue.new)
         end
 
         context "when a condition exists for the generic page" do
@@ -70,9 +70,9 @@ RSpec.describe Routes::BuildService do
             create(:condition, form:, routing_page: pages.first, goto_page: pages.second, answer_value: nil)
           end
 
-          it "sets the goto value to the next page ID" do
+          it "sets the goto value to DefaultValue since it matches the natural next page" do
             route_for_page1 = service.build_routes.first
-            expect(route_for_page1.goto).to eq(GotoValue::Page.new(pages.second.id))
+            expect(route_for_page1.goto).to eq(GotoValue::DefaultValue.new)
           end
 
           it "has a goto option for each page after" do
@@ -495,11 +495,11 @@ RSpec.describe Routes::BuildService do
         pages.first.routing_conditions << build(:condition, routing_page: pages.first, goto_page: pages.third, answer_value: nil)
       end
 
-      it "does not assign DefaultValue to any option" do
+      it "assigns DefaultValue to the next page option only" do
         options = service.options_for_goto_page(pages.first, nil, for_default_route: true)
 
         expect(options).to eq [
-          ["2. #{pages.second.question_text}", GotoValue::Page.new(pages.second.id)],
+          ["2. #{pages.second.question_text}", GotoValue::DefaultValue.new],
           ["3. #{pages.third.question_text}", GotoValue::Page.new(pages.third.id)],
           ["End of the form", GotoValue::EndOfFormValue.new],
         ]

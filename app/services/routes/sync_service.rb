@@ -63,7 +63,7 @@ private
   def destroy_redundant_conditions
     page_ids = routes.map(&:page_id).uniq
 
-    form.conditions.reload.where(routing_page_id: page_ids).where.not(answer_value: nil).find_each do |condition|
+    form.conditions.reload.where(routing_page_id: page_ids).find_each do |condition|
       next unless condition.warning_routing_to_next_page
 
       condition.destroy!

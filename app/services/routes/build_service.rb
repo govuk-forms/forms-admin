@@ -70,7 +70,7 @@ class Routes::BuildService
       if drop
         if value == GotoValue::Page.new(next_page_id)
           drop = false
-          option
+          for_default_route ? [option.first, GotoValue::DefaultValue.new] : option
         elsif selected && value == selected
           option
         end
@@ -126,12 +126,11 @@ private
     condition = conditions_by_key[key]
 
     selected = GotoValue::Page.new(condition.goto_page_id) if condition&.goto_page_id.present?
-    goto = condition ? goto_value_for(condition) : default_goto_value_for(page)
     Forms::RouteInput.new(
       id: condition&.id,
       page_id: page.id,
       page:,
-      goto:,
+      goto: goto_for_default_route(condition, page),
       goto_page: condition&.goto_page,
       goto_options: options_for_goto_page(page, selected, for_default_route: true),
     )
@@ -146,7 +145,7 @@ private
       answer_value = option["value"]
       key = [page.id, answer_value]
       condition = conditions_by_key[key]
-      goto = condition ? goto_value_for(condition) : default_goto_value_for(page)
+      goto = condition ? goto_value_for(condition) : inherited_goto_for(page)
 
       next if existing_only && condition.nil?
 
@@ -167,13 +166,12 @@ private
     condition = conditions_by_key[key]
 
     selected = GotoValue::Page.new(condition&.goto_page_id) if condition&.goto_page_id.present?
-    goto = condition ? goto_value_for(condition) : default_goto_value_for(page)
     [
       Forms::RouteInput.new(
         id: condition&.id,
         page_id: page.id,
         page:,
-        goto:,
+        goto: goto_for_default_route(condition, page),
         goto_page: condition&.goto_page,
         goto_options: options_for_goto_page(page, selected, for_default_route: true),
       ),
@@ -203,12 +201,24 @@ private
     end
   end
 
-  def default_goto_value_for(page, next_page = nil)
-    next_page ||= form.next_page_after(page)
+  def goto_for_default_route(condition, page)
+    value = goto_value_for(condition)
+    next_page = form.next_page_after(page)
 
+    if next_page
+      return GotoValue::DefaultValue.new if value == GotoValue::Page.new(next_page.id)
+    elsif value.is_a?(GotoValue::EndOfFormValue)
+      return GotoValue::DefaultValue.new
+    end
+
+    value
+  end
+
+  def inherited_goto_for(page)
+    next_page = form.next_page_after(page)
     default_condition = page.routing_conditions.find { |c| c.answer_value.nil? }
 
-    if default_condition.present?
+    if default_condition
       goto_value_for(default_condition)
     elsif next_page
       GotoValue::Page.new(next_page.id)
