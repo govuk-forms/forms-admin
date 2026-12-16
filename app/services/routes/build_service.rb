@@ -34,7 +34,7 @@ class Routes::BuildService
     end
   end
 
-  def options_for_goto_page(page, selected = nil)
+  def options_for_goto_page(page, selected = nil, for_default_route: false)
     next_page = form.next_page_after(page)
 
     # If there's no next page then it's the last page of the form.
@@ -45,36 +45,48 @@ class Routes::BuildService
                         option_for_select(matching_page) if matching_page
                       end
 
-      return (exit_pages(page) + [
+      if for_default_route
+        return (exit_pages(page) + [
+          selected_page,
+          [END_OF_FORM_OPTION.first, GotoValue::DefaultValue.new],
+        ]).compact
+      end
+
+      default_goto = default_goto_value_for(page)
+      default_goto = GotoValue::EndOfFormValue.new if default_goto.is_a?(GotoValue::DefaultValue)
+
+      options = (exit_pages(page) + [
         selected_page,
-        [END_OF_FORM_OPTION.first, GotoValue::DefaultValue.new],
+        END_OF_FORM_OPTION,
       ]).compact
+
+      return replace_default_goto(options, default_goto)
     end
+
+    default_goto = for_default_route ? nil : default_goto_value_for(page, next_page)
 
     # Don't include the current page or pages before in the options,
     # unless the goto page for the existing condition is before the current page,
-    # in which case do include that one. Also, change the option for the next page
-    # to a different default option.
+    # in which case do include that one.
     next_page_id = next_page.id
     drop = true
 
     options = all_goto_options.filter_map do |option|
-      _, value = option
+      value = option.second
 
       if drop
         if value == GotoValue::Page.new(next_page_id)
           drop = false
-          ["#{page.position.next}. #{next_page.question_text}", GotoValue::DefaultValue.new]
+          option
         elsif selected && value == selected
           option
         end
-        # return nil
       else
         option
       end
     end
 
-    exit_pages(page) + options
+    replace_default_goto(exit_pages(page) + options, default_goto)
   end
 
   def exit_pages(page)
@@ -116,19 +128,19 @@ class Routes::BuildService
 
 private
 
-
   def build_default_route_for_selection_page(page, conditions_by_key)
     key = [page.id, nil]
     condition = conditions_by_key[key]
 
     selected = GotoValue::Page.new(condition.goto_page_id) if condition&.goto_page_id.present?
+    goto = condition ? goto_value_for(condition) : default_goto_value_for(page)
     Forms::RouteInput.new(
       id: condition&.id,
       page_id: page.id,
       page:,
-      goto: goto_value_for(condition),
+      goto:,
       goto_page: condition&.goto_page,
-      goto_options: options_for_goto_page(page, selected),
+      goto_options: options_for_goto_page(page, selected, for_default_route: true),
     )
   end
 
@@ -162,14 +174,15 @@ private
     condition = conditions_by_key[key]
 
     selected = GotoValue::Page.new(condition&.goto_page_id) if condition&.goto_page_id.present?
+    goto = condition ? goto_value_for(condition) : default_goto_value_for(page)
     [
       Forms::RouteInput.new(
         id: condition&.id,
         page_id: page.id,
         page:,
-        goto: goto_value_for(condition),
+        goto:,
         goto_page: condition&.goto_page,
-        goto_options: options_for_goto_page(page, selected),
+        goto_options: options_for_goto_page(page, selected, for_default_route: true),
       ),
     ]
   end
@@ -194,6 +207,32 @@ private
       GotoValue::ExitPage.new(condition.exit_page_id)
     else
       GotoValue::Page.new(condition.goto_page_id)
+    end
+  end
+
+  def replace_default_goto(options, default_goto)
+    return options unless default_goto
+
+    options.map do |option|
+      if default_goto == option.second
+        [option.first, GotoValue::DefaultValue.new]
+      else
+        option
+      end
+    end
+  end
+
+  def default_goto_value_for(page, next_page = nil)
+    next_page ||= form.next_page_after(page)
+
+    default_condition = page.routing_conditions.find { |c| c.answer_value.nil? }
+
+    if default_condition.present?
+      goto_value_for(default_condition)
+    elsif next_page
+      GotoValue::Page.new(next_page.id)
+    else
+      GotoValue::DefaultValue.new
     end
   end
 end

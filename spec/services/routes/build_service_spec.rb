@@ -31,9 +31,9 @@ RSpec.describe Routes::BuildService do
           expect(route_for_page1.page_id).to eq(pages.first.id)
         end
 
-        it "sets the goto value to default by default" do
+        it "sets the goto value to the next page by default" do
           route_for_page1 = service.build_routes.first
-          expect(route_for_page1.goto).to eq(GotoValue::DefaultValue.new)
+          expect(route_for_page1.goto).to eq(GotoValue::Page.new(pages.second.id))
         end
 
         context "when a condition exists for the generic page" do
@@ -351,6 +351,61 @@ RSpec.describe Routes::BuildService do
         end
       end
 
+      context "when the page has a default route to an exit page" do
+        let(:pages) do
+          create_list(:page, 3) do |page, i|
+            page.position = i + 1
+            page.question_text = "question #{i + 1}"
+          end
+        end
+        let!(:exit_page) { create(:exit_page, question_page: pages.third, heading: "Sorry, you cannot use this service") }
+
+        before do
+          pages.third.routing_conditions << build(:condition, routing_page: pages.third, exit_page_id: exit_page.id, answer_value: nil)
+        end
+
+        it "assigns DefaultValue to the exit page option and EndOfFormValue to end of the form" do
+          expected_options = [
+            ["Exit page 1: Sorry, you cannot use this service", GotoValue::DefaultValue.new],
+            ["End of the form", GotoValue::EndOfFormValue.new],
+          ]
+
+          expect(service.options_for_goto_page(pages.third)).to match_array(expected_options)
+        end
+
+        context "when for_default_route is true" do
+          it "does not apply default-goto substitution" do
+            expected_options = [
+              ["Exit page 1: Sorry, you cannot use this service", GotoValue::ExitPage.new(exit_page.id)],
+              ["End of the form", GotoValue::DefaultValue.new],
+            ]
+
+            expect(service.options_for_goto_page(pages.third, nil, for_default_route: true)).to match_array(expected_options)
+          end
+        end
+      end
+
+      context "when the page has a default route with skip_to_end" do
+        let(:pages) do
+          create_list(:page, 3) do |page, i|
+            page.position = i + 1
+            page.question_text = "question #{i + 1}"
+          end
+        end
+
+        before do
+          pages.third.routing_conditions << build(:condition, routing_page: pages.third, skip_to_end: true, answer_value: nil)
+        end
+
+        it "assigns DefaultValue to end of the form option" do
+          expected_options = [
+            ["End of the form", GotoValue::DefaultValue.new],
+          ]
+
+          expect(service.options_for_goto_page(pages.third)).to match_array(expected_options)
+        end
+      end
+
       context "when the selected value is not a page (e.g. an exit page)" do
         it "does not raise an error" do
           expect { service.options_for_goto_page(pages.third, GotoValue::ExitPage.new(999)) }.not_to raise_error
@@ -402,6 +457,78 @@ RSpec.describe Routes::BuildService do
           ["1. #{pages.first.question_text}", GotoValue::Page.new(pages.first.id)],
           ["3. #{pages.third.question_text}", GotoValue::DefaultValue.new],
           ["End of the form", GotoValue::EndOfFormValue.new],
+        ]
+      end
+    end
+
+    context "when the page has a default route condition to a page that is not the next page in the form" do
+      let(:pages) do
+        create_list(:page, 3) do |page, i|
+          page.id = 101 + i
+          page.position = i + 1
+          page.question_text = "question #{i + 1}"
+        end
+      end
+
+      before do
+        pages.first.routing_conditions << build(:condition, routing_page: pages.first, goto_page: pages.third, answer_value: nil)
+      end
+
+      it "assigns DefaultValue to the configured default page, not the sequential next page" do
+        options = service.options_for_goto_page(pages.first)
+
+        expect(options).to eq [
+          ["2. #{pages.second.question_text}", GotoValue::Page.new(pages.second.id)],
+          ["3. #{pages.third.question_text}", GotoValue::DefaultValue.new],
+          ["End of the form", GotoValue::EndOfFormValue.new],
+        ]
+      end
+    end
+
+    context "when for_default_route is true and the page has a default route condition to a page that is not the next page in the form" do
+      let(:pages) do
+        create_list(:page, 3) do |page, i|
+          page.id = 101 + i
+          page.position = i + 1
+          page.question_text = "question #{i + 1}"
+        end
+      end
+
+      before do
+        pages.first.routing_conditions << build(:condition, routing_page: pages.first, goto_page: pages.third, answer_value: nil)
+      end
+
+      it "does not assign DefaultValue to any option" do
+        options = service.options_for_goto_page(pages.first, nil, for_default_route: true)
+
+        expect(options).to eq [
+          ["2. #{pages.second.question_text}", GotoValue::Page.new(pages.second.id)],
+          ["3. #{pages.third.question_text}", GotoValue::Page.new(pages.third.id)],
+          ["End of the form", GotoValue::EndOfFormValue.new],
+        ]
+      end
+    end
+
+    context "when the page has a default route condition with skip_to_end" do
+      let(:pages) do
+        create_list(:page, 3) do |page, i|
+          page.id = 101 + i
+          page.position = i + 1
+          page.question_text = "question #{i + 1}"
+        end
+      end
+
+      before do
+        pages.first.routing_conditions << build(:condition, routing_page: pages.first, skip_to_end: true, answer_value: nil)
+      end
+
+      it "assigns DefaultValue to the end of form option, not the sequential next page" do
+        options = service.options_for_goto_page(pages.first)
+
+        expect(options).to eq [
+          ["2. #{pages.second.question_text}", GotoValue::Page.new(pages.second.id)],
+          ["3. #{pages.third.question_text}", GotoValue::Page.new(pages.third.id)],
+          ["End of the form", GotoValue::DefaultValue.new],
         ]
       end
     end
