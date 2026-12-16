@@ -137,7 +137,7 @@ describe "routes/show.html.erb" do
 
       expect(rendered).to have_css('.govuk-select[name="forms_routes_input[routes_attributes][2][goto]"]') do |field|
         expect(select_options(field)).to eq [
-          ["default", "3. #{pages.third.question_text}"],
+          ["page_103", "3. #{pages.third.question_text}"],
           ["end_of_form", "End of the form"],
         ]
       end
@@ -184,8 +184,9 @@ describe "routes/show.html.erb" do
 
         expect(rendered).to have_css('.govuk-select[name="forms_routes_input[routes_attributes][0][goto]"]') do |field|
           expect(field).to have_css("option", count: 3)
-          expect(field).to have_no_css("option[selected]") # if no option is has the selected attribute, the first option will be selected by default
-          expect(field.first("option")["value"]).to eq "default"
+          expect(field).to have_css("option[selected]") do |option|
+            expect(option["value"]).to eq "page_102"
+          end
         end
       end
     end
@@ -290,7 +291,7 @@ describe "routes/show.html.erb" do
 
         expect(rendered).to have_css('.govuk-select[name="forms_routes_input[routes_attributes][1][goto]"]') do |field|
           expect(field).to have_css("option[selected]") do |option|
-            expect(option["value"]).to eq "default"
+            expect(option["value"]).to eq "page_103"
           end
         end
       end
