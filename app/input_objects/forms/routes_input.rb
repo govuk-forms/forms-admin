@@ -76,12 +76,14 @@ class Forms::RoutesInput < BaseInput
       goto = goto_type.cast(route_attrs["goto"])
       goto_page = pages_by_id[goto.page_id] if goto.is_a?(GotoValue::Page)
 
+      for_default_route = route_attrs["answer_value"].blank?
+
       Forms::RouteInput.new(
         route_attrs.symbolize_keys.merge(
           page:,
           goto:,
           goto_page:,
-          goto_options: route_build_service.options_for_goto_page(page, goto),
+          goto_options: route_build_service.options_for_goto_page(page, goto, for_default_route:),
         ),
       )
     }.compact
