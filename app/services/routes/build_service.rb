@@ -52,18 +52,11 @@ class Routes::BuildService
         ]).compact
       end
 
-      default_goto = default_goto_value_for(page)
-      default_goto = GotoValue::EndOfFormValue.new if default_goto.is_a?(GotoValue::DefaultValue)
-
-      options = (exit_pages(page) + [
+      return (exit_pages(page) + [
         selected_page,
         END_OF_FORM_OPTION,
       ]).compact
-
-      return replace_default_goto(options, default_goto)
     end
-
-    default_goto = for_default_route ? nil : default_goto_value_for(page, next_page)
 
     # Don't include the current page or pages before in the options,
     # unless the goto page for the existing condition is before the current page,
@@ -86,7 +79,7 @@ class Routes::BuildService
       end
     end
 
-    replace_default_goto(exit_pages(page) + options, default_goto)
+    exit_pages(page) + options
   end
 
   def exit_pages(page)
@@ -153,7 +146,7 @@ private
       answer_value = option["value"]
       key = [page.id, answer_value]
       condition = conditions_by_key[key]
-      goto = goto_value_for(condition)
+      goto = condition ? goto_value_for(condition) : default_goto_value_for(page)
 
       next if existing_only && condition.nil?
 
@@ -207,18 +200,6 @@ private
       GotoValue::ExitPage.new(condition.exit_page_id)
     else
       GotoValue::Page.new(condition.goto_page_id)
-    end
-  end
-
-  def replace_default_goto(options, default_goto)
-    return options unless default_goto
-
-    options.map do |option|
-      if default_goto == option.second
-        [option.first, GotoValue::DefaultValue.new]
-      else
-        option
-      end
     end
   end
 

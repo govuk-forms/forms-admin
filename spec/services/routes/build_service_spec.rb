@@ -316,7 +316,7 @@ RSpec.describe Routes::BuildService do
 
     context "when the page has no next page" do
       it "returns the end of the form option" do
-        expected_options = [["End of the form", GotoValue::DefaultValue.new]]
+        expected_options = [["End of the form", GotoValue::EndOfFormValue.new]]
 
         expect(service.options_for_goto_page(pages.third)).to match_array(expected_options)
       end
@@ -325,7 +325,7 @@ RSpec.describe Routes::BuildService do
         it "returns the selected page and end of the form options" do
           expected_options = [
             ["1. question 1", GotoValue::Page.new(pages.first.id)],
-            ["End of the form", GotoValue::DefaultValue.new],
+            ["End of the form", GotoValue::EndOfFormValue.new],
           ]
 
           expect(service.options_for_goto_page(pages.third, GotoValue::Page.new(pages.first.id))).to match_array(expected_options)
@@ -344,7 +344,7 @@ RSpec.describe Routes::BuildService do
         it "includes the exit pages in the options" do
           expected_options = [
             ["Exit page 1: Sorry, you cannot use this service", GotoValue::ExitPage.new(exit_page.id)],
-            ["End of the form", GotoValue::DefaultValue.new],
+            ["End of the form", GotoValue::EndOfFormValue.new],
           ]
 
           expect(service.options_for_goto_page(pages.third)).to match_array(expected_options)
@@ -364,9 +364,9 @@ RSpec.describe Routes::BuildService do
           pages.third.routing_conditions << build(:condition, routing_page: pages.third, exit_page_id: exit_page.id, answer_value: nil)
         end
 
-        it "assigns DefaultValue to the exit page option and EndOfFormValue to end of the form" do
+        it "returns concrete values for all options" do
           expected_options = [
-            ["Exit page 1: Sorry, you cannot use this service", GotoValue::DefaultValue.new],
+            ["Exit page 1: Sorry, you cannot use this service", GotoValue::ExitPage.new(exit_page.id)],
             ["End of the form", GotoValue::EndOfFormValue.new],
           ]
 
@@ -374,7 +374,7 @@ RSpec.describe Routes::BuildService do
         end
 
         context "when for_default_route is true" do
-          it "does not apply default-goto substitution" do
+          it "includes DefaultValue for the end of the form option" do
             expected_options = [
               ["Exit page 1: Sorry, you cannot use this service", GotoValue::ExitPage.new(exit_page.id)],
               ["End of the form", GotoValue::DefaultValue.new],
@@ -397,9 +397,9 @@ RSpec.describe Routes::BuildService do
           pages.third.routing_conditions << build(:condition, routing_page: pages.third, skip_to_end: true, answer_value: nil)
         end
 
-        it "assigns DefaultValue to end of the form option" do
+        it "returns the end of the form option with EndOfFormValue" do
           expected_options = [
-            ["End of the form", GotoValue::DefaultValue.new],
+            ["End of the form", GotoValue::EndOfFormValue.new],
           ]
 
           expect(service.options_for_goto_page(pages.third)).to match_array(expected_options)
@@ -416,21 +416,18 @@ RSpec.describe Routes::BuildService do
     it "returns a list of all possible goto options" do
       options = service.options_for_goto_page(pages.first)
 
-      expected_other_options = [
-        ["3. question 3", GotoValue::Page.new(pages.third.id)],
+      expect(options).to eq [
+        ["2. #{pages.second.question_text}", GotoValue::Page.new(pages.second.id)],
+        ["3. #{pages.third.question_text}", GotoValue::Page.new(pages.third.id)],
         ["End of the form", GotoValue::EndOfFormValue.new],
       ]
-
-      all_other_options = options.reject { |opt| opt[1] == GotoValue::DefaultValue.new }
-
-      expect(all_other_options).to match_array(expected_other_options)
     end
 
-    it "replaces the next page with the default option" do
+    it "does not replace any option with DefaultValue" do
       options = service.options_for_goto_page(pages.first)
       default_option = options.find { |opt| opt[1] == GotoValue::DefaultValue.new }
 
-      expect(default_option).to eq(["2. #{pages.second.question_text}", GotoValue::DefaultValue.new])
+      expect(default_option).to be_nil
     end
 
     it "does not include the current page in the options" do
@@ -444,7 +441,7 @@ RSpec.describe Routes::BuildService do
       options = service.options_for_goto_page(pages.second)
 
       expect(options).to eq [
-        ["3. #{pages.third.question_text}", GotoValue::DefaultValue.new],
+        ["3. #{pages.third.question_text}", GotoValue::Page.new(pages.third.id)],
         ["End of the form", GotoValue::EndOfFormValue.new],
       ]
     end
@@ -455,7 +452,7 @@ RSpec.describe Routes::BuildService do
 
         expect(options).to eq [
           ["1. #{pages.first.question_text}", GotoValue::Page.new(pages.first.id)],
-          ["3. #{pages.third.question_text}", GotoValue::DefaultValue.new],
+          ["3. #{pages.third.question_text}", GotoValue::Page.new(pages.third.id)],
           ["End of the form", GotoValue::EndOfFormValue.new],
         ]
       end
@@ -474,12 +471,12 @@ RSpec.describe Routes::BuildService do
         pages.first.routing_conditions << build(:condition, routing_page: pages.first, goto_page: pages.third, answer_value: nil)
       end
 
-      it "assigns DefaultValue to the configured default page, not the sequential next page" do
+      it "returns concrete values for all options" do
         options = service.options_for_goto_page(pages.first)
 
         expect(options).to eq [
           ["2. #{pages.second.question_text}", GotoValue::Page.new(pages.second.id)],
-          ["3. #{pages.third.question_text}", GotoValue::DefaultValue.new],
+          ["3. #{pages.third.question_text}", GotoValue::Page.new(pages.third.id)],
           ["End of the form", GotoValue::EndOfFormValue.new],
         ]
       end
@@ -522,13 +519,13 @@ RSpec.describe Routes::BuildService do
         pages.first.routing_conditions << build(:condition, routing_page: pages.first, skip_to_end: true, answer_value: nil)
       end
 
-      it "assigns DefaultValue to the end of form option, not the sequential next page" do
+      it "returns concrete values for all options" do
         options = service.options_for_goto_page(pages.first)
 
         expect(options).to eq [
           ["2. #{pages.second.question_text}", GotoValue::Page.new(pages.second.id)],
           ["3. #{pages.third.question_text}", GotoValue::Page.new(pages.third.id)],
-          ["End of the form", GotoValue::DefaultValue.new],
+          ["End of the form", GotoValue::EndOfFormValue.new],
         ]
       end
     end

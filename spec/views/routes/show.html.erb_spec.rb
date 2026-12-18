@@ -121,7 +121,7 @@ describe "routes/show.html.erb" do
 
       expect(rendered).to have_css('.govuk-select[name="forms_routes_input[routes_attributes][0][goto]"]') do |field|
         expect(select_options(field)).to eq [
-          ["default", "2. #{pages.second.question_text}"],
+          ["page_102", "2. #{pages.second.question_text}"],
           ["page_103", "3. #{pages.third.question_text}"],
           ["end_of_form", "End of the form"],
         ]
@@ -129,7 +129,7 @@ describe "routes/show.html.erb" do
 
       expect(rendered).to have_css('.govuk-select[name="forms_routes_input[routes_attributes][1][goto]"]') do |field|
         expect(select_options(field)).to eq [
-          ["default", "2. #{pages.second.question_text}"],
+          ["page_102", "2. #{pages.second.question_text}"],
           ["page_103", "3. #{pages.third.question_text}"],
           ["end_of_form", "End of the form"],
         ]
@@ -154,7 +154,7 @@ describe "routes/show.html.erb" do
 
       expect(rendered).to have_css('.govuk-select[name="forms_routes_input[routes_attributes][1][goto]"]') do |field|
         expect(field).to have_css("option[selected]") do |option|
-          expect(option["value"]).to eq "default"
+          expect(option["value"]).to eq "page_102"
         end
       end
     end

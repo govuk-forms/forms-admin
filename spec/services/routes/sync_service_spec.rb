@@ -85,7 +85,7 @@ RSpec.describe Routes::SyncService do
 
       # Create a condition that shouldn't be removed
       let!(:healthy_condition) do
-        create(:condition, routing_page_id: pages.second.id, answer_value: "Yes", goto_page_id: pages.third.id)
+        create(:condition, routing_page_id: pages.second.id, answer_value: "Yes", goto_page_id: pages.first.id)
       end
 
       # Provide a route that matches the stale condition's key, but is now a "default" route.
@@ -94,7 +94,7 @@ RSpec.describe Routes::SyncService do
           # Route for the first page, which is default so conditions are removed
           build(:route_input, :default, page: pages.first, answer_value: "Yes"),
           # Two routes for the second page, which should not be removed
-          build(:route_input, page: pages.second, goto: GotoValue::Page.new(pages.third.id), answer_value: "Yes"),
+          build(:route_input, page: pages.second, goto: GotoValue::Page.new(pages.first.id), answer_value: "Yes"),
           # This is default but has no conditions to remove
           build(:route_input, :default, page: pages.second, answer_value: "No"),
         ]
@@ -148,7 +148,7 @@ RSpec.describe Routes::SyncService do
       # Arrange: Set up a complex initial state
       let!(:condition_to_update) { create(:condition, routing_page_id: pages.first.id, answer_value: "Update Me", goto_page_id: pages.second.id) }
       let!(:condition_to_delete) { create(:condition, routing_page_id: pages.first.id, answer_value: "Delete Me", goto_page_id: pages.second.id) }
-      let!(:condition_to_keep) { create(:condition, routing_page_id: pages.second.id, answer_value: "Option A", goto_page_id: pages.third.id) }
+      let!(:condition_to_keep) { create(:condition, routing_page_id: pages.second.id, answer_value: "Option A", goto_page_id: pages.first.id) }
 
       let(:routes) do
         [
@@ -162,7 +162,7 @@ RSpec.describe Routes::SyncService do
           build(:route_input, page: pages.second, answer_value: "Option B", goto: GotoValue::Page.new(pages.first.id)),
 
           # 4. No-Op: Matches condition_to_keep exactly, no change needed
-          build(:route_input, page: pages.second, answer_value: "Option A", goto: GotoValue::Page.new(pages.third.id)),
+          build(:route_input, page: pages.second, answer_value: "Option A", goto: GotoValue::Page.new(pages.first.id)),
 
           # 5. No-Op: A default route with no existing condition
           build(:route_input, :default, page: pages.third, answer_value: "Default"),
@@ -191,6 +191,103 @@ RSpec.describe Routes::SyncService do
 
       it "returns true" do
         expect(service.sync_conditions_from_routes).to be true
+      end
+    end
+
+    context "when a persisted generic condition exists but no generic route is in the input" do
+      let(:generic_condition) do
+        create(:condition, routing_page_id: pages.first.id, answer_value: nil, goto_page_id: pages.third.id)
+      end
+
+      before do
+        generic_condition
+      end
+
+      context "and an option route goes to the same destination as the generic condition" do
+        let(:routes) do
+          [
+            build(:route_input, page: pages.first, answer_value: "Yes", goto: GotoValue::Page.new(pages.third.id)),
+          ]
+        end
+
+        it "detects the option route as redundant and destroys the orphaned generic condition" do
+          expect { service.sync_conditions_from_routes }.to change(Condition, :count).by(-1)
+          expect(Condition.exists?(generic_condition.id)).to be false
+        end
+      end
+
+      context "and an option route goes to a different destination" do
+        let(:routes) do
+          [
+            build(:route_input, page: pages.first, answer_value: "Yes", goto: GotoValue::Page.new(pages.second.id)),
+          ]
+        end
+
+        it "creates a condition for the option route and destroys the orphaned generic condition" do
+          expect { service.sync_conditions_from_routes }.not_to change(Condition, :count)
+
+          condition = form.conditions.reload.find_by(answer_value: "Yes")
+          expect(condition.goto_page_id).to eq(pages.second.id)
+          expect(Condition.exists?(generic_condition.id)).to be false
+        end
+      end
+
+      context "and a generic route is also submitted" do
+        let(:routes) do
+          [
+            build(:route_input, page: pages.first, answer_value: "Yes", goto: GotoValue::Page.new(pages.second.id)),
+            build(:route_input, page: pages.first, answer_value: nil, goto: GotoValue::Page.new(pages.third.id)),
+          ]
+        end
+
+        it "preserves the generic condition" do
+          service.sync_conditions_from_routes
+
+          expect(Condition.exists?(generic_condition.id)).to be true
+        end
+      end
+    end
+
+    context "when no persisted generic condition exists and no generic route is in the input" do
+      let(:routes) do
+        [
+          build(:route_input, page: pages.first, answer_value: "Yes", goto: GotoValue::Page.new(pages.second.id)),
+        ]
+      end
+
+      it "falls back to sequential next page for redundancy check" do
+        expect { service.sync_conditions_from_routes }.not_to change(Condition, :count)
+      end
+
+      it "creates a condition when the option route differs from sequential next page" do
+        routes.first.goto = GotoValue::Page.new(pages.third.id)
+
+        expect { service.sync_conditions_from_routes }.to change(Condition, :count).by(1)
+      end
+    end
+
+    context "when the submitted generic route is DefaultValue but a persisted generic condition exists" do
+      let(:generic_condition) do
+        create(:condition, routing_page_id: pages.first.id, answer_value: nil, goto_page_id: pages.third.id)
+      end
+
+      let(:routes) do
+        [
+          build(:route_input, :default, page: pages.first, answer_value: nil),
+          build(:route_input, page: pages.first, answer_value: "Yes", goto: GotoValue::Page.new(pages.third.id)),
+        ]
+      end
+
+      before do
+        generic_condition
+      end
+
+      it "uses sequential next page, not the stale persisted destination" do
+        service.sync_conditions_from_routes
+
+        condition = form.conditions.reload.find_by(answer_value: "Yes")
+        expect(condition).to be_present
+        expect(condition.goto_page_id).to eq(pages.third.id)
       end
     end
 
