@@ -13,6 +13,7 @@ class Routes::SyncService
     ActiveRecord::Base.transaction do
       update_or_create_conditions
       destroy_stale_conditions
+      destroy_redundant_conditions
     end
 
     @saved_changes if @saved_changes
@@ -57,5 +58,16 @@ private
     destroyed_conditions = stale_conditions.destroy_all
 
     @saved_changes |= destroyed_conditions.any?
+  end
+
+  def destroy_redundant_conditions
+    page_ids = routes.map(&:page_id).uniq
+
+    form.conditions.reload.where(routing_page_id: page_ids).where.not(answer_value: nil).find_each do |condition|
+      next unless condition.warning_routing_to_next_page
+
+      condition.destroy!
+      @saved_changes = true
+    end
   end
 end

@@ -85,7 +85,7 @@ RSpec.describe Routes::SyncService do
 
       # Create a condition that shouldn't be removed
       let!(:healthy_condition) do
-        create(:condition, routing_page_id: pages.second.id, answer_value: "Yes", goto_page_id: pages.third.id)
+        create(:condition, routing_page_id: pages.second.id, answer_value: "Yes", goto_page_id: pages.first.id)
       end
 
       # Provide a route that matches the stale condition's key, but is now a "default" route.
@@ -94,7 +94,7 @@ RSpec.describe Routes::SyncService do
           # Route for the first page, which is default so conditions are removed
           build(:route_input, :default, page: pages.first, answer_value: "Yes"),
           # Two routes for the second page, which should not be removed
-          build(:route_input, page: pages.second, goto: GotoValue::Page.new(pages.third.id), answer_value: "Yes"),
+          build(:route_input, page: pages.second, goto: GotoValue::Page.new(pages.first.id), answer_value: "Yes"),
           # This is default but has no conditions to remove
           build(:route_input, :default, page: pages.second, answer_value: "No"),
         ]
@@ -148,7 +148,7 @@ RSpec.describe Routes::SyncService do
       # Arrange: Set up a complex initial state
       let!(:condition_to_update) { create(:condition, routing_page_id: pages.first.id, answer_value: "Update Me", goto_page_id: pages.second.id) }
       let!(:condition_to_delete) { create(:condition, routing_page_id: pages.first.id, answer_value: "Delete Me", goto_page_id: pages.second.id) }
-      let!(:condition_to_keep) { create(:condition, routing_page_id: pages.second.id, answer_value: "Option A", goto_page_id: pages.third.id) }
+      let!(:condition_to_keep) { create(:condition, routing_page_id: pages.second.id, answer_value: "Option A", goto_page_id: pages.first.id) }
 
       let(:routes) do
         [
@@ -162,7 +162,7 @@ RSpec.describe Routes::SyncService do
           build(:route_input, page: pages.second, answer_value: "Option B", goto: GotoValue::Page.new(pages.first.id)),
 
           # 4. No-Op: Matches condition_to_keep exactly, no change needed
-          build(:route_input, page: pages.second, answer_value: "Option A", goto: GotoValue::Page.new(pages.third.id)),
+          build(:route_input, page: pages.second, answer_value: "Option A", goto: GotoValue::Page.new(pages.first.id)),
 
           # 5. No-Op: A default route with no existing condition
           build(:route_input, :default, page: pages.third, answer_value: "Default"),
