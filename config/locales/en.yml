@@ -2389,6 +2389,7 @@ en:
     show:
       add_exit_page_html: Add an exit page <span class="govuk-visually-hidden">to question %{question_number}</span>
       add_route_from_option_html: Add a route from an option <span class="govuk-visually-hidden">from question %{question_number}</span>
+      all_other_options: All other options go to %{destination}
       all_other_options_label: 'All other options, go to:'
       back_to_your_questions_html: |
         <p>

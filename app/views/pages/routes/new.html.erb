@@ -37,6 +37,15 @@
               ) %>
             <% end %>
           <% end %>
+
+          <% if page.has_options_without_routes? %>
+            <% next_page = current_form.next_page_after(page) %>
+            <% if next_page %>
+              <p class="govuk-body">
+                <%= t("routes.show.all_other_options", destination: "#{next_page.position}, “#{next_page.question_text}”") %>
+              </p>
+            <% end %>
+          <% end %>
         </div>
       <% end %>
 
