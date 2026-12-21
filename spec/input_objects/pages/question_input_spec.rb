@@ -530,6 +530,78 @@ RSpec.describe Pages::QuestionInput, type: :model do
       end
     end
 
+    context "when a large selection page has both generic and option-specific conditions" do
+      let(:page) { create(:page, :with_selection_settings, selection_options_count: 11, form:) }
+      let(:draft_question) { build(:selection_draft_question, form_id: form.id) }
+      let(:answer_type) { "selection" }
+      let(:answer_settings) { page.answer_settings.as_json.symbolize_keys }
+
+      let(:other_page) { create(:page, form:) }
+      let(:option_condition) { create(:condition, routing_page: page, check_page: page, answer_value: "Option 1", goto_page: other_page) }
+      let(:generic_condition) { create(:condition, routing_page: page, check_page: page, answer_value: nil, goto_page: other_page) }
+
+      before do
+        option_condition
+        generic_condition
+        page.reload
+      end
+
+      context "when the form has multiple branches enabled", :feature_multiple_branches do
+        it "preserves existing option-specific conditions" do
+          question_input.update_page(page)
+
+          expect(option_condition.reload.goto_page_id).to eq(other_page.id)
+        end
+
+        it "preserves the generic condition" do
+          question_input.update_page(page)
+
+          expect(Condition.exists?(generic_condition.id)).to be true
+        end
+
+        it "does not create new per-option conditions" do
+          expect { question_input.update_page(page) }.not_to(change { Condition.where(routing_page_id: page.id).count })
+        end
+      end
+    end
+
+    context "when a selection page with 10 or fewer options has both generic and option-specific conditions" do
+      let(:page) { create(:page, :with_selection_settings, selection_options_count: 10, form:) }
+      let(:draft_question) { build(:selection_draft_question, form_id: form.id) }
+      let(:answer_type) { "selection" }
+      let(:answer_settings) { page.answer_settings.as_json.symbolize_keys }
+
+      let(:other_page) { create(:page, form:) }
+      let(:option_condition) { create(:condition, routing_page: page, check_page: page, answer_value: "Option 1", goto_page: other_page) }
+      let(:generic_condition) { create(:condition, routing_page: page, check_page: page, answer_value: nil, goto_page: other_page) }
+
+      before do
+        option_condition
+        generic_condition
+        page.reload
+      end
+
+      context "when the form has multiple branches enabled", :feature_multiple_branches do
+        it "preserves existing option-specific conditions" do
+          question_input.update_page(page)
+
+          expect(option_condition.reload.goto_page_id).to eq(other_page.id)
+        end
+
+        it "creates conditions for options without routes using the generic destination" do
+          question_input.update_page(page)
+
+          expect(Condition.where(routing_page_id: page.id, answer_value: "Option 2", goto_page_id: other_page.id).exists?).to be true
+        end
+
+        it "destroys the generic condition" do
+          question_input.update_page(page)
+
+          expect(Condition.exists?(generic_condition.id)).to be false
+        end
+      end
+    end
+
     context "when the original question is being changed to a selection question and has a condition" do
       let(:answer_type) { "selection" }
       let(:answer_settings) { { only_one_option: "true", selection_options: [{ name: "Option 1", value: "Option 1" }, { name: "Option 2", value: "Option 2" }] } }
@@ -564,6 +636,19 @@ RSpec.describe Pages::QuestionInput, type: :model do
             expect { question_input.update_page(page) }.to change { page.routing_conditions.count }.from(1).to(2)
 
             expect(Condition.where(answer_value: "Option 1", routing_page_id: page.id, skip_to_end: true, goto_page_id: nil).exists?).to be true
+
+            expect(Condition.exists?(condition.id)).to be false
+          end
+        end
+
+        context "when the original condition routes to an exit page" do
+          let(:exit_page) { create(:exit_page, question_page: page) }
+          let!(:condition) { create(:condition, routing_page: page, exit_page:) }
+
+          it "creates a condition for each option with the exit page" do
+            expect { question_input.update_page(page) }.to change { page.routing_conditions.count }.from(1).to(2)
+
+            expect(Condition.where(answer_value: "Option 1", routing_page_id: page.id, exit_page_id: exit_page.id).exists?).to be true
 
             expect(Condition.exists?(condition.id)).to be false
           end
