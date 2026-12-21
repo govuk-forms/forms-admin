@@ -37,7 +37,8 @@ class Forms::RoutesInput < BaseInput
   end
 
   def self.can_have_exit_pages?(page)
-    route_with_selection_options?(page)
+    route_with_selection_options?(page) ||
+      (page.selection_question_with_one_option? && too_many_selection_options?(page))
   end
 
   def initialize(attributes = {})

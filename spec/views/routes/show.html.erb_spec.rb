@@ -366,10 +366,10 @@ describe "routes/show.html.erb" do
           end
         end
 
-        it "does not have a button for adding exit pages" do
+        it "has a button for adding exit pages" do
           render_page
-          expect(rendered).to have_no_button("Add an exit page")
-          expect(rendered).to have_no_css("button[name='new_exit_page'][value='#{pages.first.id}']")
+          expect(rendered).to have_button("Add an exit page")
+          expect(rendered).to have_css("button[name='new_exit_page'][value='#{pages.first.id}']")
         end
 
         context "with a generic routing condition" do
@@ -391,10 +391,10 @@ describe "routes/show.html.erb" do
             end
           end
 
-          it "does not have a button for adding exit pages" do
+          it "has a button for adding exit pages" do
             render_page
-            expect(rendered).to have_no_button("Add an exit page")
-            expect(rendered).to have_no_css("button[name='new_exit_page'][value='#{pages.first.id}']")
+            expect(rendered).to have_button("Add an exit page")
+            expect(rendered).to have_css("button[name='new_exit_page'][value='#{pages.first.id}']")
           end
         end
 
