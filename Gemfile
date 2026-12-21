@@ -60,7 +60,7 @@ gem "lograge"
 gem "opentelemetry-exporter-otlp", "~> 0.37.1"
 gem "opentelemetry-instrumentation-all", "~> 0.103.0"
 gem "opentelemetry-propagator-xray", "~> 0.27.1"
-gem "opentelemetry-sdk", "~> 1.13"
+gem "opentelemetry-sdk", "~> 1.14"
 
 # Use GOV.UK Nofity api to send emails
 gem "govuk_notify_rails"
