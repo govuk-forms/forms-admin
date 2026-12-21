@@ -140,7 +140,7 @@ private
   end
 
   def routes_value(conditions)
-    if conditions.first.answer_value.present?
+    if conditions.any? { it.answer_value.present? }
       print_routes(conditions)
     else
       print_unconditional_route(conditions.first)
@@ -148,7 +148,7 @@ private
   end
 
   def welsh_routes_value(conditions)
-    if conditions.first.answer_value.present?
+    if conditions.any? { it.answer_value.present? }
       print_welsh_routes(conditions)
     else
       print_welsh_unconditional_route(conditions.first)
@@ -156,7 +156,10 @@ private
   end
 
   def print_routes(conditions)
-    answer_value_groups(conditions).map { |group|
+    option_conditions, generic_conditions = conditions.partition { it.answer_value.present? }
+    generic_condition = generic_conditions.first
+
+    routes_content = answer_value_groups(option_conditions).map do |group|
       condition_group = group[:conditions]
 
       caption = case group[:group_type]
@@ -174,11 +177,21 @@ private
       answer_values = condition_group.map { |condition| "‘#{format_answer_value(condition.answer_value)}’" }
       formatted_list = html_unordered_list2(answer_values)
       safe_join([caption, formatted_list])
-    }.join.html_safe
+    end
+
+    if generic_condition
+      goto_page_text = goto_page_text_for_en(generic_condition)
+      routes_content << content_tag(:p, I18n.t("page_conditions.all_other_options_go_to", goto_page_text:))
+    end
+
+    safe_join(routes_content).html_safe
   end
 
   def print_welsh_routes(conditions)
-    answer_value_groups(conditions).map { |group|
+    option_conditions, generic_conditions = conditions.partition { it.answer_value.present? }
+    generic_condition = generic_conditions.first
+
+    routes_content = answer_value_groups(option_conditions).map do |group|
       condition_group = group[:conditions]
 
       caption = case group[:group_type]
@@ -201,12 +214,22 @@ private
 
       formatted_list = html_unordered_list2(answer_values)
       safe_join([caption, formatted_list])
-    }.join.html_safe
+    end
+
+    if generic_condition
+      welsh_condition = welsh_condition_from_id(generic_condition.id)
+      goto_page_text = goto_page_text_for_cy(welsh_condition)
+      routes_content << content_tag(:p, I18n.t("page_conditions.all_other_options_go_to", goto_page_text:))
+    end
+
+    safe_join(routes_content).html_safe
   end
 
   def print_unconditional_route(condition)
     if condition.skip_to_end
       I18n.t("page_conditions.unconditional_skip_to_end_of_form").html_safe
+    elsif condition.exit_page_id.present?
+      I18n.t("page_conditions.unconditional_go_to_exit_page", exit_page_heading: condition.exit_page_heading)
     else
       goto_question = @steps.find { |page| page.id == condition.goto_page_id }
       goto_page_question_text = ActionController::Base.helpers.sanitize(goto_question.question_text)
@@ -219,6 +242,9 @@ private
   def print_welsh_unconditional_route(condition)
     if condition.skip_to_end
       I18n.t("page_conditions.unconditional_skip_to_end_of_form").html_safe
+    elsif condition.exit_page_id.present?
+      welsh_condition = welsh_condition_from_id(condition.id)
+      I18n.t("page_conditions.unconditional_go_to_exit_page", exit_page_heading: welsh_condition.exit_page_heading)
     else
       welsh_goto_question = welsh_step_from_id(condition.goto_page_id)
       welsh_goto_page_question_text = ActionController::Base.helpers.sanitize(welsh_goto_question.question_text)
@@ -260,8 +286,10 @@ private
       .group_by(&:exit_page_id)
       .values
       .sort_by { |group| group.first.exit_page_id }
-      .each_with_index
-      .map { |group, index| { group_type: :exit_page, exit_page_index: index + 1, conditions: group } }
+      .map do |group|
+        exit_page = @step.exit_pages.detect { it.id == group.first.exit_page_id }
+        { group_type: :exit_page, exit_page_index: @step.exit_pages.find_index(exit_page) + 1, conditions: group }
+      end
 
     if exit_page_groups.any?
       exit_page_groups
@@ -434,6 +462,30 @@ private
 
   def welsh_condition_from_id(condition_id)
     @welsh_steps.flat_map(&:routing_conditions).find { |welsh_condition| welsh_condition.id == condition_id }
+  end
+
+  def goto_page_text_for_en(condition)
+    if condition.goto_page_id.present?
+      goto_page = @steps.find { |page| page.id == condition.goto_page_id }
+      goto_page_question_number = @steps.find_index(goto_page) + 1
+      I18n.t("page_conditions.condition_goto_page_text", goto_page_question_number:, goto_page_question_text: goto_page.question_text)
+    elsif condition.skip_to_end
+      I18n.t("page_conditions.condition_goto_page_end_of_form")
+    elsif condition.exit_page_id.present?
+      I18n.t("page_conditions.condition_goto_exit_page", exit_page_heading: condition.exit_page_heading)
+    end
+  end
+
+  def goto_page_text_for_cy(condition)
+    if condition.goto_page_id.present?
+      goto_page = welsh_step_from_id(condition.goto_page_id)
+      goto_page_question_number = @welsh_steps.find_index(goto_page) + 1
+      I18n.t("page_conditions.condition_goto_page_text", goto_page_question_number:, goto_page_question_text: goto_page.question_text)
+    elsif condition.skip_to_end
+      I18n.t("page_conditions.condition_goto_page_end_of_form")
+    elsif condition.exit_page_id.present?
+      I18n.t("page_conditions.condition_goto_exit_page", exit_page_heading: condition.exit_page_heading)
+    end
   end
 
   def build_title(step)

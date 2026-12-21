@@ -34,6 +34,8 @@ module PageListComponent
         I18n.t("page_conditions.unconditional_goto_page_text", goto_page_question_number: goto_page.position, goto_page_question_text: goto_page.question_text)
       elsif condition.skip_to_end
         I18n.t("page_conditions.unconditional_skip_to_end_text")
+      elsif condition.exit_page_id.present?
+        I18n.t("page_conditions.unconditional_go_to_exit_page", exit_page_heading: condition.exit_page_heading)
       end
     end
 
@@ -106,7 +108,7 @@ module PageListComponent
     def answer_value_groups(page)
       answer_order = page.answer_settings&.selection_options&.map(&:value) || []
 
-      conditions = page.routing_conditions.to_a
+      conditions = page.routing_conditions.where.not(answer_value: nil).to_a
         .in_order_of(:answer_value, answer_order, filter: false)
 
       groups = []

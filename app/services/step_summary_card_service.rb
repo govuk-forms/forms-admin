@@ -191,7 +191,8 @@ private
     if @step.routing_conditions.length == 1
       1
     else
-      answer_value_groups(@step.routing_conditions).length
+      option_conditions = @step.routing_conditions.filter { it.answer_value.present? }
+      answer_value_groups(option_conditions).length
     end
   end
 
@@ -204,7 +205,7 @@ private
   end
 
   def route_value2
-    if @step.routing_conditions.first.answer_value.present?
+    if @step.routing_conditions.any? { it.answer_value.present? }
       print_routes(@step.routing_conditions)
     else
       print_unconditional_route(@step.routing_conditions.first)
@@ -214,6 +215,9 @@ private
   def print_unconditional_route(condition)
     if condition.skip_to_end
       I18n.t("page_conditions.unconditional_skip_to_end_of_form").html_safe
+    elsif condition.exit_page_id.present?
+      exit_page = @step.exit_pages.detect { it.id == condition.exit_page_id }
+      I18n.t("page_conditions.unconditional_go_to_exit_page", exit_page_heading: exit_page.heading)
     else
       goto_question = @steps.find { |page| page.id == condition.goto_page_id }
       goto_page_question_text = ActionController::Base.helpers.sanitize(goto_question.question_text)
@@ -224,8 +228,10 @@ private
   end
 
   def print_routes(conditions)
-    answer_value_groups = answer_value_groups(conditions)
-    answer_value_groups.map { |group|
+    option_conditions, generic_conditions = conditions.partition { |c| c.answer_value.present? }
+    generic_condition = generic_conditions.first
+
+    routes_content = answer_value_groups(option_conditions).map do |group|
       condition_group = group[:conditions]
 
       if group[:group_type] == :skip_to_end
@@ -243,7 +249,14 @@ private
       answer_values = condition_group.map { |condition| "‘#{format_answer_value(condition.answer_value)}’" }
       formatted_list = html_unordered_list2(answer_values)
       safe_join([caption, formatted_list])
-    }.join.html_safe
+    end
+
+    if generic_condition
+      goto_page_text = goto_page_text_for_condition(generic_condition)
+      routes_content << content_tag(:p, I18n.t("page_conditions.all_other_options_go_to", goto_page_text:), class: "govuk-body-s")
+    end
+
+    safe_join(routes_content)
   end
 
   def print_route(condition)
@@ -267,6 +280,19 @@ private
       goto_page_question_number = @steps.find_index(goto_question) + 1
 
       I18n.t("page_conditions.condition_compact_html", answer_value:, goto_page_question_number:, goto_page_question_text:).html_safe
+    end
+  end
+
+  def goto_page_text_for_condition(condition)
+    if condition.goto_page_id.present?
+      goto_page = @steps.find { |page| page.id == condition.goto_page_id }
+      goto_page_question_number = @steps.find_index(goto_page) + 1
+      I18n.t("page_conditions.condition_goto_page_text", goto_page_question_number:, goto_page_question_text: goto_page.question_text)
+    elsif condition.skip_to_end
+      I18n.t("page_conditions.condition_goto_page_end_of_form")
+    elsif condition.exit_page_id.present?
+      exit_page = @step.exit_pages.detect { |ep| ep.id == condition.exit_page_id }
+      I18n.t("page_conditions.condition_goto_exit_page", exit_page_heading: exit_page.heading)
     end
   end
 

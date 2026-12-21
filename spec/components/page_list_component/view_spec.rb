@@ -210,6 +210,10 @@ RSpec.describe PageListComponent::View, type: :component do
       it "renders link" do
         expect(page).to have_link("Edit", href: routes_path(form_id: form.id, anchor: "page-#{first_page.position}"))
       end
+
+      it "does not render the ‘all other options go to’ text" do
+        expect(page).to have_no_text("All other options go to")
+      end
     end
 
     context "when the page has branching conditions" do
@@ -253,6 +257,29 @@ RSpec.describe PageListComponent::View, type: :component do
         expect(page).to have_css("dd.govuk-summary-list__value", text: condition_description)
         expect(page).to have_css("li", text: first_condition_answer_value)
         expect(page).to have_css("li", text: second_condition_answer_value)
+      end
+    end
+
+    context "when the page has branching conditions with an ‘all other options’ route" do
+      let(:explicit_condition) { create :condition, routing_page_id: first_page.id, answer_value: "Option 1", goto_page_id: third_page.id }
+      let(:all_other_options_condition) { create :condition, routing_page_id: first_page.id, answer_value: nil, goto_page_id: fourth_page.id }
+
+      before do
+        explicit_condition
+        all_other_options_condition
+        render_inline(page_list_component)
+      end
+
+      it "renders the condition description for the explicit condition" do
+        condition_description = "Go to #{third_page.position}, ‘#{third_page.question_text}’ if the answer is:"
+
+        expect(page).to have_css("dd.govuk-summary-list__value", text: condition_description)
+        expect(page).to have_text(explicit_condition.answer_value)
+      end
+
+      it "renders the ‘all other options go to’ text" do
+        expect(page).to have_css("dd.govuk-summary-list__value", text: /All other options go to/)
+        expect(page).to have_text("All other options go to #{fourth_page.position}")
       end
     end
 
@@ -506,6 +533,23 @@ RSpec.describe PageListComponent::View, type: :component do
 
         it "returns correct description" do
           expected_text = "Go to the end of the form"
+          expect(page_list_component.unconditional_description(condition)).to eq(expected_text)
+        end
+      end
+
+      context "when condition routes to an exit page" do
+        let(:condition) do
+          create(
+            :condition,
+            :with_exit_page,
+            routing_page: pages.first,
+            check_page: pages.first,
+            answer_value: nil,
+          )
+        end
+
+        it "returns correct description" do
+          expected_text = I18n.t("page_conditions.unconditional_go_to_exit_page", exit_page_heading: condition.exit_page_heading)
           expect(page_list_component.unconditional_description(condition)).to eq(expected_text)
         end
       end
