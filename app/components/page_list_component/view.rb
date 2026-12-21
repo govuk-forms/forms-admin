@@ -108,7 +108,7 @@ module PageListComponent
     def answer_value_groups(page)
       answer_order = page.answer_settings&.selection_options&.map(&:value) || []
 
-      conditions = page.routing_conditions.where.not(answer_value: nil).to_a
+      conditions = page.routing_conditions.reject { |condition| condition.answer_value.nil? }
         .in_order_of(:answer_value, answer_order, filter: false)
 
       groups = []
