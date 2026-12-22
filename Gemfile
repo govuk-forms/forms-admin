@@ -16,6 +16,9 @@ gem "omniauth-auth0"
 gem "omniauth-rails_csrf_protection"
 gem "warden"
 
+# omniauth-auth0 wants jwt ~> 2, but we need => 3
+override "jwt", version: "~> 3"
+
 # snaky_hash (a dependency of oauth2) doesn't support hashie 6 yet, and without
 # this pin Bundler downgrades oauth2 to 2.0.10 to make room for it
 gem "hashie", "< 6"
