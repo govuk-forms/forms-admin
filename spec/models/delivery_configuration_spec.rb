@@ -110,6 +110,13 @@ RSpec.describe DeliveryConfiguration, type: :model do
         expect(delivery_configuration).not_to be_valid
         expect(delivery_configuration.errors[:webhook_url]).to include("Webhook URL is not a valid URL, check it for spaces or other characters that are not allowed")
       end
+
+      it "is invalid with a signing secret version of zero" do
+        delivery_configuration = build(:delivery_configuration, :webhook, webhook_signing_secret_version: 0)
+
+        expect(delivery_configuration).not_to be_valid
+        expect(delivery_configuration.errors[:webhook_signing_secret_version]).to include("must be greater than 0")
+      end
     end
 
     context "when the delivery method is not webhook" do
@@ -118,6 +125,20 @@ RSpec.describe DeliveryConfiguration, type: :model do
 
         expect(delivery_configuration).not_to be_valid
         expect(delivery_configuration.errors[:webhook_url]).to include("must be blank")
+      end
+
+      it "is invalid with a webhook endpoint ID" do
+        delivery_configuration = build(:delivery_configuration, :s3, webhook_endpoint_id: SecureRandom.uuid)
+
+        expect(delivery_configuration).not_to be_valid
+        expect(delivery_configuration.errors[:webhook_endpoint_id]).to include("must be blank")
+      end
+
+      it "is invalid with a webhook signing secret version" do
+        delivery_configuration = build(:delivery_configuration, :s3, webhook_signing_secret_version: 1)
+
+        expect(delivery_configuration).not_to be_valid
+        expect(delivery_configuration.errors[:webhook_signing_secret_version]).to include("must be blank")
       end
     end
   end
@@ -133,15 +154,59 @@ RSpec.describe DeliveryConfiguration, type: :model do
       )
     end
 
-    it "includes the webhook url when the delivery method is webhook" do
-      delivery_configuration = build(:delivery_configuration, :webhook)
+    it "includes the webhook url, endpoint ID and signing secret version when the delivery method is webhook" do
+      delivery_configuration = create(:delivery_configuration, :webhook, webhook_signing_secret_version: 2)
 
       expect(delivery_configuration.as_json).to eq(
         "delivery_method" => "webhook",
         "delivery_schedule" => "immediate",
         "formats" => %w[json],
         "webhook_url" => "https://example.com/webhook",
+        "webhook_endpoint_id" => delivery_configuration.webhook_endpoint_id,
+        "webhook_signing_secret_version" => 2,
       )
+    end
+  end
+
+  describe "webhook signing secret fields" do
+    context "when the delivery method is webhook" do
+      let(:delivery_configuration) { create(:delivery_configuration, :webhook) }
+
+      it "generates a webhook endpoint ID" do
+        expect(delivery_configuration.webhook_endpoint_id).to match(/\Awebhook_\h{32}\z/)
+      end
+
+      it "sets the signing secret version to 1" do
+        expect(delivery_configuration.webhook_signing_secret_version).to eq(1)
+      end
+
+      it "does not change them when the delivery configuration is updated" do
+        webhook_endpoint_id = delivery_configuration.webhook_endpoint_id
+
+        delivery_configuration.update!(webhook_url: "https://example.com/other-webhook")
+
+        expect(delivery_configuration.reload.webhook_endpoint_id).to eq(webhook_endpoint_id)
+        expect(delivery_configuration.webhook_signing_secret_version).to eq(1)
+      end
+    end
+
+    context "when the delivery method is webhook and the fields are given" do
+      let(:webhook_endpoint_id) { SecureRandom.uuid }
+      let(:delivery_configuration) { create(:delivery_configuration, :webhook, webhook_endpoint_id:, webhook_signing_secret_version: 3) }
+
+      it "keeps them" do
+        expect(delivery_configuration.webhook_endpoint_id).to eq(webhook_endpoint_id)
+        expect(delivery_configuration.webhook_signing_secret_version).to eq(3)
+      end
+    end
+
+    context "when the delivery method is not webhook" do
+      let(:delivery_configuration) { create(:delivery_configuration, :s3) }
+
+      it "does not set them" do
+        expect(delivery_configuration.webhook_endpoint_id).to be_nil
+        expect(delivery_configuration.webhook_signing_secret_version).to be_nil
+      end
     end
   end
 end

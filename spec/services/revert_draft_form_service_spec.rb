@@ -317,11 +317,12 @@ describe RevertDraftFormService do
     end
 
     context "when the delivery configurations are changed in the draft" do
+      let(:webhook_delivery_configuration) { create(:delivery_configuration, :webhook, webhook_signing_secret_version: 3) }
       let(:live_form) do
         create(:form, :live, delivery_configurations: [
           create(:delivery_configuration, :s3, formats: %w[json]),
           create(:delivery_configuration, :weekly_email),
-          create(:delivery_configuration, :webhook),
+          webhook_delivery_configuration,
         ])
       end
 
@@ -336,10 +337,10 @@ describe RevertDraftFormService do
       it "restores the delivery configurations" do
         revert_draft(live_tag)
 
-        expect(live_form.reload.delivery_configurations.pluck(:delivery_method, :delivery_schedule, :formats, :webhook_url)).to contain_exactly(
-          ["s3", "immediate", %w[json], nil],
-          ["email", "weekly", %w[csv], nil],
-          ["webhook", "immediate", %w[json], "https://example.com/webhook"],
+        expect(live_form.reload.delivery_configurations.pluck(:delivery_method, :delivery_schedule, :formats, :webhook_url, :webhook_endpoint_id, :webhook_signing_secret_version)).to contain_exactly(
+          ["s3", "immediate", %w[json], nil, nil, nil],
+          ["email", "weekly", %w[csv], nil, nil, nil],
+          ["webhook", "immediate", %w[json], "https://example.com/webhook", webhook_delivery_configuration.webhook_endpoint_id, 3],
         )
       end
     end

@@ -10,8 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_22_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -106,8 +105,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_100000) do
     t.string "formats", default: [], null: false, array: true
     t.datetime "updated_at", null: false
     t.string "webhook_url"
+    t.string "webhook_endpoint_id"
+    t.integer "webhook_signing_secret_version"
     t.index ["form_id", "delivery_method", "delivery_schedule"], name: "idx_on_form_id_delivery_method_delivery_schedule_be17307eef", unique: true
     t.index ["form_id"], name: "index_delivery_configurations_on_form_id"
+    t.index ["webhook_endpoint_id"], name: "index_delivery_configurations_on_webhook_endpoint_id", unique: true
   end
 
   create_table "draft_questions", force: :cascade do |t|
