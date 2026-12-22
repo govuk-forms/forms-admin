@@ -63,7 +63,7 @@ gem "lograge"
 gem "opentelemetry-exporter-otlp", "~> 0.37.1"
 gem "opentelemetry-instrumentation-all", "~> 0.103.0"
 gem "opentelemetry-propagator-xray", "~> 0.27.1"
-gem "opentelemetry-sdk", "~> 1.13"
+gem "opentelemetry-sdk", "~> 1.14"
 
 # Use GOV.UK Nofity api to send emails
 gem "govuk_notify_rails"
@@ -75,10 +75,10 @@ gem "validate_url"
 gem "paper_trail"
 
 # For AWS interactions
-gem "aws-sdk-cloudwatch", "~> 1.164"
-gem "aws-sdk-codepipeline", "~> 1.133"
-gem "aws-sdk-firehose", "~> 1.127"
-gem "aws-sdk-s3", "~> 1.247", require: false
+gem "aws-sdk-cloudwatch", "~> 1.165"
+gem "aws-sdk-codepipeline", "~> 1.134"
+gem "aws-sdk-firehose", "~> 1.128"
+gem "aws-sdk-s3", "~> 1.248", require: false
 
 # For Mailchimp audience integration
 gem "MailchimpMarketing", "~> 3.0"
