@@ -410,7 +410,7 @@ RSpec.describe Api::V3FormDocumentsController, type: :request do
         form.save_draft!
       end
 
-      it "includes the webhook url without the submission email" do
+      it "includes the webhook url, endpoint ID and signing secret version without the submission email" do
         get_delivery_configurations("draft")
 
         expect(response).to have_http_status(:ok)
@@ -420,6 +420,8 @@ RSpec.describe Api::V3FormDocumentsController, type: :request do
             "delivery_method" => "webhook",
             "delivery_schedule" => "immediate",
             "webhook_url" => "https://example.com/webhook",
+            "webhook_endpoint_id" => form.delivery_configurations.webhook.first.webhook_endpoint_id,
+            "webhook_signing_secret_version" => 1,
           },
         ]
       end
