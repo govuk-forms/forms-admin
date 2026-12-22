@@ -149,6 +149,13 @@ class Page < ApplicationRecord
     answer_type == "selection" && answer_settings.only_one_option == "true"
   end
 
+  def has_options_without_routes?
+    option_values = answer_settings["selection_options"].map(&:value)
+    option_values << Condition::NONE_OF_THE_ABOVE if is_optional
+    option_values_with_routing = routing_conditions.map(&:answer_value).compact
+    (option_values - option_values_with_routing).any?
+  end
+
 private
 
   def guidance_fields_presence

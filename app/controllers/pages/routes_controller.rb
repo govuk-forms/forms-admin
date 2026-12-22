@@ -11,7 +11,7 @@ class Pages::RoutesController < PagesController
 
     build_service = Routes::BuildService.new(form: current_form)
     route_input = build_service.build_new_route(page)
-    render locals: { current_form:, page:, route_input: }
+    render locals: { current_form:, page:, route_input:, existing_routes: }
   end
 
   def create
@@ -19,12 +19,25 @@ class Pages::RoutesController < PagesController
     return redirect_to routes_path(form_id: current_form.id) unless page.selection_question_with_one_option?
 
     build_service = Routes::BuildService.new(form: current_form)
-    route_input = build_service.create_route_from_params(page, route_input_params)
+    route_input = build_service.create_route_from_params(page, route_input_params, existing_routes: build_existing_routes_from_params)
 
     if route_input.valid?
-      redirect_to routes_path(form_id: current_form.id), success: t("banner.success.page.route_saved", question_number: page.position)
+      if params[:save_and_add_another]
+        page.routing_conditions.reload
+
+        new_route_input = build_service.build_new_route(page)
+
+        if new_route_input.answer_options.empty?
+          redirect_to routes_path(form_id: current_form.id), success: t("banner.success.page.route_saved", question_number: page.position)
+        else
+          flash.now[:success] = t("banner.success.page.route_saved", question_number: page.position)
+          render :new, locals: { current_form:, page:, route_input: new_route_input, existing_routes: }
+        end
+      else
+        redirect_to routes_path(form_id: current_form.id), success: t("banner.success.page.route_saved", question_number: page.position)
+      end
     else
-      render :new, locals: { current_form:, page:, route_input: }, status: :unprocessable_content
+      render :new, locals: { current_form:, page:, route_input:, existing_routes: build_existing_routes_from_params }, status: :unprocessable_content
     end
   end
 
@@ -49,8 +62,23 @@ class Pages::RoutesController < PagesController
 
 private
 
+  def existing_routes
+    build_service = Routes::BuildService.new(form: current_form)
+    conditions_by_key = page.routing_conditions.index_by { [it.routing_page_id, it.answer_value.presence] }
+    build_service.build_routes_for_existing_conditions_for_selection_page(page, conditions_by_key)
+  end
+
+  def build_existing_routes_from_params
+    build_service = Routes::BuildService.new(form: current_form)
+    build_service.build_existing_routes_from_params(page, existing_routes_params)
+  end
+
   def route_input_params
     params.require(:forms_route_input).permit(:answer_value, :goto)
+  end
+
+  def existing_routes_params
+    params.permit(existing_routes: %i[page_id answer_value goto])[:existing_routes]
   end
 
   def delete_confirmation_input_params

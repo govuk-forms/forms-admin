@@ -20,8 +20,40 @@
         end;
       end %>
 
-      <%= f.govuk_collection_select :answer_value, route_input.answer_options, :value, :label, label: { class: "govuk-!-font-weight-bold" }, options: { include_blank: t("helpers.label.forms_route_input.default_answer_value") } %>
-      <%= f.govuk_select(:goto, label: { class: "govuk-!-font-weight-bold" }, options: { include_blank: t("helpers.label.forms_route_input.default_goto") }) do %>
+      <% if existing_routes.present? %>
+        <div class="app-page-routes">
+          <h2 class="govuk-heading-s">
+            Routes
+          </h2>
+          <% existing_routes.each_with_index do |route, index| %>
+            <%= fields_for("existing_routes[#{index}]", route) do |route_form| %>
+              <%= route_form.hidden_field(:page_id) %>
+              <%= route_form.hidden_field(:answer_value) %>
+              <%= route_form.govuk_select(
+                :goto,
+                options_for_select(route.goto_options, route.goto),
+                label: { text: route.label_text },
+                class: ["govuk-!-width-full"],
+              ) %>
+            <% end %>
+          <% end %>
+
+          <% if page.has_options_without_routes? %>
+            <% next_page = current_form.next_page_after(page) %>
+            <% if next_page %>
+              <p class="govuk-body">
+                <%= t("routes.show.all_other_options", destination: "#{next_page.position}, “#{next_page.question_text}”") %>
+              </p>
+            <% end %>
+          <% end %>
+        </div>
+      <% end %>
+
+      <h2 class="govuk-heading-s">
+        Add a new route
+      </h2>
+      <%= f.govuk_collection_select :answer_value, route_input.answer_options, :value, :label, options: { include_blank: t("helpers.label.forms_route_input.default_answer_value") }, class: ["govuk-!-width-full"] %>
+      <%= f.govuk_select(:goto, options: { include_blank: t("helpers.label.forms_route_input.default_goto") }, class: ["govuk-!-width-full"]) do %>
         <% route_input.goto_options.each do |label, value| %>
           <%= tag.option value:, selected: value == route_input.goto do %>
             <%= label %>
@@ -29,7 +61,10 @@
         <% end %>
       <% end %>
 
-      <%= f.govuk_submit t("save_and_continue") %>
+      <div class="govuk-button-group">
+        <%= f.govuk_submit t("save_and_continue") %>
+        <%= f.govuk_submit t("routes.new.save_and_add_another_route"), name: :save_and_add_another, secondary: true %>
+      </div>
     <% end %>
   </div>
 </div>

@@ -51,6 +51,8 @@ class Forms::RouteInput < BaseInput
       return "If option #{option_index} (#{answer_value_label}), go to:"
     end
 
+    return I18n.t("routes.show.all_other_options_label") if page.routing_conditions.any? { it.answer_value.present? }
+
     "After question #{page.position}, go to:"
   end
 

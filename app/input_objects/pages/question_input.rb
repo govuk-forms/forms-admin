@@ -154,12 +154,20 @@ private
       generic_condition = page.routing_conditions.where(answer_value: nil)&.first
 
       return if generic_condition.nil?
+      return if Forms::RoutesInput.too_many_selection_options?(page) && page.routing_conditions.where.not(answer_value: nil).exists?
 
       attributes = if generic_condition.skip_to_end?
                      {
                        goto_page_id: nil,
                        skip_to_end: true,
                        check_page_id: page.id,
+                     }
+                   elsif generic_condition.exit_page_id.present?
+                     {
+                       goto_page_id: nil,
+                       skip_to_end: false,
+                       check_page_id: page.id,
+                       exit_page_id: generic_condition.exit_page_id,
                      }
                    else
                      {
@@ -174,6 +182,8 @@ private
 
       options.each do |option|
         condition_for_option = Condition.find_or_initialize_by(routing_page_id: page.id, answer_value: option)
+        next unless condition_for_option.new_record?
+
         condition_for_option.assign_attributes(attributes)
         condition_for_option.save!
       end
