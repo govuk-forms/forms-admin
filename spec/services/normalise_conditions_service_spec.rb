@@ -92,6 +92,44 @@ RSpec.describe NormaliseConditionsService do
       end
     end
 
+    context "when form has a default condition that skips the next page" do
+      let(:conditions) do
+        [
+          # Default route skips page 2, goes to page 3
+          create(
+            :condition,
+            routing_page: form.pages.first,
+            goto_page: form.pages.third,
+            answer_value: nil,
+          ),
+          # Explicit condition routes to page 2 (the next sequential page)
+          create(
+            :condition,
+            check_page: form.pages.first,
+            routing_page: form.pages.first,
+            goto_page: form.pages.second,
+            answer_value: "Option 1",
+          ),
+        ]
+      end
+
+      it "does not delete the condition routing to the next sequential page" do
+        expect {
+          service.normalise_conditions
+        }.not_to change(Condition, :count)
+      end
+
+      it "preserves the explicit route" do
+        service.normalise_conditions
+
+        expect(Condition.exists?(
+                 routing_page: form.pages.first,
+                 goto_page: form.pages.second,
+                 answer_value: "Option 1",
+               )).to be true
+      end
+    end
+
     context "when form has conditions with other validation errors" do
       let(:conditions) do
         [

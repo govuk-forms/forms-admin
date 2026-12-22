@@ -1760,6 +1760,7 @@ en:
         slug: Slug
         users: Number of users
   page_conditions:
+    all_other_options_go_to: All other options go to %{goto_page_text}
     condition_answer_value_text: "“%{answer_value}”"
     condition_answer_value_text2: "‘%{answer_value}’"
     condition_answer_value_text_with_errors: "[Answer not selected]"
@@ -1793,6 +1794,7 @@ en:
       other: Routes
     secondary_skip_description: After %{check_page_question_text} go to %{goto_page_question_text}
     skip_condition_route_page_text: "%{route_page_question_number}, “%{route_page_question_text}”"
+    unconditional_go_to_exit_page: Go to exit page, ‘%{exit_page_heading}’
     unconditional_go_to_page: Go to %{goto_page_question_number}, ‘%{goto_page_question_text}’
     unconditional_goto_page_text: Go to %{goto_page_question_number}, ‘%{goto_page_question_text}’
     unconditional_skip_to_end_of_form: Go to the end of the form
@@ -2385,6 +2387,7 @@ en:
     show:
       add_exit_page_html: Add an exit page <span class="govuk-visually-hidden">to question %{question_number}</span>
       add_route_from_option_html: Add a route from an option <span class="govuk-visually-hidden">from question %{question_number}</span>
+      all_other_options_label: 'All other options, go to:'
       back_to_your_questions_html: |
         <p>
           <a href="%{pages_link}">Back to your questions</a>

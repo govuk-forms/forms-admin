@@ -463,6 +463,72 @@ RSpec.describe Condition, type: :model do
 
       it_behaves_like "returns no warning"
     end
+
+    context "when routing page has a generic default condition" do
+      context "when the generic condition points to a page which is not the next page sequentially" do
+        context "when there is an explicit condition that routes to the next sequential page" do
+          let(:condition) do
+            create :condition,
+                   routing_page: current_page,
+                   check_page: check_page,
+                   goto_page: next_page,
+                   answer_value: "Option 1"
+          end
+
+          before do
+            create :condition,
+                   routing_page: current_page,
+                   goto_page: last_page,
+                   answer_value: nil
+            current_page.routing_conditions.reload
+          end
+
+          it_behaves_like "returns no warning"
+        end
+
+        context "when there is an explicit condition that routes to the same destination as the default condition" do
+          let(:condition) do
+            create :condition,
+                   routing_page: current_page,
+                   check_page: check_page,
+                   goto_page: last_page,
+                   answer_value: "Option 1"
+          end
+
+          before do
+            create :condition,
+                   routing_page: current_page,
+                   goto_page: last_page,
+                   answer_value: nil
+            current_page.routing_conditions.reload
+          end
+
+          it_behaves_like "returns routing warning"
+        end
+      end
+
+      context "when the default condition routes to the next sequential page" do
+        context "when an explicit condition also routes to the next sequential page" do
+          let(:condition) do
+            create :condition,
+                   routing_page: current_page,
+                   check_page: check_page,
+                   goto_page: next_page,
+                   answer_value: "Option 1"
+          end
+
+          before do
+            create :condition,
+                   routing_page: current_page,
+                   goto_page: next_page,
+                   answer_value: nil
+            current_page.routing_conditions.reload
+          end
+
+          it_behaves_like "returns routing warning"
+        end
+      end
+    end
   end
 
   describe "#warning_goto_page_before_routing_page" do

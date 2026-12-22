@@ -579,6 +579,26 @@ describe StepSummaryCardService do
           end
         end
 
+        context "when there is an unconditional route to an exit page" do
+          let(:exit_page) { create :exit_page, question_page: page }
+
+          before do
+            create :condition, :with_exit_page, exit_page:, routing_page: page, check_page: page, answer_value: nil
+
+            page.reload
+            form.reload.make_live!
+          end
+
+          it "returns the correct options" do
+            expect(step_summary_card_service.all_options_for_answer_type).to include(
+              {
+                key: { text: "Route" },
+                value: { text: "Go to exit page, ‘#{exit_page.heading}’" },
+              },
+            )
+          end
+        end
+
         context "with an exit page" do
           let(:exit_page) { create :exit_page, question_page: page }
 
@@ -615,6 +635,74 @@ describe StepSummaryCardService do
               {
                 key: { text: I18n.t("page_conditions.route2", count: 2) },
                 value: { text: "<p class=\"govuk-body-s\">Go to exit page 1, ‘#{exit_pages.first.heading}’ if the answer is:</p><ul class=\"govuk-list govuk-list--bullet govuk-!-static-margin-bottom-4\"><li>‘Option 1’</li></ul><p class=\"govuk-body-s\">Go to exit page 2, ‘#{exit_pages.second.heading}’ if the answer is:</p><ul class=\"govuk-list govuk-list--bullet govuk-!-static-margin-bottom-4\"><li>‘Option 2’</li></ul>" },
+              },
+            )
+          end
+        end
+
+        context "when there are option-specific conditions and a generic condition" do
+          before do
+            create :condition, routing_page_id: pages.first.id, goto_page_id: pages.third.id, answer_value: "Option 1"
+            create :condition, routing_page_id: pages.first.id, goto_page_id: pages.fourth.id
+
+            page.reload
+            form.reload.make_live!
+          end
+
+          it "includes the option-specific route and the all other options text" do
+            caption_text = "<p class=\"govuk-body-s\">" \
+              "Go to #{pages.third.position}, ‘#{pages.third.question_text}’ if the answer is:" \
+              "</p>"
+
+            selection_text = "<ul class=\"govuk-list govuk-list--bullet govuk-!-static-margin-bottom-4\">" \
+              "<li>‘Option 1’</li>" \
+              "</ul>"
+
+            goto_page_text = I18n.t("page_conditions.condition_goto_page_text", goto_page_question_number: pages.fourth.position, goto_page_question_text: pages.fourth.question_text)
+            all_other_options_text = "<p class=\"govuk-body-s\">" \
+              "All other options go to #{goto_page_text}" \
+              "</p>"
+
+            expected_text = caption_text + selection_text + all_other_options_text
+
+            expect(step_summary_card_service.all_options_for_answer_type).to include(
+              {
+                key: { text: I18n.t("page_conditions.route2", count: 1) },
+                value: { text: expected_text },
+              },
+            )
+          end
+        end
+
+        context "when the generic condition is created before the option-specific condition" do
+          before do
+            create :condition, routing_page_id: pages.first.id, goto_page_id: pages.fourth.id
+            create :condition, routing_page_id: pages.first.id, goto_page_id: pages.third.id, answer_value: "Option 1"
+
+            page.reload
+            form.reload.make_live!
+          end
+
+          it "includes both routes" do
+            caption_text = "<p class=\"govuk-body-s\">" \
+              "Go to #{pages.third.position}, ‘#{pages.third.question_text}’ if the answer is:" \
+              "</p>"
+
+            selection_text = "<ul class=\"govuk-list govuk-list--bullet govuk-!-static-margin-bottom-4\">" \
+              "<li>‘Option 1’</li>" \
+              "</ul>"
+
+            goto_page_text = I18n.t("page_conditions.condition_goto_page_text", goto_page_question_number: pages.fourth.position, goto_page_question_text: pages.fourth.question_text)
+            all_other_options_text = "<p class=\"govuk-body-s\">" \
+              "All other options go to #{goto_page_text}" \
+              "</p>"
+
+            expected_text = caption_text + selection_text + all_other_options_text
+
+            expect(step_summary_card_service.all_options_for_answer_type).to include(
+              {
+                key: { text: I18n.t("page_conditions.route2", count: 1) },
+                value: { text: expected_text },
               },
             )
           end

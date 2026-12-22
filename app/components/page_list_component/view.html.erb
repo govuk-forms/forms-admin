@@ -47,7 +47,7 @@
                   </ul>
                 <% end %>
 
-                <% if page.routing_conditions.first.answer_value.present? %>
+                <% if page.routing_conditions.any? { |it| it.answer_value.present? } %>
                   <% answer_value_groups(page).each do |group| %>
                     <p><%= condition_group_description(group) %></p>
                     <ul class="govuk-list govuk-list--bullet">
@@ -57,6 +57,9 @@
                         </li>
                       <% end %>
                     </ul>
+                  <% end %>
+                  <% if page.routing_conditions.any? { |it| it.answer_value.nil? } %>
+                    <p><%= t("page_conditions.all_other_options_go_to", goto_page_text: goto_page_text_for_condition(page.routing_conditions.find_by(answer_value: nil))) %></p>
                   <% end %>
                 <% else %>
                   <p>

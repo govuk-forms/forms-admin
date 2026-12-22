@@ -518,6 +518,54 @@ describe StepSummaryTableService do
         end
       end
     end
+
+    context "when the page unconditionally routes to an exit page" do
+      let(:pages_with_routing) do
+        create :condition, :with_exit_page, routing_page: pages[0], check_page: pages[0], answer_value: nil,
+                                            exit_page_heading: "Cannot continue", exit_page_heading_cy: "Methu parhau",
+                                            exit_page_markdown: "You cannot use this service",
+                                            exit_page_markdown_cy: "Ni allwch ddefnyddio'r gwasanaeth hwn."
+
+        pages.each(&:reload)
+        form.save_draft!
+        form.set_task_status_service(TaskStatusService.new(form:))
+        form.make_live!
+        pages
+      end
+
+      let(:page) { pages[0] }
+
+      it "includes the exit page text in the English routes row" do
+        expect(step_summary_table_service.values_with_welsh_content2).to include([
+          "Route",
+          "Go to exit page, ‘Cannot continue’",
+          "Go to exit page, ‘Methu parhau’",
+        ])
+      end
+    end
+
+    context "when the generic condition is created before option-specific conditions" do
+      let(:pages_with_routing) do
+        create :condition, routing_page_id: pages[1].id, goto_page_id: pages[7].id
+        create :condition, routing_page_id: pages[1].id, goto_page_id: pages[4].id, answer_value: "Second branch"
+
+        pages.each(&:reload)
+        form.save_draft!
+        form.set_task_status_service(TaskStatusService.new(form:))
+        form.make_live!
+        pages
+      end
+
+      let(:page) { pages[1] }
+
+      it "includes option-specific and all other options text" do
+        result = step_summary_table_service.values_with_welsh_content2
+        route_row = result.find { |row| row.is_a?(Array) && row.first.include?("Route") }
+
+        expect(route_row[1]).to include("Second branch")
+        expect(route_row[1]).to include("All other options go to")
+      end
+    end
   end
 
   describe "#untranslated_content" do

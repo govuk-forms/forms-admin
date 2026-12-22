@@ -309,42 +309,8 @@ RSpec.describe Forms::RoutesInput do
     context "when given a page with more than 10 selection options, only one option" do
       let(:page) { build(:page, :with_selection_settings, selection_options: (1..11).to_a.map { |i| { name: i.to_s, value: i.to_s } }) }
 
-      it "returns false" do
-        expect(described_class.can_have_exit_pages?(page)).to be false
-      end
-
-      context "with existing conditions" do
-        context "with selection options routes" do
-          before do
-            page.routing_conditions << build(
-              :condition,
-              routing_page: page,
-              check_page: page,
-              goto_page: build(:page, form: page.form),
-              answer_value: "1",
-            )
-          end
-
-          it "returns true" do
-            expect(described_class.can_have_exit_pages?(page)).to be true
-          end
-        end
-
-        context "with generic route" do
-          before do
-            page.routing_conditions << build(
-              :condition,
-              routing_page: page,
-              check_page: page,
-              goto_page: build(:page, form: page.form),
-              answer_value: nil,
-            )
-          end
-
-          it "returns false" do
-            expect(described_class.can_have_exit_pages?(page)).to be false
-          end
-        end
+      it "returns true" do
+        expect(described_class.can_have_exit_pages?(page)).to be true
       end
     end
 
