@@ -10,3 +10,7 @@ forms_api:
 auth_provider: mock_user
 
 act_as_user_enabled: true
+
+aws:
+  # Not a real key. KMS is stubbed in development, see config/environments/development.rb
+  webhook_signing_kms_key_id: local-webhook-signing-key
