@@ -813,6 +813,7 @@ DEPENDENCIES
   aws-sdk-cloudwatch (~> 1.165)
   aws-sdk-codepipeline (~> 1.134)
   aws-sdk-firehose (~> 1.128)
+  aws-sdk-kms (~> 1.147)
   aws-sdk-s3 (~> 1.248)
   axe-core-rspec
   bootsnap

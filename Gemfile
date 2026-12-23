@@ -78,6 +78,7 @@ gem "paper_trail"
 gem "aws-sdk-cloudwatch", "~> 1.165"
 gem "aws-sdk-codepipeline", "~> 1.134"
 gem "aws-sdk-firehose", "~> 1.128"
+gem "aws-sdk-kms", "~> 1.147"
 gem "aws-sdk-s3", "~> 1.248", require: false
 
 # For Mailchimp audience integration
