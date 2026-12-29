@@ -75,10 +75,10 @@ gem "validate_url"
 gem "paper_trail"
 
 # For AWS interactions
-gem "aws-sdk-cloudwatch", "~> 1.165"
-gem "aws-sdk-codepipeline", "~> 1.134"
-gem "aws-sdk-firehose", "~> 1.128"
-gem "aws-sdk-s3", "~> 1.248", require: false
+gem "aws-sdk-cloudwatch", "~> 1.167"
+gem "aws-sdk-codepipeline", "~> 1.136"
+gem "aws-sdk-firehose", "~> 1.130"
+gem "aws-sdk-s3", "~> 1.250", require: false
 
 # For Mailchimp audience integration
 gem "MailchimpMarketing", "~> 3.0"
