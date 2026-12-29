@@ -1,4 +1,6 @@
 class Group < ApplicationRecord
+  self.ignored_columns += %i[multiple_branches_enabled]
+
   include HasFeatureFlags
 
   belongs_to :organisation
