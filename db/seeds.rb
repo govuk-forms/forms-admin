@@ -128,7 +128,6 @@ if (HostingEnvironment.local_development? || HostingEnvironment.review?) && User
   end_to_end_group = Group.create! name: "End to end tests", organisation: gds, status: :active
   smoke_test_group = Group.create! name: "Smoke tests", organisation: gds, status: :active
   test_group = Group.create! name: "Test Group", organisation: gds, creator: default_user, status: :active
-  multiple_branches_test_group = Group.create! name: "Test Group with multiple branches", organisation: gds, creator: default_user, status: :active, multiple_branches_enabled: true
   Group.create! name: "Ministry of Tests forms", organisation: mot_org
   Group.create! name: "Ministry of Tests forms - secret!", organisation: mot_org, creator: mot_user
 
@@ -580,7 +579,7 @@ if (HostingEnvironment.local_development? || HostingEnvironment.review?) && User
   welsh_form.make_live!
 
   multiple_branch_form = Form.create!(
-    group: multiple_branches_test_group,
+    group: test_group,
     name: "Multiple branch form",
     pages: [
       Page.create(
@@ -704,7 +703,7 @@ if (HostingEnvironment.local_development? || HostingEnvironment.review?) && User
   multiple_branch_form.make_live!
 
   multiple_exit_pages_form = Form.create!(
-    group: multiple_branches_test_group,
+    group: test_group,
     name: "Multiple exit pages form",
     pages: [
       Page.build(

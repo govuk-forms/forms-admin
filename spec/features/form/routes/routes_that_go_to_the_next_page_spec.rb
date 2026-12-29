@@ -8,7 +8,6 @@ RSpec.describe "Questions are moved or deleted such that a route becomes a defau
   let(:form) { create :form, :ready_for_routing }
 
   before do
-    group.update! multiple_branches_enabled: true
     form.update!(group:)
     create :membership, group:, user:, added_by: user
 
