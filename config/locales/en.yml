@@ -461,14 +461,6 @@ en:
       expired_data: This page cannot be loaded because it’s trying to use expired data.
       next_steps_html: <a href="%{add_question_link}">Add a question</a> or <a href="%{questions_link}">go to your list of questions</a> to continue building your form.
       possible_causes: This can happen if you use the back button or multiple tabs on your browser.
-    page_conditions:
-      answer_value_doesnt_exist: The answer that question %{question_number}’s route %{route_number} is based on no longer exists - edit or delete this route
-      any_other_answer_route:
-        cannot_have_goto_page_before_routing_page: Question %{question_number}’s route for any other answer is going to a question that comes before the question it skips from - edit or delete this route
-      cannot_have_goto_page_before_routing_page: Question %{question_number}’s route %{route_number} is going to a question that comes before the start of the route - edit or delete this route
-      cannot_route_to_next_page: Question %{question_number}’s route %{route_number} is not skipping any questions - edit or delete this route
-      goto_page_doesnt_exist: The question you’re taking the person to no longer exists - edit question %{question_number}’s route
-      route_number_for_any_other_answer: for any other answer
     prefix: 'Error:'
     routes:
       cannot_route_backwards_from_generic_page: The route from question %{question_number} cannot go to a previous question - edit this route
@@ -545,7 +537,6 @@ en:
     form_overview:
       edit: Edit
       edit_routes_html: Edit routes <span class="govuk-visually-hidden">for question %{question_number}</span>
-      edit_with_visually_hidden_text_html: Edit <span class="govuk-visually-hidden">%{visually_hidden_text}</span>
       move_down_html: Move down <span class="govuk-visually-hidden">%{title}</span>
       move_up_html: Move up <span class="govuk-visually-hidden">%{title}</span>
       title_create: Create a form
@@ -1779,7 +1770,6 @@ en:
     condition_list_key:
       one: Question %{question_number}’s route
       other: Question %{question_number}’s routes
-    condition_name: Question %{question_number}’s routes
     end_of_form: End of the form
     exit_page_label: An ‘exit page’ to leave the form
     go_to_exit_page: 'Go to exit page %{exit_page_index}, ‘%{exit_page_heading}’ if the answer is:'
