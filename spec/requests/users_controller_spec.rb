@@ -76,12 +76,12 @@ RSpec.describe UsersController, type: :request do
 
         it "assigns filtered download path" do
           path = assigns[:filtered_download_path]
-          parsed_params = CGI.parse(URI.parse(path).query)
+          parsed_params = URI.decode_www_form(URI.parse(path).query).to_h
           expect(parsed_params).to match(
-            "filter[search]" => %w[123],
-            "filter[organisation_id]" => [test_org.id.to_s],
-            "filter[role]" => %w[standard],
-            "filter[has_access]" => %w[true],
+            "filter[search]" => "123",
+            "filter[organisation_id]" => test_org.id.to_s,
+            "filter[role]" => "standard",
+            "filter[has_access]" => "true",
           )
         end
 
@@ -99,12 +99,12 @@ RSpec.describe UsersController, type: :request do
 
           it "does not include the organisation_id in the filtered download path" do
             path = assigns[:filtered_download_path]
-            parsed_params = CGI.parse(URI.parse(path).query)
+            parsed_params = URI.decode_www_form(URI.parse(path).query).to_h
             expect(parsed_params).to match(
-              "filter[search]" => %w[123],
-              "filter[organisation_id]" => [],
-              "filter[role]" => %w[standard],
-              "filter[has_access]" => %w[true],
+              "filter[search]" => "123",
+              "filter[organisation_id]" => "",
+              "filter[role]" => "standard",
+              "filter[has_access]" => "true",
             )
           end
         end
