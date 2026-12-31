@@ -100,18 +100,6 @@ RSpec.describe PagesHelper, type: :helper do
       end
     end
 
-    context "when multiple_branches_enabled is false", feature_multiple_branches: false do
-      let(:selection_options_with_value) { [{ name: "Option 1", value: "Option 1" }] }
-
-      before do
-        create(:condition, answer_value: "Option 1", routing_page_id: form.pages.first.id)
-      end
-
-      it "returns nil" do
-        expect(helper.selection_options_in_routes_banner(draft_question, selection_options_with_value, include_none_of_the_above)).to be_nil
-      end
-    end
-
     context "when a single option is used in a condition" do
       let(:selection_options_with_value) { [{ name: "Option 1", value: "Option 1" }] }
 

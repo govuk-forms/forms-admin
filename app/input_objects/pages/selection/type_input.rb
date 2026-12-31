@@ -26,8 +26,6 @@ class Pages::Selection::TypeInput < BaseInput
   end
 
   def show_routing_warning?
-    return true unless FeatureService.new(group: draft_question.form&.group).enabled?(:multiple_branches)
-
     return false if draft_question.page.nil?
 
     draft_question.page.selection_question_with_one_option?

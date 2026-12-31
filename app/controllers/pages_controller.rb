@@ -18,33 +18,11 @@ class PagesController < FormsController
 
     @page_goto_conditions = page.goto_conditions
 
-    if FeatureService.new(group: current_form.group).enabled?(:multiple_branches)
-      @page_conditions = page.routing_conditions
-      @routing = @page_conditions + @page_goto_conditions + page.exit_pages
-      if @routing.present?
-        @routing_banner_heading = routing_banner_heading(@page_conditions, @page_goto_conditions, page.exit_pages)
-        @routing_banner_html = routing_banner_html(@page_conditions, @page_goto_conditions, page.exit_pages)
-      end
-    elsif page.routing_conditions.any? && page.routing_conditions.first.secondary_skip?
-      @routing = :start_of_secondary_skip_route
-
-      # route page is condition check page
-      @route_page = page.routing_conditions.first.check_page
-    elsif page.routing_conditions.any?
-      @routing = :start_of_route
-
-      # route page is us
-      @route_page = page
-    elsif @page_goto_conditions.any? && @page_goto_conditions.first.secondary_skip?
-      @routing = :end_of_secondary_skip_route
-
-      # route page is condition check page
-      @route_page = @page_goto_conditions.first.check_page
-    elsif @page_goto_conditions.any?
-      @routing = :end_of_route
-
-      # route page is condition routing page
-      @route_page = @page_goto_conditions.first.routing_page
+    @page_conditions = page.routing_conditions
+    @routing = @page_conditions + @page_goto_conditions + page.exit_pages
+    if @routing.present?
+      @routing_banner_heading = routing_banner_heading(@page_conditions, @page_goto_conditions, page.exit_pages)
+      @routing_banner_html = routing_banner_html(@page_conditions, @page_goto_conditions, page.exit_pages)
     end
     @delete_confirmation_input = Pages::DeleteConfirmationInput.new
 

@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe "pages/delete", feature_multiple_branches: false do
+RSpec.describe "pages/delete" do
   let(:delete_confirmation_input) { Forms::DeleteConfirmationInput.new }
   let(:current_form) { create :form }
   let(:page) { create :page, form: current_form }
@@ -46,15 +46,20 @@ RSpec.describe "pages/delete", feature_multiple_branches: false do
   end
 
   context "when page to delete is not associated with any routes" do
+    before do
+      assign(:routing, [])
+    end
+
     it "does not render a notification banner" do
       expect(rendered).to have_no_css ".govuk-notification-banner"
     end
   end
 
-  context "when page to delete is the start of one or more routes" do
+  context "when page to delete is associated with a route" do
     before do
-      assign(:routing, :start_of_route)
-      assign(:route_page, page)
+      assign(:routing, ["a route"])
+      assign(:routing_banner_heading, "Question 1 has a route")
+      assign(:routing_banner_html, "<p class=\"govuk-body\">If you delete this question, its route will also be deleted.</p>".html_safe)
 
       render locals: { current_form: }
     end
@@ -67,9 +72,8 @@ RSpec.describe "pages/delete", feature_multiple_branches: false do
       subject(:banner) { rendered.html.at_css(".govuk-notification-banner") }
 
       it { is_expected.to have_text "Important" }
-      it { is_expected.to have_css "h3.govuk-notification-banner__heading", text: "Question #{page.position} is the start of a route", count: 1 }
-      it { is_expected.to have_css "p.govuk-body", text: "If you delete this question, its routes will also be deleted." }
-      it { is_expected.to have_link "View question #{page.position}’s routes", class: "govuk-notification-banner__link", href: show_routes_path(current_form.id, page.id) }
+      it { is_expected.to have_css "h3.govuk-notification-banner__heading", text: "Question 1 has a route", count: 1 }
+      it { is_expected.to have_css "p.govuk-body", text: "If you delete this question, its route will also be deleted." }
     end
 
     context "but there was an error in the user's input" do
@@ -81,151 +85,6 @@ RSpec.describe "pages/delete", feature_multiple_branches: false do
 
       it "does not render the notification banner" do
         expect(rendered).to have_no_css ".govuk-notification-banner"
-      end
-    end
-  end
-
-  describe "when page to delete is at the end of one or more routes" do
-    let(:routing_page) { build :page, id: 1, position: 2 }
-    let(:page) { build :page, id: 2, position: 7 }
-
-    before do
-      assign(:routing, :end_of_route)
-      assign(:route_page, routing_page)
-
-      render locals: { current_form: }
-    end
-
-    it "renders a notification banner" do
-      expect(rendered).to have_css ".govuk-notification-banner"
-    end
-
-    describe "notification banner" do
-      subject(:banner) { rendered.html.at_css(".govuk-notification-banner") }
-
-      it { is_expected.to have_text "Important" }
-      it { is_expected.to have_css "h3.govuk-notification-banner__heading", text: "Question #{page.position} is at the end of a route", count: 1 }
-      it { is_expected.to have_link "Question #{routing_page.position}’s route", class: "govuk-notification-banner__link", href: show_routes_path(current_form.id, routing_page.id) }
-      it { is_expected.to have_css "p.govuk-body", text: "Question #{routing_page.position}’s route goes to this question. If you delete this question, question #{routing_page.position}’s routes will also be deleted.", normalize_ws: true }
-    end
-
-    context "but there was an error in the user's input" do
-      let(:delete_confirmation_input) do
-        delete_confirmation_input = Forms::DeleteConfirmationInput.new(confirm: "")
-        delete_confirmation_input.validate
-        delete_confirmation_input
-      end
-
-      it "does not render the notification banner" do
-        expect(rendered).to have_no_css ".govuk-notification-banner"
-      end
-    end
-  end
-
-  describe "when page to delete is start of a secondary skip route" do
-    let(:check_page) { build(:page, id: 2, form_id: 1, position: 1) }
-    let(:page) { build(:page, id: 1, form_id: 1, position: 2) }
-
-    before do
-      assign(:routing, :start_of_secondary_skip_route)
-      assign(:route_page, check_page)
-
-      render locals: { current_form: }
-    end
-
-    it "renders a notification banner" do
-      expect(rendered).to have_css ".govuk-notification-banner"
-    end
-
-    describe "notification banner" do
-      subject(:banner) { rendered.html.at_css(".govuk-notification-banner") }
-
-      it { is_expected.to have_text "Important" }
-      it { is_expected.to have_css "h3.govuk-notification-banner__heading", text: "Question #{page.position} is the start of a route", count: 1 }
-      it { is_expected.to have_link "Question #{check_page.position}’s route", class: "govuk-notification-banner__link", href: show_routes_path(current_form.id, check_page.id) }
-      it { is_expected.to have_css "p.govuk-body", text: "If you delete this question, the route from it will also be deleted." }
-    end
-
-    context "but there was an error in the user's input" do
-      let(:delete_confirmation_input) do
-        delete_confirmation_input = Forms::DeleteConfirmationInput.new(confirm: "")
-        delete_confirmation_input.validate
-        delete_confirmation_input
-      end
-
-      it "does not render the notification banner" do
-        expect(rendered).to have_no_css ".govuk-notification-banner"
-      end
-    end
-  end
-
-  describe "when page to delete is at the end of a secondary skip route" do
-    let(:check_page) { build(:page, id: 1, form_id: 1, position: 3) }
-    let(:page) { build(:page, id: 9, form_id: 1, position: 12) }
-
-    before do
-      assign(:routing, :end_of_secondary_skip_route)
-      assign(:route_page, check_page)
-
-      render locals: { current_form: }
-    end
-
-    it "renders a notification banner" do
-      expect(rendered).to have_css ".govuk-notification-banner"
-    end
-
-    describe "notification banner" do
-      subject(:banner) { rendered.html.at_css(".govuk-notification-banner") }
-
-      it { is_expected.to have_text "Important" }
-      it { is_expected.to have_css "h3.govuk-notification-banner__heading", text: "Question #{page.position} is at the end of a route", count: 1 }
-      it { is_expected.to have_link "Question #{check_page.position}’s route", class: "govuk-notification-banner__link", href: show_routes_path(current_form.id, check_page.id) }
-      it { is_expected.to have_css "p.govuk-body", text: "Question #{check_page.position}’s route goes to this question. If you delete this question, the route to it will also be deleted.", normalize_ws: true }
-    end
-
-    context "but there was an error in the user's input" do
-      let(:delete_confirmation_input) do
-        delete_confirmation_input = Forms::DeleteConfirmationInput.new(confirm: "")
-        delete_confirmation_input.validate
-        delete_confirmation_input
-      end
-
-      it "does not render the notification banner" do
-        expect(rendered).to have_no_css ".govuk-notification-banner"
-      end
-    end
-  end
-
-  context "when multiple_branches is enabled", :feature_multiple_branches do
-    context "when page to delete is not associated with any routes" do
-      before do
-        assign(:routing, [])
-      end
-
-      it "does not render a notification banner" do
-        expect(rendered).to have_no_css ".govuk-notification-banner"
-      end
-    end
-
-    context "when the page to delete is associated with a route" do
-      before do
-        assign(:routing, ["a route"])
-        assign(:routing_banner_heading, "Question 1 has a route")
-        assign(:routing_banner_html, "<p class=\"govuk-body\">If you delete this question, its route will also be deleted.</p>".html_safe)
-
-        render locals: { current_form: }
-      end
-
-      it "renders a notification banner" do
-        expect(rendered).to have_css ".govuk-notification-banner"
-      end
-
-      describe "notification banner" do
-        subject(:banner) { rendered.html.at_css(".govuk-notification-banner") }
-
-        it { is_expected.to have_text "Important" }
-        it { is_expected.to have_css "h3.govuk-notification-banner__heading", text: "Question 1 has a route", count: 1 }
-        it { is_expected.to have_css "p.govuk-body", text: "If you delete this question, its route will also be deleted." }
       end
     end
   end

@@ -337,7 +337,7 @@ RSpec.describe Pages::QuestionInput, type: :model do
     end
   end
 
-  describe "#update_page", feature_multiple_branches: false do
+  describe "#update_page" do
     let(:page) { create(:page, form:) }
 
     it "returns false if the form is invalid" do
@@ -483,18 +483,10 @@ RSpec.describe Pages::QuestionInput, type: :model do
       let!(:keep_condition) { create(:condition, answer_value: "Option 1", routing_page_id: page.id) }
       let!(:remove_condition) { create(:condition, answer_value: "Option 2", routing_page_id: page.id) }
 
-      context "when multiple branches feature is enabled", :feature_multiple_branches do
-        it "removes the conditions" do
-          expect { question_input.update_page(page) }.to change { page.routing_conditions.count }.from(2).to(1)
-          expect(Condition.exists?(keep_condition.id)).to be true
-          expect(Condition.exists?(remove_condition.id)).to be false
-        end
-      end
-
-      context "when the multiple branches feature is disabled", feature_multiple_branches: false do
-        it "does not remove the conditions" do
-          expect { question_input.update_page(page) }.not_to change { page.routing_conditions.count }.from(2)
-        end
+      it "removes the conditions" do
+        expect { question_input.update_page(page) }.to change { page.routing_conditions.count }.from(2).to(1)
+        expect(Condition.exists?(keep_condition.id)).to be true
+        expect(Condition.exists?(remove_condition.id)).to be false
       end
     end
 
@@ -513,18 +505,10 @@ RSpec.describe Pages::QuestionInput, type: :model do
       let!(:none_of_the_above_condition) { create(:condition, answer_value: Condition::NONE_OF_THE_ABOVE, routing_page_id: page.id) }
       let!(:other_condition) { create(:condition, answer_value: "Option 2", routing_page_id: page.id) }
 
-      context "when the form has multiple branches enabled", :feature_multiple_branches do
-        it "removes the none of the above condition" do
-          expect { question_input.update_page(page) }.to change { page.routing_conditions.count }.from(2).to(1)
-          expect(Condition.exists?(none_of_the_above_condition.id)).to be false
-          expect(Condition.exists?(other_condition.id)).to be true
-        end
-      end
-
-      context "when the form has multiple branches disabled", feature_multiple_branches: false do
-        it "does not remove the none of the above condition" do
-          expect { question_input.update_page(page) }.not_to change { page.routing_conditions.count }.from(2)
-        end
+      it "removes the none of the above condition" do
+        expect { question_input.update_page(page) }.to change { page.routing_conditions.count }.from(2).to(1)
+        expect(Condition.exists?(none_of_the_above_condition.id)).to be false
+        expect(Condition.exists?(other_condition.id)).to be true
       end
     end
 
@@ -533,45 +517,36 @@ RSpec.describe Pages::QuestionInput, type: :model do
       let(:answer_settings) { { only_one_option: "true", selection_options: [{ name: "Option 1", value: "Option 1" }, { name: "Option 2", value: "Option 2" }] } }
       let!(:condition) { create(:condition, routing_page_id: page.id) }
 
-      context "when the form has multiple branches enabled", :feature_multiple_branches do
-        it "creates a condition for each option" do
-          expect { question_input.update_page(page) }.to change { page.routing_conditions.count }.from(1).to(2)
+      it "creates a condition for each option" do
+        expect { question_input.update_page(page) }.to change { page.routing_conditions.count }.from(1).to(2)
 
-          expect(Condition.where(answer_value: "Option 1", routing_page_id: page.id).exists?).to be true
-          expect(Condition.where(answer_value: "Option 2", routing_page_id: page.id).exists?).to be true
+        expect(Condition.where(answer_value: "Option 1", routing_page_id: page.id).exists?).to be true
+        expect(Condition.where(answer_value: "Option 2", routing_page_id: page.id).exists?).to be true
+
+        expect(Condition.exists?(condition.id)).to be false
+      end
+
+      context "when the question is optional" do
+        let(:is_optional) { "true" }
+
+        it "creates a condition for each option and none of the above" do
+          expect { question_input.update_page(page) }.to change { page.routing_conditions.count }.from(1).to(3)
+
+          expect(Condition.where(answer_value: Condition::NONE_OF_THE_ABOVE).exists?).to be true
 
           expect(Condition.exists?(condition.id)).to be false
         end
-
-        context "when the question is optional" do
-          let(:is_optional) { "true" }
-
-          it "creates a condition for each option and none of the above" do
-            expect { question_input.update_page(page) }.to change { page.routing_conditions.count }.from(1).to(3)
-
-            expect(Condition.where(answer_value: Condition::NONE_OF_THE_ABOVE).exists?).to be true
-
-            expect(Condition.exists?(condition.id)).to be false
-          end
-        end
-
-        context "when the original condition skips to the end of the form" do
-          let!(:condition) { create(:condition, routing_page: page, skip_to_end: true) }
-
-          it "creates a condition for each option which skips to the end" do
-            expect { question_input.update_page(page) }.to change { page.routing_conditions.count }.from(1).to(2)
-
-            expect(Condition.where(answer_value: "Option 1", routing_page_id: page.id, skip_to_end: true, goto_page_id: nil).exists?).to be true
-
-            expect(Condition.exists?(condition.id)).to be false
-          end
-        end
       end
 
-      context "when the form does not have multiple branches enabled", feature_multiple_branches: false do
-        it "does not create a condition for each option or remove the original condition" do
-          expect { question_input.update_page(page) }.not_to change { page.routing_conditions.count }.from(1)
-          expect(Condition.exists?(condition.id)).to be true
+      context "when the original condition skips to the end of the form" do
+        let!(:condition) { create(:condition, routing_page: page, skip_to_end: true) }
+
+        it "creates a condition for each option which skips to the end" do
+          expect { question_input.update_page(page) }.to change { page.routing_conditions.count }.from(1).to(2)
+
+          expect(Condition.where(answer_value: "Option 1", routing_page_id: page.id, skip_to_end: true, goto_page_id: nil).exists?).to be true
+
+          expect(Condition.exists?(condition.id)).to be false
         end
       end
     end

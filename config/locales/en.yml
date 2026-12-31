@@ -1976,35 +1976,6 @@ en:
           <p class="govuk-body">
             If you delete this question, the routes to it will also be deleted. <a class="govuk-notification-banner__link" href="%{routes_href}">View your question routes</a>
           </p>
-      notification_banner:
-        end_of_route:
-          heading_text: Question %{question_number} is at the end of a route
-          html: |
-            <p class="govuk-body">
-              <a class="govuk-notification-banner__link" href="%{show_routes_href}">Question %{route_page_question_number}’s route</a>
-              goes to this question. If you delete this question, question %{route_page_question_number}’s routes will also be deleted.
-            </p>
-        end_of_secondary_skip_route:
-          heading_text: Question %{question_number} is at the end of a route
-          html: |
-            <p class="govuk-body">
-              <a class="govuk-notification-banner__link" href="%{show_routes_href}">Question %{route_page_question_number}’s route</a>
-              goes to this question. If you delete this question, the route to it will also be deleted.
-            </p>
-        start_of_route:
-          heading_text: Question %{question_number} is the start of a route
-          html: |
-            <p class="govuk-body">
-              If you delete this question, its routes will also be deleted.
-              <a class="govuk-notification-banner__link" href="%{show_routes_href}">View question %{route_page_question_number}’s routes</a>.
-            </p>
-        start_of_secondary_skip_route:
-          heading_text: Question %{question_number} is the start of a route
-          html: |
-            <p class="govuk-body">
-              <a class="govuk-notification-banner__link" href="%{show_routes_href}">Question %{route_page_question_number}’s route</a>
-              starts at this question. If you delete this question, the route from it will also be deleted.
-            </p>
       routing_and_goto_heading: There are routes to and from question %{question_number}
       routing_and_goto_html: |
         <p class="govuk-body">
@@ -2037,7 +2008,6 @@ en:
         back_link: Back to edit question routes
     heading: Edit question
     index:
-      add_a_question_route: Add a question route
       add_question: Add a question
       change_order: Change your question order
       mark_complete:
