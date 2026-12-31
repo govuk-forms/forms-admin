@@ -297,6 +297,21 @@ namespace :forms do
 
       Rails.logger.info "Disabled webhook delivery for #{fmt_form(form)}"
     end
+
+    desc "Show the signing secret for a form's webhook, for testing while we implement webhooks"
+    task :show_webhook_signing_secret, %i[form_id] => :environment do |_, args|
+      usage_message = "usage: rake forms:delivery_configurations:show_webhook_signing_secret[<form_id>]"
+      abort usage_message if args[:form_id].blank?
+
+      form = Form.find(args[:form_id])
+      delivery_configuration = form.delivery_configurations.webhook.immediate.first
+      abort "Webhook delivery is not enabled" if delivery_configuration.nil?
+
+      puts WebhookSigningSecretService.new(
+        endpoint_id: delivery_configuration.webhook_endpoint_id,
+        version: delivery_configuration.webhook_signing_secret_version,
+      ).signing_secret
+    end
   end
 
   desc "List all forms that are not in a group"

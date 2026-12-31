@@ -878,6 +878,55 @@ RSpec.describe "forms.rake", type: :task do
     end
   end
 
+  describe "forms:delivery_configurations:show_webhook_signing_secret" do
+    subject(:task) do
+      Rake::Task["forms:delivery_configurations:show_webhook_signing_secret"]
+    end
+
+    let(:webhook_delivery_configuration) { create(:delivery_configuration, :webhook, webhook_signing_secret_version: 2) }
+    let(:form) { create(:form, delivery_configurations: [webhook_delivery_configuration]) }
+    let(:webhook_signing_secret_service) { instance_double(WebhookSigningSecretService, signing_secret: "whsec_c2VjcmV0") }
+
+    before do
+      allow(WebhookSigningSecretService).to receive(:new).and_return(webhook_signing_secret_service)
+    end
+
+    context "with valid arguments" do
+      it "prints the webhook's signing secret" do
+        expect {
+          task.invoke(form.id)
+        }.to output("whsec_c2VjcmV0\n").to_stdout
+      end
+
+      it "generates the signing secret from the webhook's endpoint ID and signing secret version" do
+        expect { task.invoke(form.id) }.to output.to_stdout
+
+        expect(WebhookSigningSecretService).to have_received(:new)
+          .with(endpoint_id: webhook_delivery_configuration.webhook_endpoint_id, version: 2)
+      end
+    end
+
+    context "with invalid arguments" do
+      it "aborts with a usage message when the form id is missing" do
+        expect {
+          task.invoke
+        }.to raise_error(SystemExit)
+               .and output(/usage: rake forms:delivery_configurations:show_webhook_signing_secret\[<form_id>\]/).to_stderr
+      end
+
+      context "when webhook delivery is not enabled" do
+        let(:form) { create(:form, :with_email_delivery) }
+
+        it "aborts with an error" do
+          expect {
+            task.invoke(form.id)
+          }.to raise_error(SystemExit)
+                 .and output(/Webhook delivery is not enabled/).to_stderr
+        end
+      end
+    end
+  end
+
   describe "forms:list_contact_emails" do
     subject(:task) do
       Rake::Task["forms:list_contact_emails"]
