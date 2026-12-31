@@ -5,7 +5,7 @@ RSpec.describe PageListComponent::View, type: :component do
   let(:pages) { form.reload.pages }
   let(:page_list_component) { described_class.new(pages:, form:) }
 
-  describe "rendering component", feature_multiple_branches: false do
+  describe "rendering component" do
     context "when there are no pages" do
       before do
         render_inline(page_list_component)
@@ -46,9 +46,11 @@ RSpec.describe PageListComponent::View, type: :component do
     end
 
     context "when the form has multiple pages" do
-      let(:form) { create :form, :with_pages }
+      let(:form) { create :form, :ready_for_routing }
       let(:first_page) { form.pages.first }
       let(:second_page) { form.pages.second }
+      let(:third_page) { form.pages.third }
+      let(:fourth_page) { form.pages.fourth }
 
       context "when there are no conditions" do
         before do
@@ -79,261 +81,178 @@ RSpec.describe PageListComponent::View, type: :component do
       end
 
       context "when the form has conditions" do
-        let(:form) { create :form, :ready_for_routing }
-        let(:edit_condition_path) { "/forms/0/pages/1/conditions/1" }
-
         context "when the page has a single condition" do
-          let!(:condition) { create :condition, routing_page_id: pages.first.id, check_page_id: pages.first.id, answer_value: "Option 1", goto_page_id: pages.third.id }
+          let!(:condition) { create :condition, routing_page_id: first_page.id, answer_value: "Option 1", goto_page_id: third_page.id }
 
           before do
             render_inline(page_list_component)
           end
 
-          it "does not render any errors" do
-            expect(page).to have_no_css(".app-page_list__route-text--error")
+          it "renders the route summary list key as a singular route" do
+            expect(page).to have_css("dt.govuk-summary-list__key", text: /Question #{first_page.position}’s route$/)
           end
 
           it "renders the condition description" do
-            condition_description = "If “#{pages.first.question_text}” is answered as “#{condition.answer_value}” go to #{pages.third.position}, “#{pages.third.question_text}”"
+            condition_description = "Go to #{third_page.position}, ‘#{third_page.question_text}’ if the answer is:"
+            condition_answer_value = "‘#{condition.answer_value}’"
 
             expect(page).to have_css("dd.govuk-summary-list__value", text: condition_description)
-          end
-
-          it "renders the routing details" do
-            condition_answer_value_text = I18n.t("page_conditions.condition_answer_value_text", answer_value: condition.answer_value)
-            condition_goto_page_text = I18n.t("page_conditions.condition_goto_page_text", goto_page_question_number: pages.third.position, goto_page_question_text: pages.third.question_text)
-            expect(page).to have_css("dd.govuk-summary-list__value", text: condition_answer_value_text)
-            expect(page).to have_css("dd.govuk-summary-list__value", text: condition_goto_page_text)
+            expect(page).to have_css("li", text: condition_answer_value)
           end
 
           it "renders link" do
-            expect(page).to have_link("Edit")
+            expect(page).to have_link("Edit", href: routes_path(form_id: form.id, anchor: "page-#{first_page.position}"))
+          end
+
+          context "with an error" do
+            let!(:condition) { create :condition, routing_page_id: second_page.id, answer_value: "Option 1", goto_page_id: first_page.id }
+
+            it "renders an error message" do
+              error_message = I18n.t("errors.routes.page_list.cannot_route_backwards_from_selection_page", question_number: second_page.position, count: 1)
+              expect(page).to have_css ".app-page_list__route-text--error", text: error_message
+            end
           end
         end
 
-        context "when the condition has an exit page heading" do
-          let!(:condition) { create :condition, :with_exit_page, routing_page_id: pages.first.id, check_page_id: pages.first.id, answer_value: "Option 1" }
+        context "when the page has branching conditions" do
+          let!(:first_condition) { create :condition, routing_page_id: first_page.id, answer_value: "Option 1", goto_page_id: third_page.id }
+          let!(:second_condition) { create :condition, routing_page_id: first_page.id, answer_value: "Option 2", goto_page_id: fourth_page.id }
+
+          before do
+            render_inline(page_list_component)
+          end
+
+          it "renders the route summary list key as plural routes" do
+            expect(page).to have_css("dt.govuk-summary-list__key", text: /Question #{first_page.position}’s routes$/)
+          end
+
+          it "renders the condition description" do
+            first_condition_description = "Go to #{third_page.position}, ‘#{third_page.question_text}’ if the answer is:"
+            first_condition_answer_value = "‘#{first_condition.answer_value}’"
+            second_condition_description = "Go to #{fourth_page.position}, ‘#{fourth_page.question_text}’ if the answer is:"
+            second_condition_answer_value = "‘#{second_condition.answer_value}’"
+
+            expect(page).to have_css("dd.govuk-summary-list__value", text: first_condition_description)
+            expect(page).to have_css("li", text: first_condition_answer_value)
+            expect(page).to have_css("dd.govuk-summary-list__value", text: second_condition_description)
+            expect(page).to have_css("li", text: second_condition_answer_value)
+          end
+        end
+
+        context "when the page has multiple conditions to the same route" do
+          let!(:first_condition) { create :condition, routing_page_id: first_page.id, answer_value: "Option 1", goto_page_id: third_page.id }
+          let!(:second_condition) { create :condition, routing_page_id: first_page.id, answer_value: "Option 2", goto_page_id: third_page.id }
 
           before do
             render_inline(page_list_component)
           end
 
           it "renders the condition description" do
-            expect(page).to have_css("dd.govuk-summary-list__value", text: "If “#{pages.first.question_text}” is answered as “#{condition.answer_value}” go to exit page, “#{condition.exit_page_heading}”")
+            condition_description = "Go to #{third_page.position}, ‘#{third_page.question_text}’ if the answer is:"
+            first_condition_answer_value = "‘#{first_condition.answer_value}’"
+            second_condition_answer_value = "‘#{second_condition.answer_value}’"
+
+            expect(page).to have_css("dd.govuk-summary-list__value", text: condition_description)
+            expect(page).to have_css("li", text: first_condition_answer_value)
+            expect(page).to have_css("li", text: second_condition_answer_value)
           end
         end
 
-        context "when the page has a condition with multiple errors" do
-          before do
-            create :condition, routing_page_id: pages.first.id, check_page_id: pages.first.id, answer_value: "Invalid option", goto_page_id: nil
+        context "when the page has a route to an exit page" do
+          let!(:condition) { create :condition, :with_exit_page, routing_page_id: first_page.id, answer_value: "Option 1" }
 
+          before do
             render_inline(page_list_component)
           end
 
-          it "renders the errors in an unordered list" do
-            condition_answer_value_error = I18n.t("errors.page_conditions.answer_value_doesnt_exist", question_number: pages.first.position, route_number: 1)
-            condition_goto_page_error = I18n.t("errors.page_conditions.goto_page_doesnt_exist", question_number: pages.first.position, route_number: 1)
-            expect(page).to have_css("ul > li", text: condition_answer_value_error)
-            expect(page).to have_css("ul > li", text: condition_goto_page_error)
-          end
+          it "renders the condition description" do
+            condition_description = "Go to exit page 1, ‘#{condition.exit_page.heading}’ if the answer is:"
+            condition_answer_value = "‘#{condition.answer_value}’"
 
-          it "renders link" do
-            expect(page).to have_link("Edit")
+            expect(page).to have_css("dd.govuk-summary-list__value", text: condition_description)
+            expect(page).to have_css("li", text: condition_answer_value)
           end
         end
-      end
 
-      context "when the form has a valid branch route" do
-        let(:form) { create :form, :ready_for_routing }
-        let!(:secondary_skip_condition) { create :condition, routing_page_id: pages.second.id, check_page_id: pages.first.id, answer_value: nil, goto_page_id: pages.fourth.id }
+        context "when the page has routes to multiple exit pages" do
+          let!(:first_condition) { create :condition, :with_exit_page, routing_page_id: first_page.id, answer_value: "Option 1" }
+          let!(:second_condition) { create :condition, :with_exit_page, routing_page_id: first_page.id, answer_value: "Option 2" }
+          let!(:third_condition) do
+            create :condition,
+                   exit_page_id: second_condition.exit_page.id,
+                   routing_page_id: first_page.id, answer_value: "Option 3",
+                   exit_page_heading: second_condition.exit_page.heading,
+                   exit_page_markdown: second_condition.exit_page.markdown
+          end
 
-        before do
-          create :condition, routing_page_id: pages.first.id, check_page_id: pages.first.id, answer_value: "Option 1", goto_page_id: pages.third.id
-          pages.each(&:reload)
+          before do
+            render_inline(page_list_component)
+          end
 
-          render_inline(page_list_component)
+          it "renders the conditions grouped by exit pages with indexing" do
+            first_condition_description = "Go to exit page 1, ‘#{first_condition.exit_page.heading}’ if the answer is:"
+            first_condition_answer_value = "‘#{first_condition.answer_value}’"
+            second_condition_description = "Go to exit page 2, ‘#{second_condition.exit_page.heading}’ if the answer is:"
+            second_condition_answer_value = "‘#{second_condition.answer_value}’"
+            third_condition_answer_value = "‘#{third_condition.answer_value}’"
+
+            expect(page).to have_css("dd.govuk-summary-list__value", text: first_condition_description)
+            expect(page).to have_css("li", text: first_condition_answer_value)
+            expect(page).to have_css("dd.govuk-summary-list__value", text: second_condition_description)
+            expect(page).to have_css("li", text: second_condition_answer_value)
+            expect(page).to have_css("li", text: third_condition_answer_value)
+          end
         end
 
-        it "renders a summary list row for the any other answer route" do
-          expect(page).to have_css("#condition_#{secondary_skip_condition.id}.govuk-summary-list__row", text: "Question #{pages.first.position}’s routes") do |summary_list_row|
-            expect(summary_list_row).to have_link(href: show_routes_path(form_id: form.id, page_id: pages.first.id)) do |link|
-              expect(link).to have_text("Edit Question #{pages.first.position}’s routes")
+        context "when the page has an unconditional route" do
+          let(:form) { create :form, :ready_for_multiple_branches }
+
+          context "when the route is to another page" do
+            before do
+              create :condition, routing_page_id: first_page.id, goto_page_id: third_page.id
+
+              render_inline(page_list_component)
+            end
+
+            it "renders the unconditional route description" do
+              unconditional_route_description = "Go to #{third_page.position}, ‘#{third_page.question_text}’"
+
+              expect(page).to have_css("dd.govuk-summary-list__value", text: unconditional_route_description)
+            end
+          end
+
+          context "when the route skips to the end" do
+            before do
+              create :condition, routing_page_id: first_page.id, goto_page_id: nil, skip_to_end: true
+
+              render_inline(page_list_component)
+            end
+
+            it "renders the unconditional route description" do
+              unconditional_route_description = "Go to the end of the form"
+
+              expect(page).to have_css("dd.govuk-summary-list__value", text: unconditional_route_description)
+            end
+          end
+
+          context "with an error" do
+            before do
+              create :condition, routing_page_id: third_page.id, goto_page_id: second_page.id
+
+              render_inline(page_list_component)
+            end
+
+            it "renders an error message" do
+              error_message = I18n.t("errors.routes.page_list.cannot_route_backwards_from_generic_page", question_number: third_page.position)
+              expect(page).to have_css ".app-page_list__route-text--error", text: error_message
             end
           end
         end
       end
-
-      context "when the form has a branch route with an error" do
-        let(:form) { create :form, :ready_for_routing }
-
-        before do
-          create :condition, routing_page_id: pages.first.id, check_page_id: pages.first.id, answer_value: "Option 1", goto_page_id: pages.third.id
-          create :condition, routing_page_id: pages.second.id, check_page_id: pages.first.id, answer_value: nil, goto_page_id: pages.third.id
-          pages.each(&:reload)
-
-          render_inline(page_list_component)
-        end
-
-        it "renders an error message" do
-          error_message = I18n.t("errors.page_conditions.cannot_route_to_next_page", question_number: pages.first.position, route_number: "for any other answer")
-          expect(page).to have_css ".app-page_list__route-text--error", text: error_message
-        end
-      end
     end
   end
 
-  describe "rendering component with multiple branches feature", :feature_multiple_branches do
-    let(:form) { create :form, :ready_for_routing }
-    let(:first_page) { form.pages.first }
-    let(:third_page) { form.pages.third }
-    let(:fourth_page) { form.pages.fourth }
-
-    context "when the page has a single condition" do
-      let!(:condition) { create :condition, routing_page_id: first_page.id, answer_value: "Option 1", goto_page_id: third_page.id }
-
-      before do
-        render_inline(page_list_component)
-      end
-
-      it "renders the route summary list key as a singular route" do
-        expect(page).to have_css("dt.govuk-summary-list__key", text: /Question #{first_page.position}’s route$/)
-      end
-
-      it "renders the condition description" do
-        condition_description = "Go to #{third_page.position}, ‘#{third_page.question_text}’ if the answer is:"
-        condition_answer_value = "‘#{condition.answer_value}’"
-
-        expect(page).to have_css("dd.govuk-summary-list__value", text: condition_description)
-        expect(page).to have_css("li", text: condition_answer_value)
-      end
-
-      it "renders link" do
-        expect(page).to have_link("Edit", href: routes_path(form_id: form.id, anchor: "page-#{first_page.position}"))
-      end
-    end
-
-    context "when the page has branching conditions" do
-      let!(:first_condition) { create :condition, routing_page_id: first_page.id, answer_value: "Option 1", goto_page_id: third_page.id }
-      let!(:second_condition) { create :condition, routing_page_id: first_page.id, answer_value: "Option 2", goto_page_id: fourth_page.id }
-
-      before do
-        render_inline(page_list_component)
-      end
-
-      it "renders the route summary list key as plural routes" do
-        expect(page).to have_css("dt.govuk-summary-list__key", text: /Question #{first_page.position}’s routes$/)
-      end
-
-      it "renders the condition description" do
-        first_condition_description = "Go to #{third_page.position}, ‘#{third_page.question_text}’ if the answer is:"
-        first_condition_answer_value = "‘#{first_condition.answer_value}’"
-        second_condition_description = "Go to #{fourth_page.position}, ‘#{fourth_page.question_text}’ if the answer is:"
-        second_condition_answer_value = "‘#{second_condition.answer_value}’"
-
-        expect(page).to have_css("dd.govuk-summary-list__value", text: first_condition_description)
-        expect(page).to have_css("li", text: first_condition_answer_value)
-        expect(page).to have_css("dd.govuk-summary-list__value", text: second_condition_description)
-        expect(page).to have_css("li", text: second_condition_answer_value)
-      end
-    end
-
-    context "when the page has multiple conditions to the same route" do
-      let!(:first_condition) { create :condition, routing_page_id: first_page.id, answer_value: "Option 1", goto_page_id: third_page.id }
-      let!(:second_condition) { create :condition, routing_page_id: first_page.id, answer_value: "Option 2", goto_page_id: third_page.id }
-
-      before do
-        render_inline(page_list_component)
-      end
-
-      it "renders the condition description" do
-        condition_description = "Go to #{third_page.position}, ‘#{third_page.question_text}’ if the answer is:"
-        first_condition_answer_value = "‘#{first_condition.answer_value}’"
-        second_condition_answer_value = "‘#{second_condition.answer_value}’"
-
-        expect(page).to have_css("dd.govuk-summary-list__value", text: condition_description)
-        expect(page).to have_css("li", text: first_condition_answer_value)
-        expect(page).to have_css("li", text: second_condition_answer_value)
-      end
-    end
-
-    context "when the page has a route to an exit page" do
-      let!(:condition) { create :condition, :with_exit_page, routing_page_id: first_page.id, answer_value: "Option 1" }
-
-      before do
-        render_inline(page_list_component)
-      end
-
-      it "renders the condition description" do
-        condition_description = "Go to exit page 1, ‘#{condition.exit_page.heading}’ if the answer is:"
-        condition_answer_value = "‘#{condition.answer_value}’"
-
-        expect(page).to have_css("dd.govuk-summary-list__value", text: condition_description)
-        expect(page).to have_css("li", text: condition_answer_value)
-      end
-    end
-
-    context "when the page has routes to multiple exit pages" do
-      let!(:first_condition) { create :condition, :with_exit_page, routing_page_id: first_page.id, answer_value: "Option 1" }
-      let!(:second_condition) { create :condition, :with_exit_page, routing_page_id: first_page.id, answer_value: "Option 2" }
-      let!(:third_condition) do
-        create :condition,
-               exit_page_id: second_condition.exit_page.id,
-               routing_page_id: first_page.id, answer_value: "Option 3",
-               exit_page_heading: second_condition.exit_page.heading,
-               exit_page_markdown: second_condition.exit_page.markdown
-      end
-
-      before do
-        render_inline(page_list_component)
-      end
-
-      it "renders the conditions grouped by exit pages with indexing" do
-        first_condition_description = "Go to exit page 1, ‘#{first_condition.exit_page.heading}’ if the answer is:"
-        first_condition_answer_value = "‘#{first_condition.answer_value}’"
-        second_condition_description = "Go to exit page 2, ‘#{second_condition.exit_page.heading}’ if the answer is:"
-        second_condition_answer_value = "‘#{second_condition.answer_value}’"
-        third_condition_answer_value = "‘#{third_condition.answer_value}’"
-
-        expect(page).to have_css("dd.govuk-summary-list__value", text: first_condition_description)
-        expect(page).to have_css("li", text: first_condition_answer_value)
-        expect(page).to have_css("dd.govuk-summary-list__value", text: second_condition_description)
-        expect(page).to have_css("li", text: second_condition_answer_value)
-        expect(page).to have_css("li", text: third_condition_answer_value)
-      end
-    end
-
-    context "when the page has an unconditional route" do
-      context "when the route is to another page" do
-        before do
-          create :condition, routing_page_id: first_page.id, goto_page_id: third_page.id
-
-          render_inline(page_list_component)
-        end
-
-        it "renders the unconditional route description" do
-          unconditional_route_description = "Go to #{third_page.position}, ‘#{third_page.question_text}’"
-
-          expect(page).to have_css("dd.govuk-summary-list__value", text: unconditional_route_description)
-        end
-      end
-
-      context "when the route skips to the end" do
-        before do
-          create :condition, routing_page_id: first_page.id, goto_page_id: nil, skip_to_end: true
-
-          render_inline(page_list_component)
-        end
-
-        it "renders the unconditional route description" do
-          unconditional_route_description = "Go to the end of the form"
-
-          expect(page).to have_css("dd.govuk-summary-list__value", text: unconditional_route_description)
-        end
-      end
-    end
-  end
-
-  describe "class methods", feature_multiple_branches: false do
+  describe "class methods" do
     let(:form) { create :form, :with_pages }
 
     describe "show_up_button" do
@@ -359,12 +278,6 @@ RSpec.describe PageListComponent::View, type: :component do
     describe "#page_row_id" do
       it "returns the corrrect id text for a given page" do
         expect(page_list_component.page_row_id(pages.second)).to eq "page_#{pages.second.id}"
-      end
-    end
-
-    describe "error_id" do
-      it "returns the corrrect id text for a given condition number" do
-        expect(PageListComponent::ErrorSummary::View.error_id(1)).to eq "condition_1"
       end
     end
 

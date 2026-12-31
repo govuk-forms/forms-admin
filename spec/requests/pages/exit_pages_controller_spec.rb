@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe Pages::ExitPagesController, :feature_multiple_branches, type: :request do
+RSpec.describe Pages::ExitPagesController, type: :request do
   let(:form) { create(:form, :with_pages, pages: [create(:page, :with_selection_settings)], group:) }
   let(:page) { form.pages.first }
   let(:group) { create(:group, organisation: test_org, memberships: [create(:membership, user: standard_user)]) }
@@ -17,12 +17,6 @@ RSpec.describe Pages::ExitPagesController, :feature_multiple_branches, type: :re
     it "renders the template" do
       expect(response).to have_rendered("exit_pages/new")
       expect(response.body).to include("Add exit page")
-    end
-
-    context "when the multiple branches feature is not enabled", feature_multiple_branches: false do
-      it "is forbidden" do
-        expect(response).to have_http_status(:not_found)
-      end
     end
 
     context "when the user is not in the form's group" do
@@ -60,12 +54,6 @@ RSpec.describe Pages::ExitPagesController, :feature_multiple_branches, type: :re
       end
     end
 
-    context "when the multiple branches feature is not enabled", feature_multiple_branches: false do
-      it "is forbidden" do
-        expect(response).to have_http_status(:not_found)
-      end
-    end
-
     context "when the user is not in the form's group" do
       let(:group) { create(:group, organisation: test_org, memberships: []) }
 
@@ -85,12 +73,6 @@ RSpec.describe Pages::ExitPagesController, :feature_multiple_branches, type: :re
     it "renders the template" do
       expect(response).to have_rendered("exit_pages/edit")
       expect(response.body).to include("Edit exit page")
-    end
-
-    context "when the multiple branches feature is not enabled", feature_multiple_branches: false do
-      it "is forbidden" do
-        expect(response).to have_http_status(:not_found)
-      end
     end
 
     context "when the user is not in the form's group" do
@@ -128,12 +110,6 @@ RSpec.describe Pages::ExitPagesController, :feature_multiple_branches, type: :re
       end
     end
 
-    context "when the multiple branches feature is not enabled", feature_multiple_branches: false do
-      it "is forbidden" do
-        expect(response).to have_http_status(:not_found)
-      end
-    end
-
     context "when the user is not in the form's group" do
       let(:group) { create(:group, organisation: test_org, memberships: []) }
 
@@ -153,12 +129,6 @@ RSpec.describe Pages::ExitPagesController, :feature_multiple_branches, type: :re
     it "renders the template" do
       expect(response).to have_rendered("exit_pages/delete")
       expect(response.body).to include("Are you sure you want to delete this exit page?")
-    end
-
-    context "when the multiple branches feature is not enabled", feature_multiple_branches: false do
-      it "is forbidden" do
-        expect(response).to have_http_status(:not_found)
-      end
     end
 
     context "when the user is not in the form's group" do
@@ -256,12 +226,6 @@ RSpec.describe Pages::ExitPagesController, :feature_multiple_branches, type: :re
       it "returns a JSON object containing the converted HTML" do
         expect(response).to have_http_status(:ok)
         expect(response.body).to eq({ preview_html: I18n.t("markdown_editor.no_markdown_content_html"), errors: [] }.to_json)
-      end
-    end
-
-    context "when the multiple branches feature is not enabled", feature_multiple_branches: false do
-      it "is forbidden" do
-        expect(response).to have_http_status(:not_found)
       end
     end
 

@@ -1,6 +1,6 @@
 require "rails_helper"
 
-describe "pages/index.html.erb", feature_multiple_branches: false do
+describe "pages/index.html.erb" do
   let(:form) { create :form, pages: }
   let(:pages) { [] }
   let(:mark_complete_input) { Forms::MarkPagesSectionCompleteInput.new(form:).assign_form_values }
@@ -19,8 +19,20 @@ describe "pages/index.html.erb", feature_multiple_branches: false do
     expect(rendered).to have_link(I18n.t("pages.index.add_question"), href: start_new_question_path(form.id))
   end
 
-  it "has a link to branch routing page" do
-    expect(rendered).to have_link("Add a question route", href: routing_page_path(form.id))
+  it "allows the user to add routes" do
+    expect(rendered).to have_link("Add routes", href: routes_path(form.id))
+  end
+
+  context "when the form has routes" do
+    let(:form) do
+      form = create(:form, :ready_for_routing)
+      create(:condition, routing_page: form.pages.first, goto_page: form.pages.last, answer_value: "Option 1")
+      form
+    end
+
+    it "allows the user to edit routes" do
+      expect(rendered).to have_link("Edit routes", href: routes_path(form.id))
+    end
   end
 
   describe "when there are no pages to display" do
@@ -40,26 +52,6 @@ describe "pages/index.html.erb", feature_multiple_branches: false do
 
     it "has a link to change the page order" do
       expect(rendered).to have_link("Change your question order", href: change_order_new_path(form.id))
-    end
-  end
-
-  describe "when the multiple branches feature is enabled", :feature_multiple_branches do
-    let(:form) { create(:form) }
-
-    it "has a link to add a page routing" do
-      expect(rendered).to have_link("Add routes", href: routes_path(form.id))
-    end
-
-    context "when it has routes" do
-      let(:form) do
-        form = create(:form, :ready_for_routing)
-        create(:condition, routing_page: form.pages.first, goto_page: form.pages.last, answer_value: "Option 1")
-        form
-      end
-
-      it "has a link to add a page routing" do
-        expect(rendered).to have_link("Edit routes", href: routes_path(form.id))
-      end
     end
   end
 end

@@ -31,8 +31,8 @@
             </dd>
           </div>
 
-          <% if FeatureService.new(group: @form.group).enabled?(:multiple_branches) && page.routing_conditions.present? %>
-            <% error_message = PageListComponent::ErrorSummary::View.multiple_branch_error_message(page) %>
+          <% if page.routing_conditions.present? %>
+            <% error_message = PageListComponent::ErrorSummary::View.generate_error_message(page) %>
             <div id="<%= PageListComponent::ErrorSummary::View.page_error_id(page) %>" class="govuk-summary-list__row app-page-list__row <%= class_names( "govuk-form-group--error": error_message.present?) %>">
               <dt class="govuk-summary-list__key app-page-list__key">
                 <%= t("page_conditions.condition_list_key", count: page.routing_conditions.count, question_number: page.position) %>
@@ -71,36 +71,6 @@
                 <% end %>
               </dd>
             </div>
-          <% else %>
-            <%  page.routing_conditions.each do |condition| %>
-              <% condition_page = self.condition_page(condition) %>
-              <% condition_page_position = self.condition_page_position(condition) %>
-              <div id="<%= PageListComponent::ErrorSummary::View.error_id(condition.id) %>" class="govuk-summary-list__row app-page-list__row <%= class_names( "govuk-form-group--error": condition.has_routing_errors?) %>">
-                <dt class="govuk-summary-list__key govuk-summary-list__key app-page-list__key">
-                  <%= t("page_conditions.condition_name", question_number: condition_page_position) %>
-                </dt>
-
-                <dd class="govuk-summary-list__value">
-                  <ul class="govuk-list govuk-!-margin-0">
-                    <% condition.validation_errors.each do |error| %>
-                      <li class="app-page_list__route-text--error">
-                        <%= PageListComponent::ErrorSummary::View.generate_error_message(error.name, condition:, page: condition_page) %>
-                      </li>
-                    <% end %>
-                  </ul>
-
-                  <p>
-                    <%= condition_description(condition) %>
-                  </p>
-                </dd>
-
-                <dd class="govuk-summary-list__actions govuk-!-padding-bottom-6">
-                  <%= govuk_link_to show_routes_path(form_id: @form.id, page_id: condition.check_page_id) do %>
-                    <%= t("forms.form_overview.edit_with_visually_hidden_text_html", visually_hidden_text: t("page_conditions.condition_name", question_number: condition_page_position)) %>
-                  <% end %>
-                </dd>
-              </div>
-            <% end %>
           <% end %>
         <% end %>
       </dl>
