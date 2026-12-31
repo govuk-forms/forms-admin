@@ -884,7 +884,6 @@ en:
       title: Change the name of this group
     feature_flags:
       flags:
-        multiple_branches_enabled: Multiple branches
         save_and_return_enabled: Save and return
       hint: You can turn a feature flag on, but you cannot turn it off. Turning a feature on can change how a group and its forms work. Ask a developer if you need to turn a feature off.
       title: Feature flags

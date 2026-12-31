@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "rails_helper"
+
 require "i18n/tasks"
 
 RSpec.describe I18n do
@@ -30,5 +32,33 @@ RSpec.describe I18n do
     error_message = "#{inconsistent_interpolations.leaves.count} i18n keys have inconsistent interpolations.\n" \
                     "Run `i18n-tasks check-consistent-interpolations' to show them"
     expect(inconsistent_interpolations).to be_empty, error_message
+  end
+
+  describe "groups.feature_flags.flags" do
+    if Group.feature_flag_attributes.empty? && !described_class.exists?("groups.feature_flags.flags")
+      skip "no group feature flags are configured"
+    end
+
+    let(:group_feature_flag_keys) do
+      described_class.t("groups.feature_flags.flags", default: {}).keys.map(&:to_s)
+    end
+
+    it "has a key for each group feature flag" do
+      expect(group_feature_flag_keys).to match_array Group.feature_flag_attributes
+    end
+  end
+
+  describe "organisations.feature_flags.flags" do
+    if Organisation.feature_flag_attributes.empty? && !described_class.exists?("groups.feature_flags.flags")
+      skip "no organisation feature flags are configured"
+    end
+
+    let(:organisation_feature_flag_keys) do
+      described_class.t("organisations.feature_flags.flags", default: {}).keys.map(&:to_s)
+    end
+
+    it "has a key for each organisation feature flag" do
+      expect(organisation_feature_flag_keys).to match_array Organisation.feature_flag_attributes
+    end
   end
 end
