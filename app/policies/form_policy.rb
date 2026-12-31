@@ -36,6 +36,12 @@ class FormPolicy
     false
   end
 
+  def can_view_webhook_signing_secret?
+    return true if user.super_admin?
+
+    user.can_view_webhook_signing_secrets? && can_view_form?
+  end
+
   def can_administer_group?
     user.super_admin? || user.is_organisations_admin?(form.group&.organisation) || user.is_group_admin?(form.group)
   end

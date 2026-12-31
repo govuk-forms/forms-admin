@@ -205,4 +205,49 @@ describe FormPolicy do
       it { is_expected.to forbid_action(:can_administer_group) }
     end
   end
+
+  describe "#can_view_webhook_signing_secret?" do
+    context "when the user is a super admin" do
+      let(:user) { build :super_admin_user, organisation: }
+
+      it { is_expected.to permit_action(:can_view_webhook_signing_secret) }
+
+      context "and the form is in another organisation" do
+        let(:other_organisation) { build :organisation, id: 2, slug: "other" }
+        let(:user) { build :super_admin_user, organisation: other_organisation }
+
+        it { is_expected.to permit_action(:can_view_webhook_signing_secret) }
+      end
+    end
+
+    context "when the user has the webhook signing secrets permission" do
+      let(:user) { build :user, :can_view_webhook_signing_secrets, organisation: }
+
+      context "and the user is in the form's group" do
+        before do
+          Membership.create!(user:, group:, added_by: user)
+        end
+
+        it { is_expected.to permit_action(:can_view_webhook_signing_secret) }
+      end
+
+      context "and the user is not in the form's group" do
+        it { is_expected.to forbid_action(:can_view_webhook_signing_secret) }
+      end
+    end
+
+    context "when the user does not have the webhook signing secrets permission" do
+      before do
+        Membership.create!(user:, group:, added_by: user, role: :group_admin)
+      end
+
+      it { is_expected.to forbid_action(:can_view_webhook_signing_secret) }
+
+      context "and the user is an organisation admin" do
+        let(:user) { build :organisation_admin_user, organisation: }
+
+        it { is_expected.to forbid_action(:can_view_webhook_signing_secret) }
+      end
+    end
+  end
 end
