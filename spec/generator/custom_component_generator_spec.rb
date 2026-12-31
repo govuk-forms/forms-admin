@@ -5,10 +5,11 @@ require "generators/custom_component/custom_component_generator"
 
 RSpec.describe "CustomComponentGenerator", type: :generator do
   tests CustomComponentGenerator
-  destination Rails.root.join("tmp/generators")
   arguments %w[my]
 
   before do
+    # The specs run in parallel, so each example needs its own directory
+    self.destination_root = Dir.mktmpdir
     run_generator
   end
 
