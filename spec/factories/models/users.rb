@@ -28,6 +28,10 @@ FactoryBot.define do
 
     organisation { association :organisation }
 
+    trait :can_view_webhook_signing_secrets do
+      can_view_webhook_signing_secrets { true }
+    end
+
     trait :org_has_signed_mou do
       organisation { association :organisation, :with_signed_mou }
     end
