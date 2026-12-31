@@ -71,7 +71,7 @@ private
     rows << { task_name: I18n.t("forms.task_list_#{create_or_edit}.create_form_optional_subsection.copy_of_answers"), path: copy_of_answers_path(@form.id), status: @task_statuses[:copy_of_answers_status] }
 
     if FeatureService.new(group: @form.group).enabled?(:save_and_return)
-      save_and_return_hint_text = I18n.t("forms.task_list_#{create_or_edit}.create_form_optional_subsection.save_and_return_hint")
+      save_and_return_hint_text = I18n.t("forms.task_list_#{create_or_edit}.create_form_optional_subsection.save_and_return_hint") unless save_and_return_enabled_in_live?
       rows << { task_name: I18n.t("forms.task_list_#{create_or_edit}.create_form_optional_subsection.save_and_return"), path: save_and_return_path(@form.id), hint_text: save_and_return_hint_text, status: @task_statuses[:save_and_return_status] }
     end
 
@@ -81,6 +81,11 @@ private
       section_number: nil,
       subsection: true,
     }
+  end
+
+  # Save and return cannot be turned off once it has been enabled on the live form
+  def save_and_return_enabled_in_live?
+    @form.is_live? && @form.latest_form_document&.content&.dig("save_and_return") == "enabled"
   end
 
   # GOV.UK branding is always available and isn't stored as a Brand, so

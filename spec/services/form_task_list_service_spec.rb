@@ -3,7 +3,7 @@ require "rails_helper"
 describe FormTaskListService do
   let(:current_user) { build(:user) }
 
-  let(:organisation) { build :organisation, :with_signed_mou, id: 1, brands: }
+  let(:organisation) { build :organisation, :with_signed_mou, id: 12_345, brands: }
   let(:form) { create(:form, :new_form, pages:) }
   let(:pages) { [] }
   let(:group) { create(:group, name: "Group 1", organisation:, status: group_status) }
@@ -218,6 +218,70 @@ describe FormTaskListService do
         it "has link to save and return settings" do
           expect(section_rows[3][:task_name]).to eq "Give people the option to save their progress and return later"
           expect(section_rows[3][:path]).to eq "/forms/#{form.id}/save-and-return"
+        end
+
+        describe "save and return hint text" do
+          let(:hint_text) { section_rows[3][:hint_text] }
+
+          context "when the form is draft only and save and return is disabled" do
+            let(:form) { create(:form, :new_form, save_and_return: "disabled") }
+
+            it "has hint text saying save and return cannot be turned off after the form is made live" do
+              expect(hint_text).to eq "You cannot turn this off after you’ve made the form live"
+            end
+          end
+
+          context "when the form is draft only and save and return is enabled" do
+            let(:form) { create(:form, :new_form, save_and_return: "enabled") }
+
+            it "has hint text saying save and return cannot be turned off after the form is made live" do
+              expect(hint_text).to eq "You cannot turn this off after you’ve made the form live"
+            end
+          end
+
+          context "when the form is live with no draft and save and return is disabled" do
+            let(:form) { create(:form, :live, save_and_return: "disabled") }
+
+            it "has hint text saying save and return cannot be turned off after the form is made live" do
+              expect(hint_text).to eq "You cannot turn this off after you’ve made the form live"
+            end
+          end
+
+          context "when the form is live with no draft and save and return is enabled" do
+            let(:form) { create(:form, :live, save_and_return: "enabled") }
+
+            it "does not have hint text" do
+              expect(hint_text).to be_nil
+            end
+          end
+
+          context "when the form is live with a draft and save and return is disabled in both" do
+            let(:form) { create(:form, :live_with_draft, save_and_return: "disabled") }
+
+            it "has hint text saying save and return cannot be turned off after the form is made live" do
+              expect(hint_text).to eq "You cannot turn this off after you’ve made the form live"
+            end
+          end
+
+          context "when the form is live with a draft and save and return is enabled in the draft only" do
+            let(:form) do
+              create(:form, :live_with_draft, save_and_return: "disabled").tap do |form|
+                form.update!(save_and_return: "enabled")
+              end
+            end
+
+            it "has hint text saying save and return cannot be turned off after the form is made live" do
+              expect(hint_text).to eq "You cannot turn this off after you’ve made the form live"
+            end
+          end
+
+          context "when the form is live with a draft and save and return is enabled in both" do
+            let(:form) { create(:form, :live_with_draft, save_and_return: "enabled") }
+
+            it "does not have hint text" do
+              expect(hint_text).to be_nil
+            end
+          end
         end
       end
 
