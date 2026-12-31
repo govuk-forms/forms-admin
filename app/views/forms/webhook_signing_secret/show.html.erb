@@ -1,0 +1,25 @@
+<% set_page_title(t('page_titles.webhook_signing_secret')) %>
+<% content_for :back_link, govuk_back_link_to(form_path(@current_form.id), t("back_link.form_view")) %>
+
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    <span class="govuk-caption-l"><%= @current_form.name %></span>
+    <h1 class="govuk-heading-l"><%= t("webhook_signing_secret.heading") %></h1>
+
+    <%= t("webhook_signing_secret.body_html") %>
+
+    <%= govuk_summary_list(actions: false) do |summary_list|
+      summary_list.with_row do |row|
+        row.with_key(text: t("webhook_signing_secret.webhook_url"))
+        row.with_value(text: tag.span(@webhook_url, class: "govuk-!-text-break-word"))
+      end
+    end %>
+
+    <%= govuk_warning_text(text: t("webhook_signing_secret.warning")) %>
+
+    <%= tag.div "data-module": "copy-to-clipboard", "data-copy-button-text": t("webhook_signing_secret.copy_to_clipboard") do %>
+      <h2 class="govuk-heading-m"><%= t("webhook_signing_secret.signing_secret") %></h2>
+      <p class="govuk-body govuk-!-text-break-word" data-copy-target><code><%= @signing_secret %></code></p>
+    <% end %>
+  </div>
+</div>

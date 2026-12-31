@@ -1921,6 +1921,7 @@ en:
     text_settings: How much text will people need to provide?
     type_of_answer: What kind of answer do you need to this question?
     unarchive_form: Make your form live again
+    webhook_signing_secret: Webhook signing secret
     welsh_translation: Add a Welsh version of your form
     welsh_translation_upload: Upload new Welsh content as a CSV
     what_happens_next: Add information about what happens next
@@ -2598,6 +2599,15 @@ en:
         description: Can manage groups and users in all organisations - GOV.UK Forms team members only
         name: Super admin
     save: Save
+  webhook_signing_secret:
+    body_html: |
+      <p class="govuk-body">Use this secret to check that requests sent to your webhook come from GOV.UK Forms.</p>
+      <p class="govuk-body">Each request is signed using the <a href="https://www.standardwebhooks.com/" class="govuk-link" rel="noreferrer noopener" target="_blank">Standard Webhooks specification (opens in new tab)</a>. Most Standard Webhooks libraries can check the signature for you using this secret.</p>
+    copy_to_clipboard: Copy signing secret
+    heading: Webhook signing secret
+    signing_secret: Signing secret
+    warning: Keep this secret safe. Anyone who has it could send requests to your webhook that look like they come from GOV.UK Forms.
+    webhook_url: Webhook URL
   what_happens_next:
     confirmation_email: The optional email confirmation will also include the contact details you provide for the form, and the date and time of submission. If you’ve given people the option to ask for a copy of their answers - and the person filling in the form requests this - their answers will be added to the confirmation email.
     example:

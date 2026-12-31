@@ -72,6 +72,7 @@ Rails.application.routes.draw do
     get "/payment-link" => "forms/payment_link#new", as: :payment_link
     post "/payment-link" => "forms/payment_link#create", as: :payment_link_create
     get "/brand" => "forms/brand#new", as: :form_brand
+    get "/webhook-signing-secret" => "forms/webhook_signing_secret#show", as: :webhook_signing_secret
     post "/brand" => "forms/brand#create", as: :form_brand_create
     get "/share-preview" => "forms/share_preview#new", as: :share_preview
     post "/share-preview" => "forms/share_preview#create", as: :share_preview_create

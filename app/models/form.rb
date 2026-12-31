@@ -21,6 +21,7 @@ class Form < ApplicationRecord
   has_many :delivery_configurations, dependent: :destroy
   has_one :immediate_email_delivery_configuration, -> { where delivery_method: "email", delivery_schedule: "immediate" }, class_name: "DeliveryConfiguration"
   has_one :s3_delivery_configuration, -> { where delivery_method: "s3", delivery_schedule: "immediate" }, class_name: "DeliveryConfiguration"
+  has_one :webhook_delivery_configuration, -> { where delivery_method: "webhook", delivery_schedule: "immediate" }, class_name: "DeliveryConfiguration"
 
   def self.latest_form_ids_and_tags_with_delivery_schedule(schedule)
     Form.includes(:latest_form_document).where("content->'delivery_configurations' @> ?", JSON.generate([{ "delivery_schedule": schedule }])).pluck(:id, :tag)
