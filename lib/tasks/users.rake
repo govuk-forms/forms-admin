@@ -12,6 +12,32 @@ namespace :users do
     # Before running the task, remove the user from any groups and reassign their forms to another user.
     run_deletion_task("delete_user", args, rollback: false)
   end
+
+  desc "Let a user view the signing secret for webhooks on forms they can access"
+  task :grant_webhook_signing_secret_access, %i[email] => :environment do |_, args|
+    update_webhook_signing_secret_access("grant_webhook_signing_secret_access", args, can_view: true)
+  end
+
+  desc "Stop a user viewing the signing secret for webhooks"
+  task :revoke_webhook_signing_secret_access, %i[email] => :environment do |_, args|
+    update_webhook_signing_secret_access("revoke_webhook_signing_secret_access", args, can_view: false)
+  end
+end
+
+def update_webhook_signing_secret_access(task_name, args, can_view:)
+  usage_message = "usage: rake users:#{task_name}[<email>]"
+  abort usage_message if args[:email].blank?
+
+  user = User.find_by("lower(email) = ?", args[:email].strip.downcase)
+  abort "No user found with email #{args[:email]}" if user.nil?
+
+  user.update!(can_view_webhook_signing_secrets: can_view)
+
+  if can_view
+    Rails.logger.info("Granted webhook signing secret access to user #{user.id}")
+  else
+    Rails.logger.info("Revoked webhook signing secret access from user #{user.id}")
+  end
 end
 
 def update_user_roles
